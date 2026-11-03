@@ -4,7 +4,7 @@ const HUD = preload("res://scripts/hud_v4.gd")
 const ARSENAL = preload("res://scripts/arsenal_v7.gd")
 const SHORE = preload("res://scripts/shore_v4.gd")
 const PRESENTATION = preload("res://scripts/presentation_v8.gd")
-const COMBAT_FX = preload("res://scripts/combat_fx_v15.gd")
+const COMBAT_FX = preload("res://scripts/combat_fx_v16.gd")
 var combat_fx: RefCounted
 var presentation: RefCounted
 var music: RefCounted
@@ -148,7 +148,7 @@ func _ready() -> void:
 	init_audio()
 	var save := ConfigFile.new()
 	if save.load("user://tepo.cfg") == OK:
-		best_time = float(save.get_value("records", "best20_v15", 0.0))
+		best_time = float(save.get_value("records", "best20_v16", 0.0))
 		sound_enabled = bool(save.get_value("settings", "sound", true))
 		harbor_coins = int(save.get_value("harbor","coins",0))
 		harbor = save.get_value("harbor","upgrades",harbor)
@@ -526,7 +526,7 @@ func finish(won: bool) -> void:
 func save_settings() -> void:
 	if not persist_results: return
 	var save := ConfigFile.new()
-	save.set_value("records", "best20_v15", best_time)
+	save.set_value("records", "best20_v16", best_time)
 	save.set_value("settings", "sound", sound_enabled)
 	save.set_value("settings","effects_volume",presentation.volume)
 	save.set_value("settings","ui_volume",presentation.ui_volume)
@@ -1002,6 +1002,7 @@ func apply_pickup(kind: String) -> void:
 		hp+=max_health()-before
 		banner=item_name(kind)+" · 닻 진화 유물"
 		banner_time=3
+		resolve_evolutions()
 		return
 	match kind:
 		"water":
@@ -1049,23 +1050,15 @@ func apply_upgrade(item: Dictionary) -> void:
 		var weapon := str(item.weapon)
 		upgrades[weapon] = upgrades.get(weapon,0)+1
 		if timers.has(weapon): timers[weapon]=0.0
+	resolve_evolutions()
 
-func grant_boss_chest(forced_count: int = 0, can_evolve: bool = false) -> void:
+func grant_boss_chest(forced_count: int = 0, _can_evolve: bool = false) -> void:
+	resolve_evolutions()
 	var count := forced_count if forced_count > 0 else roll_chest_count()
 	last_boss_rewards.clear()
 	last_reward_icons.clear()
 	round_coins+=roundi(rng.randi_range(40,100)*greed())
-	var evolved_this_chest:=false
 	for i in count:
-		if can_evolve and not evolved_this_chest:
-			var options:=evolution_candidates()
-			if not options.is_empty():
-				var weapon:=str(options[rng.randi_range(0,options.size()-1)])
-				perform_evolution(weapon)
-				last_boss_rewards.append("진화 · "+str(encounters.evolutions[weapon].name))
-				last_reward_icons.append(reward_icon(weapon))
-				evolved_this_chest=true
-				continue
 		# Rebuild after each roll, allowing duplicates but never exceeding a cap.
 		var pool := catalog.filter(func(u): return upgrade_available(u) and (u.has("requires") or upgrades.get(str(u.id),0)>0))
 		if pool.is_empty():
@@ -1074,9 +1067,15 @@ func grant_boss_chest(forced_count: int = 0, can_evolve: bool = false) -> void:
 			last_reward_icons.append(27)
 		else:
 			var item: Dictionary = pool[rng.randi_range(0,pool.size()-1)]
+			var before_evolution:Array=evolved.keys()
 			apply_upgrade(item)
-			last_boss_rewards.append(str(item.name)+" +1")
-			last_reward_icons.append(int(item.icon))
+			var transformed:Array=evolved.keys().filter(func(id):return not before_evolution.has(id))
+			if transformed.is_empty():
+				last_boss_rewards.append(str(item.name)+" +1")
+				last_reward_icons.append(int(item.icon))
+			else:
+				last_boss_rewards.append("진화 · "+" / ".join(transformed.map(func(id):return str(encounters.evolutions[id].name))))
+				last_reward_icons.append(reward_icon(str(transformed[0])))
 	treasure_clock=0.0
 	state = "treasure"
 	touch_active = false
@@ -1376,7 +1375,34 @@ func evolution_candidates() -> Array:
 		if ready: result.append(id)
 	return result
 
+func resolve_evolutions() -> Array:
+	var changed:Array=[]
+	# At most fifteen recipes; only called when equipment changes, never per frame.
+	for pass_index in 3:
+		var ready:=evolution_candidates()
+		if ready.is_empty(): break
+		for id in ready:
+			perform_evolution(str(id))
+			changed.append(str(id))
+	if not changed.is_empty():
+		banner="진화! · "+" / ".join(changed.map(func(id):return str(encounters.evolutions[id].name)))
+		banner_time=4.0
+		presentation.sound("evolve",true)
+		hud.equipment_signature=""
+	return changed
+
 func perform_evolution(id: String) -> void:
+	if evolved.has(id): return
+	# Discard old attack instances so the very next cast uses evolved statistics.
+	var sources:Array=[id]
+	sources.append_array(encounters.evolutions[id].get("weapons",[]))
+	bullets=bullets.filter(func(b):return not sources.has(str(b.weapon)))
+	arsenal.pending=arsenal.pending.filter(func(b):return not sources.has(str(b.weapon)))
+	arsenal.zones=arsenal.zones.filter(func(z):return not sources.has(str(z.weapon)))
+	arsenal.flights=arsenal.flights.filter(func(z):return not sources.has(str(z.weapon)))
+	if id=="bowl": arsenal.orbits.clear()
+	if id=="chain": arsenal.strokes.clear()
+	arsenal.stat_cache.clear()
 	var recipe:Dictionary=encounters.evolutions[id]
 	for weapon in recipe.get("weapons",[]):
 		retired_weapons.append(str(weapon))
@@ -1388,6 +1414,7 @@ func perform_evolution(id: String) -> void:
 	if recipe.has("weapons"): upgrades[id]=1
 	evolved[id]=true
 	timers[id]=0.0
+	combat_fx.evolution(id)
 
 func item_name(id: String) -> String:
 	if id=="water": return "물대포"
@@ -1400,10 +1427,10 @@ func evolution_hint(u: Dictionary) -> String:
 	var id:=str(u.get("weapon",u.id))
 	if encounters.evolutions.has(id):
 		var recipe:Dictionary=encounters.evolutions[id]
-		if recipe.has("weapons"): return "합체 · "+" + ".join(recipe.weapons.map(func(w):return item_name(w)+" Lv8"))+(" + 구명튜브" if recipe.has("passive") else "")
-		if recipe.has("passives"): return "진화 · 왼고리9 + 오른고리9"
+		if recipe.has("weapons"): return "즉시 합체 · "+" + ".join(recipe.weapons.map(func(w):return item_name(w)+" Lv8"))+(" + 구명튜브" if recipe.has("passive") else "")
+		if recipe.has("passives"): return "즉시 진화 · 닻 Lv8 + 왼고리9 + 오른고리9"
 		var passive:=str(recipe.passive)
-		return "진화 · %s (%s)"%[item_name(passive),"보유" if upgrades.get(passive,0)>0 else "미보유"]
+		return "Lv8 + %s → 즉시 진화 (%s)"%[item_name(passive),"보유" if upgrades.get(passive,0)>0 else "미보유"]
 	for union in encounters.evolutions.values():
 		if id in union.get("weapons",[]): return "합체 재료 · "+str(union.name)
 	var linked:Array=[]

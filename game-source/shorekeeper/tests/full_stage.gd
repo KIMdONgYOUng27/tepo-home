@@ -113,16 +113,16 @@ func run() -> void:
 	g.hp=139
 	g.apply_pickup("food30")
 	check(g.hp==140,"food respects upgraded max HP")
-	# A chest created before ten minutes cannot evolve even if opened later.
+	# Conditions now evolve immediately; chest age no longer gates the transformation.
 	g.upgrades.sand=8
 	g.upgrades.projectilespeed=1
 	g.elapsed=700
 	g.grant_boss_chest(1,false)
-	check(not g.evolved.has("sand"),"early chest has no evolution")
+	check(g.evolved.has("sand"),"ready equipment evolves even before an early chest reward")
 	g.treasure_clock=g.treasure_duration()
 	g.close_treasure()
 	g.grant_boss_chest(3,true)
-	check(g.evolved.has("sand") and g.last_boss_rewards.size()==3,"evolution plus remaining rewards")
+	check(g.evolved.has("sand") and g.last_boss_rewards.size()==3,"instant evolution does not consume any chest reward")
 	g.treasure_clock=g.treasure_duration()
 	g.close_treasure()
 	check(not g.upgrade_available(g.catalog.filter(func(u):return u.id=="sand_level")[0]),"evolved base no longer upgrades")
@@ -152,7 +152,7 @@ func run() -> void:
 		var chest:Dictionary=g.chests[-1]
 		check(bool(chest.can_evolve)==(boss_time>=600),"drop preserves boss wave eligibility")
 		g.open_chest(chest)
-		check(g.evolved.has("sand")== (boss_time>=600),"actual chest route respects wave time")
+		check(g.evolved.has("sand"),"equipment evolution is independent of boss wave age")
 		g.treasure_clock=g.treasure_duration()
 		g.close_treasure()
 	# Early waves have no ranged creature; barnacles never shoot, even late.

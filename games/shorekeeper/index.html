@@ -101,10 +101,23 @@ window.TepoArcadeBridge = (() => {
 		<script src="web-music.js?v=38"></script>
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":23758968,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
-GODOT_CONFIG.mainPack = 'index-v0.15.pck';
-GODOT_CONFIG.fileSizes['index-v0.15.pck'] = GODOT_CONFIG.fileSizes['index.pck'];
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":25387796,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+GODOT_CONFIG.mainPack = 'index-v0.16.pck';
+GODOT_CONFIG.fileSizes['index-v0.16.pck'] = GODOT_CONFIG.fileSizes['index.pck'];
 const GODOT_THREADS_ENABLED = false;
+// Cap the backing buffer independently of CSS size; Godot policy 0 honors this.
+GODOT_CONFIG.canvasResizePolicy = 0;
+const tepoRenderCanvas = document.getElementById('canvas');
+function fitTepoRenderCanvas() {
+ const width = Math.max(1, window.innerWidth), height = Math.max(1, window.innerHeight);
+ const scale = Math.min(1, 1280 / width, 800 / height);
+ tepoRenderCanvas.width = Math.max(1, Math.floor(width * scale));
+ tepoRenderCanvas.height = Math.max(1, Math.floor(height * scale));
+ tepoRenderCanvas.style.width = '100vw';
+ tepoRenderCanvas.style.height = '100vh';
+}
+fitTepoRenderCanvas();
+window.addEventListener('resize', fitTepoRenderCanvas);
 const engine = new Engine(GODOT_CONFIG);
 
 (function () {

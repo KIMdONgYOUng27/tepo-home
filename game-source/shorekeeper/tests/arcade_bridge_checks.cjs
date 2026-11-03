@@ -10,7 +10,7 @@ const path=require('node:path');
 const game=path.resolve(__dirname,'..');
 async function check(file,fails) {
  const nodes={};
- for(const id of ['status','status-progress','status-notice','loading-percent','loading-caption']) nodes[id]={style:{},remove(){this.removed=true},removeAttribute(k){delete this[k]},appendChild(){}};
+ for(const id of ['status','status-progress','status-notice','loading-percent','loading-caption','canvas']) nodes[id]={style:{},remove(){this.removed=true},removeAttribute(k){delete this[k]},appendChild(){}};
  const children={p:{},progress:{},'.game-loader':{},'.game-retry':{hidden:true}};
  const overlay={hidden:false,querySelector:key=>children[key]};
  const childToken={};let parentHandler,focused=0,cleared=0;
@@ -19,7 +19,7 @@ async function check(file,fails) {
  const messages=[];let requestHandler;
  const parentWindow={postMessage(data,target){assert.equal(target,host.location.origin);messages.push(data);parentHandler({data,origin:host.location.origin,source:childToken});}};
  const context={location:host.location,document:{getElementById:id=>nodes[id],createTextNode:x=>x,createElement:()=>({})},navigator:{},console:{error(){}},Promise,Error,setTimeout};
- context.window=context;context.parent=parentWindow;
+ context.window=context;context.parent=parentWindow;context.innerWidth=1920;context.innerHeight=1080;
  context.addEventListener=(type,handler)=>{if(type==='message')requestHandler=handler};
  context.Engine=class {
   static getMissingFeatures(){return []}
@@ -39,6 +39,13 @@ async function check(file,fails) {
   vm.runInContext(code,context);
  }
  await new Promise(resolve=>setImmediate(resolve));
+ if(typeof context.fitTepoRenderCanvas==='function') {
+  assert.equal(nodes.canvas.width,1280,'1920px desktop is capped at 1280 render pixels');
+  assert.equal(nodes.canvas.height,720,'backing buffer preserves aspect ratio');
+  context.innerWidth=3840;context.innerHeight=2160;context.fitTepoRenderCanvas();
+  assert(nodes.canvas.width<=1280&&nodes.canvas.height<=800,'4K never allocates a 4K game buffer');
+  assert.equal(nodes.canvas.style.width,'100vw','CSS still fills the available frame');
+ }
  if(fails){
   assert.equal(messages.at(-1).status,'error');
   assert.equal(overlay.hidden,false);

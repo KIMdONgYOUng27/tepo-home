@@ -353,11 +353,15 @@ func update_beams() -> void:
 	if fmod(g.elapsed,float(s.cooldown)+1.0)>1.0: return
 	var revivals:int=mini(10,maxi(0,g.upgrades.get("revive",0)-g.revivals_used))
 	var count:int=s.amount+revivals
+	var directions:=PackedVector2Array()
+	for n in count: directions.append(Vector2.from_angle(g.elapsed*float(s.speed)+TAU*n/count))
 	for e in targets(g.player,900):
 		if g.elapsed<float(beam_hits.get(e.id,-1)): continue
-		for n in count:
-			var end:Vector2=g.player+Vector2.from_angle(g.elapsed*float(s.speed)+TAU*n/count)*900
-			if Geometry2D.get_closest_point_to_segment(e.pos,g.player,end).distance_to(e.pos)<float(e.radius)+float(s.radius):
+		var relative:Vector2=e.pos-g.player
+		var radius:float=float(e.radius)+float(s.radius)
+		for direction in directions:
+			var nearest:Vector2=direction*clampf(relative.dot(direction),0,900)
+			if relative.distance_squared_to(nearest)<radius*radius:
 				beam_hits[e.id]=g.elapsed+0.2
 				deal(e,s.damage+revivals,Vector2.ZERO,"wing_union")
 				break

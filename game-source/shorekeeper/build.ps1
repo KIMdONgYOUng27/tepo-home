@@ -9,6 +9,9 @@ try {
     }
     & $engine --headless --path $PSScriptRoot --editor --import --quit
     if ($LASTEXITCODE -ne 0) { throw 'Godot import failed' }
+    $spriteOutput = & $engine --headless --path $PSScriptRoot --script res://tests/sprite_evolution_v16_checks.gd 2>&1
+    $spriteOutput | ForEach-Object { Write-Host $_ }
+    if ($LASTEXITCODE -ne 0 -or -not ($spriteOutput -match 'SPRITE16: 0 errors') -or ($spriteOutput -match 'SCRIPT ERROR')) { throw 'Sprite and immediate evolution verification failed' }
     $feedbackOutput = & $engine --headless --path $PSScriptRoot --script res://tests/feedback_v15_checks.gd 2>&1
     $feedbackOutput | ForEach-Object { Write-Host $_ }
     if ($LASTEXITCODE -ne 0 -or -not ($feedbackOutput -match 'FEEDBACK15: 0 errors') -or ($feedbackOutput -match 'SCRIPT ERROR')) { throw 'Dash and magnet verification failed' }
@@ -32,11 +35,12 @@ try {
     if ($LASTEXITCODE -ne 0 -or -not ($checkOutput -match 'FULL STAGE: 0 errors') -or ($checkOutput -match 'SCRIPT ERROR')) { throw 'Game verification failed' }
     & $engine --headless --path $PSScriptRoot --export-release Web
     if ($LASTEXITCODE -ne 0) { throw 'Web export failed' }
-    Move-Item -LiteralPath (Join-Path $PSScriptRoot 'web/index.pck') -Destination (Join-Path $PSScriptRoot 'web/index-v0.15.pck') -Force
+    Move-Item -LiteralPath (Join-Path $PSScriptRoot 'web/index.pck') -Destination (Join-Path $PSScriptRoot 'web/index-v0.16.pck') -Force
     New-Item -ItemType Directory -Path (Join-Path $PSScriptRoot 'web/loading') -Force | Out-Null
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'loading/tepo.png') -Destination (Join-Path $PSScriptRoot 'web/loading/tepo.png')
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'web-ranking.js') -Destination (Join-Path $PSScriptRoot 'web/web-ranking.js')
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'web-music.js') -Destination (Join-Path $PSScriptRoot 'web/web-music.js')
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'site-audio-bridge.js') -Destination (Join-Path $PSScriptRoot 'web/site-audio-bridge.js')
     New-Item -ItemType Directory -Path (Join-Path $PSScriptRoot 'web/music') -Force | Out-Null
     Copy-Item -Path (Join-Path $PSScriptRoot 'assets/music/*.ogg') -Destination (Join-Path $PSScriptRoot 'web/music')
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'assets/FONT-LICENSE.txt') -Destination (Join-Path $PSScriptRoot 'web/FONT-LICENSE.txt')

@@ -1220,10 +1220,10 @@
     }
   },
   "mode": {
-    "id": "shore20-v14",
+    "id": "shore20-v16",
     "seconds": 1200,
     "xp_multiplier": 1.7,
-    "evolution_after": 360,
+    "evolution_after": 0,
     "ordinary_cap": 112,
     "total_cap": 144,
     "swarm_cap": 32,
@@ -1235,6 +1235,7 @@
       875,
       1055,
       1155
-    ]
+    ],
+    "instant_evolution": true
   }
 }

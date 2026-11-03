@@ -1,5 +1,5 @@
 extends RefCounted
-const MODE:="shore20-v15"
+const MODE:="shore20-v16"
 var g: Node2D
 var rows:Array=[]
 var online_rows:Array=[]

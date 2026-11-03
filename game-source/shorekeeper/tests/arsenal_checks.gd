@@ -80,7 +80,7 @@ func run(g: Node2D) -> int:
 			g.upgrades[passive]=int(r.passives[passive])
 		check(g.evolution_candidates().has(recipe_id),recipe_id+" is eligible")
 		g.grant_boss_chest(1,true)
-		check(g.evolved.has(recipe_id),recipe_id+" evolves through actual chest")
+		check(g.evolved.has(recipe_id),recipe_id+" resolves eligible equipment without consuming a reward")
 		check(not g.evolution_candidates().has(recipe_id),recipe_id+" cannot duplicate")
 		g.treasure_clock=g.treasure_duration()
 		g.close_treasure()
