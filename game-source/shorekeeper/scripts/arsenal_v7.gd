@@ -217,6 +217,8 @@ func update_pending(dt: float) -> void:
 		pending.remove_at(i)
 
 func update_missiles(dt: float) -> void:
+	var half:Vector2=g.view_half()
+	var bounce_view:=Rect2(g.camera.position-half,half*2).grow(-18)
 	for i in range(g.bullets.size()-1,-1,-1):
 		var b:Dictionary=g.bullets[i]
 		var id:String=b.weapon
@@ -226,10 +228,10 @@ func update_missiles(dt: float) -> void:
 		if id=="shell" and not g.evolved.has(id): b.velocity.y+=400*dt
 		if id=="snack" and b.age>0.55:
 			b.velocity=(g.player-b.pos).normalized()*b.velocity.length()
-			if b.pos.distance_to(g.player)<22: b.life=0
+			if b.pos.distance_squared_to(g.player)<484: b.life=0
 		b.pos+=b.velocity*dt
 		if id=="stone":
-			var view:=Rect2(g.camera.position-g.view_half(),g.view_half()*2).grow(-18)
+			var view:Rect2=bounce_view
 			var bounced:=false
 			if b.pos.x<view.position.x or b.pos.x>view.end.x: b.velocity.x=-b.velocity.x; bounced=true
 			if b.pos.y<view.position.y or b.pos.y>view.end.y: b.velocity.y=-b.velocity.y; bounced=true
@@ -238,13 +240,16 @@ func update_missiles(dt: float) -> void:
 			if bounced and g.evolved.has(id): add_zone(b.pos,b.radius*2,b.damage,0.3,"shatter",id)
 		elif id in ["sand","pearl","wave","feather","gust"] and g.shore.blocked(b.pos,2): b.life=0
 		var middle:Vector2=(previous+b.pos)*0.5
-		for e in g.nearby(middle,previous.distance_to(b.pos)*0.5+float(b.radius)+70):
+		# nearby already expands by the largest enemy radius (42 world units).
+		var repeat:bool=id in ["stone","snack"]
+		var knock:Vector2=b.velocity.normalized()*65
+		for e in g.nearby(middle,previous.distance_to(b.pos)*0.5+float(b.radius)):
 			if e.hp<=0: continue
-			var repeat:bool=id in ["stone","snack"]
 			if b.hits.has(e.id) and (not repeat or g.elapsed<float(b.hits[e.id])): continue
-			if Geometry2D.get_closest_point_to_segment(e.pos,previous,b.pos).distance_to(e.pos)>float(e.radius)+float(b.radius): continue
+			var hit_radius:float=float(e.radius)+float(b.radius)
+			if Geometry2D.get_closest_point_to_segment(e.pos,previous,b.pos).distance_squared_to(e.pos)>hit_radius*hit_radius: continue
 			b.hits[e.id]=g.elapsed+0.35
-			deal(e,b.damage,b.velocity.normalized()*65,id)
+			deal(e,b.damage,knock,id)
 			if not repeat:
 				b.pierce-=1
 				if b.pierce<=0: break
@@ -261,23 +266,28 @@ func update_strokes(dt: float) -> void:
 			a.hit=true
 			var start:Vector2=g.player+a.offset
 			var finish:Vector2=start+a.dir*float(a.reach)
-			for e in g.nearby(start,float(a.reach)+70):
-				if e.hp>0 and Geometry2D.get_closest_point_to_segment(e.pos,start,finish).distance_to(e.pos)<float(e.radius)+24*g.area():
+			var thickness:float=24*g.area()
+			for e in g.nearby(start,float(a.reach)+thickness):
+				var hit_radius:float=float(e.radius)+thickness
+				if e.hp>0 and Geometry2D.get_closest_point_to_segment(e.pos,start,finish).distance_squared_to(e.pos)<hit_radius*hit_radius:
 					deal(e,a.damage,a.dir*260,"chain")
 					if g.evolved.has("chain"): g.hp=minf(g.max_health(),g.hp+0.3)
 		if a.life<=0: strokes.remove_at(i)
 
 func update_orbits(dt: float) -> void:
+	var orbit_distance:float=g.orbit_radius()
 	for i in range(orbits.size()-1,-1,-1):
 		var o:Dictionary=orbits[i]
 		o.age+=dt
 		o.life-=dt
 		for n in int(o.count):
-			var pos:Vector2=g.player+Vector2.from_angle(o.age*float(o.speed)+TAU*n/o.count+o.phase)*g.orbit_radius()
-			for e in g.nearby(pos,float(o.radius)+70):
-				if e.hp<=0 or pos.distance_to(e.pos)>float(e.radius)+float(o.radius): continue
-				var key:="%d:%d"%[n,int(e.id)]
+			var pos:Vector2=g.player+Vector2.from_angle(o.age*float(o.speed)+TAU*n/o.count+o.phase)*orbit_distance
+			for e in g.nearby(pos,float(o.radius)):
+				if e.hp<=0: continue
+				var key:int=(n<<32)|int(e.id)
 				if g.elapsed<float(o.hits.get(key,-1)): continue
+				var hit_radius:float=float(e.radius)+float(o.radius)
+				if pos.distance_squared_to(e.pos)>hit_radius*hit_radius: continue
 				o.hits[key]=g.elapsed+0.65
 				deal(e,o.damage,(e.pos-g.player).normalized()*170,"bowl")
 		if o.life<=0: orbits.remove_at(i)
@@ -285,8 +295,10 @@ func update_orbits(dt: float) -> void:
 func update_aura() -> void:
 	if g.upgrades.get("kelp",0)<=0: return
 	var s:=stats("kelp")
-	for e in targets(g.player,float(s.radius)+40):
-		if e.pos.distance_to(g.player)>s.radius+float(e.radius) or g.elapsed<float(aura_hits.get(e.id,-1)): continue
+	for e in g.nearby(g.player,float(s.radius)):
+		if e.hp<=0 or g.elapsed<float(aura_hits.get(e.id,-1)): continue
+		var hit_radius:float=minf(float(s.radius)+40,float(s.radius)+float(e.radius))
+		if e.pos.distance_squared_to(g.player)>hit_radius*hit_radius: continue
 		aura_hits[e.id]=g.elapsed+float(s.cooldown)
 		deal(e,s.damage,(e.pos-g.player).normalized()*30,"kelp")
 		e.exposed=1.5
@@ -337,10 +349,12 @@ func update_zones(dt: float) -> void:
 		if z.kind=="rain" and g.evolved.has("rain"):
 			z.pos=z.pos.move_toward(g.player,dt*35)
 			z.radius+=dt*5
-		for e in g.nearby(z.pos,float(z.radius)+70):
-			if e.hp<=0 or z.pos.distance_to(e.pos)>float(z.radius)+float(e.radius): continue
+		for e in g.nearby(z.pos,float(z.radius)):
+			if e.hp<=0: continue
 			if z.kind!="rain" and z.hits.has(e.id): continue
 			if z.kind=="rain" and g.elapsed<float(z.next.get(e.id,-1)): continue
+			var hit_radius:float=float(z.radius)+float(e.radius)
+			if z.pos.distance_squared_to(e.pos)>hit_radius*hit_radius: continue
 			z.hits[e.id]=true
 			z.next[e.id]=g.elapsed+0.5
 			deal(e,z.damage,Vector2.ZERO,str(z.weapon))

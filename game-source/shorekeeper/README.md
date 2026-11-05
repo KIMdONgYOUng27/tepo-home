@@ -221,3 +221,12 @@ https://vampire-survivors.fandom.com/wiki/Nduja_Fritta_Tanto
 - 모바일 비율 로컬 렌더 검수: tests/mobile_v17_preview.gd, 1704×786(852×393 CSS의2배). 휴대폰 브라우저 실기기 검수와는 구분합니다.
 - 이미지 생성은 built-in image_gen, 실제 프롬프트는 art/vfx-v17-prompts.md. 최종 PNG의 알파와 프레임을 검사했고 Python으로 이미지를 편집하지 않았습니다.
 - 참고: https://www.leagueoflegends.com/en-us/news/dev/clarity-in-league/ / https://docs.godotengine.org/en/stable/tutorials/rendering/multiple_resolutions.html / https://docs.godotengine.org/en/4.5/classes/class_fontvariation.html
+
+
+## v0.18 · 전투 프레임 최적화
+
+- 투사체·뚝배기 공전·장판의 충돌 후보 범위에서 중복 여유 폭을 제거했습니다. 기존 공간 격자의 적 반지름42 보정은 유지하며, 쇠사슬은 실제 두께를 포함해 넓은 범위 패시브에도 빠짐없이 검사합니다.
+- 충돌 거리의 제곱 비교, 공전별 정수 쿨다운 키, 공격별 고정 값 재사용과 한 번의 화면 크기 조회로 반복 계산·문자열 생성을 줄였습니다. 피해·수량·속도·공격 주기·화질·이펙트·즉시 진화 규칙은 유지합니다.
+- PERFORMANCE18: 격자 경계·음수 좌표·반경0~1600·정지/이동 투사체·큰 근접 범위에서 전수 비교40,500건 통과. 공전 키 중복 검사와 기존 전체 기능 검사 통과.
+- 동일 시드112마리/6종 무기/고정1200틱 headless 비교: 평균 틱2.179→1.692ms(약22% 감소), p95 3.549→2.461ms. 렌더링 비용과 브라우저 비용을 제외한 로컬 CPU 측정입니다.
+- Intel Iris Xe / OpenGL Compatibility 32초(초기2초 제외) 실시간 렌더: 평균59.77FPS, p95 17.62ms, 최대33.63ms. 실제 휴대폰·웹 브라우저 결과를 보증하지 않습니다. 현재 브라우저 검수는 기존 크레딧 제한으로 수행하지 못했습니다.

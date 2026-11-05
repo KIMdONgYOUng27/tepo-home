@@ -1299,7 +1299,8 @@ func draw_cell(atlas: Texture2D, index: int, rect: Rect2, tint: Color=Color.WHIT
 	draw_texture_rect_region(atlas,rect,source,tint)
 
 func on_screen(pos: Vector2, margin: float=130.0) -> bool:
-	return absf(pos.x-camera.position.x)<view_half().x+margin and absf(pos.y-camera.position.y)<view_half().y+margin
+	var half:=view_half()
+	return absf(pos.x-camera.position.x)<half.x+margin and absf(pos.y-camera.position.y)<half.y+margin
 
 func draw_prop(o: Dictionary) -> void:
 	if not on_screen(o.pos,270): return
