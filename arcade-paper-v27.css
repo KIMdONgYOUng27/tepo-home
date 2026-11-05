@@ -28,3 +28,12 @@
 .entrance-door-wrap{left:37.7%;top:21.8%;width:24.6%;height:58.3%}
 
 .destination-arcade .place-sprite{filter:url(#arcade-cutout-alpha)}
+
+/* The game follows the available landscape viewport, not a fixed video ratio. */
+.game-stage{background:#faf0d8;container-type:normal}
+.game-stage iframe{display:block;width:100%;height:100%;aspect-ratio:auto;max-height:none;background:#faf0d8}
+@media (pointer:coarse) and (orientation:landscape){
+ .game-player>header{padding:3px max(9px,env(safe-area-inset-right)) 3px max(9px,env(safe-area-inset-left));min-height:36px;gap:8px}
+ .game-player h2{font-size:19px;line-height:1.1;white-space:nowrap}
+ .game-player header button{font-size:13px;min-height:32px;padding:5px 9px;margin-left:5px;white-space:nowrap}
+}

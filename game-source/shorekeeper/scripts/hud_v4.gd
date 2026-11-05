@@ -15,15 +15,19 @@ var stats: Label
 var equipment: Control
 var equipment_signature:=""
 var font: Font=preload("res://assets/hand.ttf")
+var body_font:FontVariation=FontVariation.new()
 var sound_button: Button
 var xp_frame: Panel
 var compact:=false
 var ranking_open:=false
+var settings_open:=false
 var dash_button:Button
 var dash_bar:ProgressBar
 
 func _ready() -> void:
-	font.fallbacks=[preload("res://assets/korean.ttf")]
+	body_font.base_font=preload("res://assets/korean.ttf")
+	body_font.variation_opentype={TextServerManager.get_primary_interface().name_to_tag("wght"):500}
+	font.fallbacks=[body_font]
 	root=Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -64,7 +68,10 @@ func _ready() -> void:
 
 func resize_layout(rebuild: bool=true) -> void:
 	var view:=get_viewport().get_visible_rect().size
-	compact=get_window().size.y<500
+	compact=get_window().size.y<500 or bool(game.get_meta("mobile_preview",false))
+	if OS.has_feature("web"):
+		var display=JavaScriptBridge.get_interface("TepoDisplay")
+		if display!=null: compact=bool(display.compact)
 	root.scale=Vector2.ONE
 	root.position=Vector2.ZERO
 	dash_button.position=Vector2(view.x-210,view.y-122)
@@ -78,6 +85,7 @@ func resize_layout(rebuild: bool=true) -> void:
 		if child is Button and child.text=="Ⅱ": child.position.x=view.x-66
 	notice.position.x=view.x/2-340
 	if not rebuild or not is_instance_valid(modal): return
+	if settings_open: show_settings(); return
 	if ranking_open: show_rankings(false); return
 	match game.state:
 		"title": show_start()
@@ -113,10 +121,62 @@ func label(text: String,rect: Rect2,size: int,color: Color,parent: Node) -> Labe
 	l.position=rect.position
 	l.size=rect.size
 	l.add_theme_font_size_override("font_size",size)
+	if size<=25: l.add_theme_font_override("font",body_font)
 	l.add_theme_color_override("font_color",color)
 	l.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	parent.add_child(l)
 	return l
+
+func balanced_lines(text: String,width: float,font_size: int) -> PackedStringArray:
+	var result:=PackedStringArray()
+	for paragraph in text.split("\n"):
+		var line:=""
+		# Prefer whole attribute phrases and Korean words; never wrap a lone syllable.
+		var pieces:PackedStringArray=paragraph.split(" · ") if " · " in paragraph else paragraph.split(" ")
+		var separator:=" · " if " · " in paragraph else " "
+		for piece in pieces:
+			var candidate:=piece if line.is_empty() else line+separator+piece
+			if not line.is_empty() and body_font.get_string_size(candidate,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x>width:
+				result.append(line)
+				line=piece
+			else: line=candidate
+		result.append(line)
+	return result
+
+func fit_text(target: Label,max_lines: int=2) -> void:
+	var original:=target.text
+	var size:=target.get_theme_font_size("font_size")
+	var minimum:=maxi(14,size-6)
+	var lines:=PackedStringArray()
+	while size>=minimum:
+		lines=balanced_lines(original,target.size.x-4,size)
+		var fits:=lines.size()<=max_lines and body_font.get_height(size)*lines.size()<=target.size.y
+		for line in lines: fits=fits and body_font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x<=target.size.x-4
+		if fits: break
+		size-=1
+	target.add_theme_font_override("font",body_font)
+	target.add_theme_font_size_override("font_size",maxi(minimum,size))
+	target.autowrap_mode=TextServer.AUTOWRAP_OFF
+	target.text="\n".join(lines)
+	target.set_meta("balanced_text",true)
+
+func fit_title(target: Label) -> void:
+	var title_font:Font=target.get_theme_font("font")
+	var size:=target.get_theme_font_size("font_size")
+	while size>22 and title_font.get_string_size(target.text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x>target.size.x-6: size-=1
+	target.add_theme_font_size_override("font_size",size)
+	target.autowrap_mode=TextServer.AUTOWRAP_OFF
+	target.set_meta("card_title",true)
+
+func compact_hint(item: Dictionary) -> String:
+	var id:=str(item.get("weapon",item.id))
+	if game.encounters.evolutions.has(id):
+		var recipe:Dictionary=game.encounters.evolutions[id]
+		if recipe.has("weapons"): return "짝 무기 모두 Lv8"+(" + 구명튜브" if recipe.has("passive") else "")
+		if recipe.has("passives"): return "닻 Lv8 + 왼고리9 + 오른고리9"
+		var passive:=str(recipe.passive)
+		return "Lv8 + %s · %s"%[game.item_name(passive),"보유" if game.upgrades.get(passive,0)>0 else "미보유"]
+	return game.evolution_hint(item)
 
 func button(text: String,rect: Rect2,parent: Node,callback: Callable,primary: bool=false) -> Button:
 	var b:=Button.new()
@@ -166,6 +226,7 @@ func icon(index: int,rect: Rect2,parent: Node) -> TextureRect:
 
 func clear_modal() -> void:
 	ranking_open=false
+	settings_open=false
 	if is_instance_valid(modal):
 		modal.queue_free()
 		modal=null
@@ -240,13 +301,14 @@ func show_choices(options: Array) -> void:
 		var weapon_id:=str(u.get("weapon",u.id))
 		var category:=str(game.encounters.weapon_profiles[weapon_id].role) if game.encounters.weapon_profiles.has(weapon_id) else str(u.get("category","보너스"))
 		label(category,Rect2(100,13,285,25),20,MUTED,b)
-		label(str(u.name),Rect2(100,40,300,42),29,INK,b)
+		var title:=label(str(u.name),Rect2(100,40,300,42),29,INK,b)
+		fit_title(title)
 		var old:int=game.upgrades.get(str(u.get("weapon",u.id)),0)
 		label("새로 획득" if old==0 else "레벨 %d → %d"%[old,old+1],Rect2(18,87,370,28),22,Color("a17c38"),b)
 		var desc:=label(game.upgrade_preview(u),Rect2(18,120,378,54),21,INK,b)
-		desc.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		fit_text(desc,2)
 		var recipe:=label(game.evolution_hint(u),Rect2(18,176,295,42),17,MUTED,b)
-		recipe.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		fit_text(recipe,2)
 		if u.get("kind","") not in ["bonus"]:
 			var banish:=button("제외",Rect2(323,184,72,29),b,game.banish_choice.bind(str(u.id)))
 			banish.add_theme_font_size_override("font_size",19)
@@ -261,11 +323,12 @@ func show_compact_choices(p: Panel,options: Array) -> void:
 		var u:Dictionary=options[i]
 		var card:=button("",Rect2(25+(i%2)*600,80+(i/2)*250,575,235),p,game.choose_upgrade.bind(str(u.id)))
 		icon(int(u.get("icon",22)),Rect2(15,15,70,70),card)
-		label(str(u.name),Rect2(105,15,450,46),34,INK,card)
-		var preview:=label(game.upgrade_preview(u),Rect2(20,88,535,80),27,INK,card)
-		preview.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-		var hint:=label(game.evolution_hint(u),Rect2(20,175,430,50),21,MUTED,card)
-		hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		var title:=label(str(u.name),Rect2(105,15,450,50),32,INK,card)
+		fit_title(title)
+		var preview:=label(game.upgrade_preview(u),Rect2(20,78,535,100),27,INK,card)
+		fit_text(preview,3)
+		var hint:=label(compact_hint(u),Rect2(20,180,430,50),21,MUTED,card)
+		fit_text(hint,2)
 		if u.get("kind","")!="bonus": button("제외",Rect2(470,179,88,40),card,game.banish_choice.bind(str(u.id))).disabled=game.banishes<=0
 	button("다시 뽑기 %d"%game.rerolls,Rect2(25,602,360,60),p,func():game.reroll_choices()).disabled=game.rerolls<=0
 	button("건너뛰기 %d"%game.skips,Rect2(425,602,360,60),p,func():game.skip_choices()).disabled=game.skips<=0
@@ -329,7 +392,7 @@ func show_blessings(options: Array) -> void:
 		icon(int(u.icon),Rect2(17,25,130,130),b)
 		label(str(u.name),Rect2(163,34,370,48),33,INK,b)
 		var desc:=label(str(u.description),Rect2(166,97,355,82),27,MUTED,b)
-		desc.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		fit_text(desc,2)
 
 func show_end(won: bool) -> void:
 	var p:=modal_base()
@@ -410,6 +473,7 @@ func result_weapon_name(id: String) -> String:
 func show_settings() -> void:
 	if game.state=="running": game.toggle_pause()
 	var p:=modal_base()
+	settings_open=true
 	var width:=1100
 	label("바다의 소리와 화면",Rect2(25,20,width,60),38,INK,p)
 	var settings:RefCounted=game.presentation
@@ -433,7 +497,7 @@ func show_settings() -> void:
 		var spec:Dictionary=toggles[i]
 		var check:=CheckButton.new()
 		check.text=spec.name
-		check.position=Vector2(30,400+i*65)
+		check.position=Vector2(30,390+i*56)
 		check.size=Vector2(width,55)
 		check.add_theme_font_size_override("font_size",29)
 		check.add_theme_color_override("font_color",INK)
@@ -446,6 +510,21 @@ func show_settings() -> void:
 				for voice in settings.voices: voice.stop()
 			game.save_settings())
 		p.add_child(check)
+	label("화면 화질",Rect2(30,565,300,37),25,INK,p)
+	var quality:=OptionButton.new()
+	quality.position=Vector2(360,558)
+	quality.size=Vector2(770,44)
+	quality.add_theme_font_size_override("font_size",23)
+	for name in ["성능 우선","균형 · 권장","선명한 화면"]: quality.add_item(name)
+	quality.select(1)
+	quality.disabled=not OS.has_feature("web")
+	if OS.has_feature("web"):
+		var display=JavaScriptBridge.get_interface("TepoDisplay")
+		if display!=null: quality.select(["performance","balanced","sharp"].find(str(display.quality)))
+	quality.item_selected.connect(func(index):
+		var display=JavaScriptBridge.get_interface("TepoDisplay")
+		if display!=null: display.setQuality(["performance","balanced","sharp"][index]))
+	p.add_child(quality)
 	button("돌아가기",Rect2(30,610,width,60),p,func():show_start() if game.state=="title" else show_pause(),true)
 
 func format_time(t: float) -> String:

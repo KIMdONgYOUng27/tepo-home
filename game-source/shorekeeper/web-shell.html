@@ -2,7 +2,7 @@
 <html lang="ko">
 	<head>
 		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, viewport-fit=cover">
 		<title>$GODOT_PROJECT_NAME</title>
 		<style>
 html, body, #canvas {
@@ -102,19 +102,36 @@ window.TepoArcadeBridge = (() => {
 		<script src="$GODOT_URL"></script>
 		<script>
 const GODOT_CONFIG = $GODOT_CONFIG;
-GODOT_CONFIG.mainPack = 'index-v0.16.pck';
-GODOT_CONFIG.fileSizes['index-v0.16.pck'] = GODOT_CONFIG.fileSizes['index.pck'];
+GODOT_CONFIG.mainPack = 'index-v0.17.pck';
+GODOT_CONFIG.fileSizes['index-v0.17.pck'] = GODOT_CONFIG.fileSizes['index.pck'];
 const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
-// Cap the backing buffer independently of CSS size; Godot policy 0 honors this.
+// Match mobile pixel density without allocating an unbounded high-DPI buffer.
 GODOT_CONFIG.canvasResizePolicy = 0;
 const tepoRenderCanvas = document.getElementById('canvas');
+window.TepoDisplay = {
+ quality: 'balanced', compact: false,
+ setQuality(value) {
+  this.quality = ['performance','balanced','sharp'].includes(value) ? value : 'balanced';
+  try { localStorage.setItem('tepo-display-quality', this.quality); } catch (_) {}
+  fitTepoRenderCanvas();
+ }
+};
+try {
+ const savedQuality = localStorage.getItem('tepo-display-quality');
+ if (['performance','balanced','sharp'].includes(savedQuality)) window.TepoDisplay.quality = savedQuality;
+} catch (_) {}
 function fitTepoRenderCanvas() {
  const width = Math.max(1, window.innerWidth), height = Math.max(1, window.innerHeight);
- const scale = Math.min(1, 1280 / width, 800 / height);
+ const coarse = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+ const quality = window.TepoDisplay.quality;
+ const density = quality === 'performance' ? 1 : Math.min(window.devicePixelRatio || 1, quality === 'sharp' ? 2.5 : (coarse ? 2 : 1.25));
+ const pixels = quality === 'performance' ? 900000 : (quality === 'sharp' ? 2500000 : 1500000);
+ const scale = Math.min(density, Math.sqrt(pixels / (width * height)), 2560 / width, 1600 / height);
  tepoRenderCanvas.width = Math.max(1, Math.floor(width * scale));
  tepoRenderCanvas.height = Math.max(1, Math.floor(height * scale));
  tepoRenderCanvas.style.width = '100vw';
  tepoRenderCanvas.style.height = '100vh';
+ window.TepoDisplay.compact = coarse || height < 560;
 }
 fitTepoRenderCanvas();
 window.addEventListener('resize', fitTepoRenderCanvas);

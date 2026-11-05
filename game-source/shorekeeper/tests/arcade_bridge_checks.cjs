@@ -32,6 +32,7 @@ async function check(file,fails) {
  };
  vm.createContext(context);
  const html=fs.readFileSync(file,'utf8');
+ const densityAware=html.includes('window.TepoDisplay =');
  for(const match of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
   let code=match[1];
   if(!code.includes('window.TepoArcadeBridge =')&&!code.includes('const GODOT_CONFIG'))continue;
@@ -39,12 +40,23 @@ async function check(file,fails) {
   vm.runInContext(code,context);
  }
  await new Promise(resolve=>setImmediate(resolve));
- if(typeof context.fitTepoRenderCanvas==='function') {
-  assert.equal(nodes.canvas.width,1280,'1920px desktop is capped at 1280 render pixels');
-  assert.equal(nodes.canvas.height,720,'backing buffer preserves aspect ratio');
-  context.innerWidth=3840;context.innerHeight=2160;context.fitTepoRenderCanvas();
-  assert(nodes.canvas.width<=1280&&nodes.canvas.height<=800,'4K never allocates a 4K game buffer');
-  assert.equal(nodes.canvas.style.width,'100vw','CSS still fills the available frame');
+ if(densityAware && typeof context.fitTepoRenderCanvas==='function') {
+  assert(nodes.canvas.width*nodes.canvas.height<=1500000,'balanced desktop has a bounded pixel budget');
+  assert(Math.abs(nodes.canvas.width/nodes.canvas.height-1920/1080)<0.01,'desktop aspect ratio is preserved');
+  context.innerWidth=852;context.innerHeight=393;context.devicePixelRatio=3;
+  context.matchMedia=()=>({matches:true});context.fitTepoRenderCanvas();
+  assert.equal(nodes.canvas.width,1704,'retina landscape mobile uses two render pixels per CSS pixel');
+  assert.equal(nodes.canvas.height,786);
+  assert.equal(context.TepoDisplay.compact,true,'compact mode follows CSS/coarse input, not backing-buffer height');
+  context.TepoDisplay.setQuality('performance');
+  assert.equal(nodes.canvas.width,852,'performance mode avoids high-DPI supersampling');
+  context.TepoDisplay.setQuality('sharp');
+  assert(nodes.canvas.width>1704&&nodes.canvas.width*nodes.canvas.height<=2500000,'sharp mode improves density within a separate budget');
+  context.TepoDisplay.setQuality('balanced');
+  context.innerWidth=3840;context.innerHeight=2160;context.matchMedia=()=>({matches:false});context.fitTepoRenderCanvas();
+  assert(nodes.canvas.width*nodes.canvas.height<=1500000,'4K does not allocate an unbounded framebuffer');
+  assert.equal(nodes.canvas.style.width,'100vw','canvas fills CSS width without letterboxing');
+  assert.equal(nodes.canvas.style.height,'100vh','canvas fills CSS height without letterboxing');
  }
  if(fails){
   assert.equal(messages.at(-1).status,'error');

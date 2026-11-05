@@ -4,7 +4,7 @@ const HUD = preload("res://scripts/hud_v4.gd")
 const ARSENAL = preload("res://scripts/arsenal_v7.gd")
 const SHORE = preload("res://scripts/shore_v4.gd")
 const PRESENTATION = preload("res://scripts/presentation_v8.gd")
-const COMBAT_FX = preload("res://scripts/combat_fx_v16.gd")
+const COMBAT_FX = preload("res://scripts/combat_fx_v17.gd")
 var combat_fx: RefCounted
 var presentation: RefCounted
 var music: RefCounted
@@ -703,7 +703,7 @@ func update_enemies(dt: float) -> void:
 				if enemy_shots.size() >= 28: break
 				if creature_ranged and enemy_shots.filter(func(s):return not s.human).size()>=4: break
 				presentation.sound("enemy_shot")
-				enemy_shots.append({"pos":e.pos,"dir":dir.rotated((j-(shot_count-1)*0.5)*0.3),"life":4.5,"human":e.elite or e.boss})
+				enemy_shots.append({"pos":e.pos,"dir":dir.rotated((j-(shot_count-1)*0.5)*0.3),"life":4.5,"age":0.0,"human":e.elite or e.boss})
 			e.attack_cd = 6.5 if creature_ranged else (4.5 if not e.boss else 3.5)
 		if distance < float(e.radius) + 21 and invulnerable <= 0:
 			hp -= arsenal.block_damage(maxf(1, (24 if e.boss else float(e.get("contact_damage",12))) - armor()))
@@ -714,14 +714,18 @@ func update_enemies(dt: float) -> void:
 			presentation.player_hurt=0.25
 	for i in range(enemy_shots.size()-1,-1,-1):
 		var shot := enemy_shots[i]
+		shot.age=float(shot.get("age",0))+dt
 		shot.pos += shot.dir * 190 * dt
 		shot.life -= dt
 		if shot.pos.distance_to(player) < 24 and invulnerable <= 0:
 			hp -= arsenal.block_damage(maxf(1,10-armor()))
 			invulnerable = 0.7
 			shot.life = 0
+			combat_fx.hostile_impact(shot.pos)
 			play_sound("hurt")
-		if shot.life <= 0 or shore.blocked(shot.pos,2): enemy_shots.remove_at(i)
+		if shot.life <= 0 or shore.blocked(shot.pos,2):
+			if shot.life>0: combat_fx.hostile_impact(shot.pos)
+			enemy_shots.remove_at(i)
 
 func snap_aim(direction: Vector2) -> Vector2:
 	if direction.length_squared() < 0.001: return aim
@@ -1212,11 +1216,9 @@ func _draw() -> void:
 			var marker:Vector2=camera.position+offset*factor
 			draw_item(45 if pickup.kind=="relic_left" else 46,marker,Vector2(40,40))
 			draw_string(hud.font,marker+Vector2(-40,31),"왼고리" if pickup.kind=="relic_left" else "오른고리",HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("334637"))
-	for shot in enemy_shots:
-		if not on_screen(shot.pos): continue
-		atlas_draw(effects,9 if shot.get("human",false) else 8,shot.pos,Vector2(36,36),4,4,shot.dir.angle()+PI)
 	arsenal.draw()
 	presentation.draw()
+	combat_fx.draw_hostiles()
 	draw_player()
 	for p in particles:
 		var c: Color = p.color

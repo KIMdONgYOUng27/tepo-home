@@ -9,6 +9,9 @@ try {
     }
     & $engine --headless --path $PSScriptRoot --editor --import --quit
     if ($LASTEXITCODE -ne 0) { throw 'Godot import failed' }
+    $mobileOutput = & $engine --headless --path $PSScriptRoot --script res://tests/mobile_v17_checks.gd 2>&1
+    $mobileOutput | ForEach-Object { Write-Host $_ }
+    if ($LASTEXITCODE -ne 0 -or -not ($mobileOutput -match 'MOBILE17: 0 errors') -or ($mobileOutput -match 'SCRIPT ERROR')) { throw 'Mobile typography and hostile feedback verification failed' }
     $spriteOutput = & $engine --headless --path $PSScriptRoot --script res://tests/sprite_evolution_v16_checks.gd 2>&1
     $spriteOutput | ForEach-Object { Write-Host $_ }
     if ($LASTEXITCODE -ne 0 -or -not ($spriteOutput -match 'SPRITE16: 0 errors') -or ($spriteOutput -match 'SCRIPT ERROR')) { throw 'Sprite and immediate evolution verification failed' }
@@ -35,7 +38,7 @@ try {
     if ($LASTEXITCODE -ne 0 -or -not ($checkOutput -match 'FULL STAGE: 0 errors') -or ($checkOutput -match 'SCRIPT ERROR')) { throw 'Game verification failed' }
     & $engine --headless --path $PSScriptRoot --export-release Web
     if ($LASTEXITCODE -ne 0) { throw 'Web export failed' }
-    Move-Item -LiteralPath (Join-Path $PSScriptRoot 'web/index.pck') -Destination (Join-Path $PSScriptRoot 'web/index-v0.16.pck') -Force
+    Move-Item -LiteralPath (Join-Path $PSScriptRoot 'web/index.pck') -Destination (Join-Path $PSScriptRoot 'web/index-v0.17.pck') -Force
     New-Item -ItemType Directory -Path (Join-Path $PSScriptRoot 'web/loading') -Force | Out-Null
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'loading/tepo.png') -Destination (Join-Path $PSScriptRoot 'web/loading/tepo.png')
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'web-ranking.js') -Destination (Join-Path $PSScriptRoot 'web/web-ranking.js')

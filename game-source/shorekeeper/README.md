@@ -207,3 +207,17 @@ https://vampire-survivors.fandom.com/wiki/Nduja_Fritta_Tanto
 - 추가 검사: sprite_evolution_v16_checks.gd(진화 조건·획득 순서·기존 공격 정리·픽셀 프레임 차이·광선 충돌 수학), arcade_bridge_checks.cjs(실제 부모 핸들러/자식 준비 신호·실패·해상도 상한).
 - 이미지 생성은 built-in image_gen을 사용했습니다. 원 프롬프트와 투명 배경 보정 프롬프트는 art/vfx-v16-prompts.md에 있습니다. 도구로 생성된 투명도를 보존했고 Python 이미지 편집은 사용하지 않았습니다.
 - 참고: Riot VFX https://www.riotgames.com/en/artedu/visual-effects / Godot sprite animation https://docs.godotengine.org/en/stable/tutorials/2d/2d_sprite_animation.html . 원작의 상자 기반 진화는 조사 후 사용자 선택으로 즉시 진화 규칙으로 변경했습니다.
+
+
+## v0.17 · 모바일 화질·텍스트·비율 / 전용 재질 이펙트 / 적탄 가독성
+
+- 고정16:9 iframe을 없애 게임이 사용 가능한 가로 화면을 채우게 했습니다. 오락실 헤더는 가로 터치 화면에서 줄였습니다. 게임 내부 화면비는 유지합니다.
+- 일괄1280×800 상한을 기기 밀도와 총 픽셀 예산으로 교체했습니다. 균형 모드는 모바일 DPR최대2/150만픽셀, 성능 우선은 DPR1/90만픽셀, 선명한 화면은 DPR최대2.5/250만픽셀입니다. 852×393 CSS 화면은 균형 모드1704×786으로 렌더합니다. 기본값은 균형이며 선택은 브라우저 localStorage에 저장합니다. 큰 버퍼 높이 때문에 모바일 UI가 데스크톱 UI로 잘못 바뀌던 판단을 CSS높이/입력 방식 기준으로 수정했습니다.
+- 손글씨 제목 유지, 본문은 Noto Sans KR 가변 글꼴의 실제 wght500 굵기를 사용합니다(원본 기본값100은 매우 얇음). OpenType 숫자 태그를 사용하여 TextServer의 실제 폰트 RID좌표를 검사합니다. MSDF 렌더링으로 확대 시 윤곽을 유지하며, 본문은 효과 단위와 단어별로 명시적으로 줄바꿈합니다. 카드 제목 폭과 모든 카탈로그 설명의 경계·줄높이·외톨이 한 글자 줄을 검사합니다.
+- 공유 아틀라스2장/128프레임 추가: 쇠사슬·조개·새우깡 부메랑·몽돌 일반/진화형, 적 산호색 염수탄·보라색 먹물탄·발사/명중, 일반/진화 폭우와 해초 오라. 합성 도형/회전 아이콘만으로 표시하던 재질들을 실제 프레임으로 대체합니다. 적탄은 아군 이펙트보다 앞쪽에 그립니다. 속도190/피해/기존 충돌 판정은 유지하고 명중 연출만 추가했습니다.
+- 새 이펙트는 scripts/combat_fx_v17.gd, 기존 물결 시트와 공통 로직은 v16에 있습니다. 무기별 렌더 훅으로 분리하여 그림을 확장합니다. 괴물 탄의 발사 예고, 반투명 어두운 받침과 진한 유색 몸체를 사용합니다. 적탄 명중 연출은 최대8개로 제한됩니다.
+- 화질 설정을 바꿔 캔버스 크기가 바뀌어도 설정 화면을 유지합니다. 오락실 준비 신호와 홈페이지 음량 브리지는 유지합니다. v16의 즉시 진화/20분/랭킹 규칙은 변경하지 않습니다.
+- MOBILE17 검사: 전 카탈로그 가로 카드, 제목/본문 경계, 실제폰트 굵기RID, MSDF, 1920/4K 픽셀 예산, 2× 모바일 밀도, 화질 선택, 아틀라스 프레임 차이, 적탄 피해 일치, 이펙트 수명과 수량.
+- 모바일 비율 로컬 렌더 검수: tests/mobile_v17_preview.gd, 1704×786(852×393 CSS의2배). 휴대폰 브라우저 실기기 검수와는 구분합니다.
+- 이미지 생성은 built-in image_gen, 실제 프롬프트는 art/vfx-v17-prompts.md. 최종 PNG의 알파와 프레임을 검사했고 Python으로 이미지를 편집하지 않았습니다.
+- 참고: https://www.leagueoflegends.com/en-us/news/dev/clarity-in-league/ / https://docs.godotengine.org/en/stable/tutorials/rendering/multiple_resolutions.html / https://docs.godotengine.org/en/4.5/classes/class_fontvariation.html
