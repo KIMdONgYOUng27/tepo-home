@@ -41,7 +41,9 @@
     "world-audio.js",
     "world-audio-events.js",
     "world-audio.css",
-    "audio-review.html"
+    "audio-review.html",
+    "tepo-shop.js",
+    "tepo-shop.css"
   ],
   "assets": [
     "assets/busan-map-simple-v3.png",
@@ -128,7 +130,13 @@
     "assets/audio/licenses/kenney-impact-CC0.txt",
     "assets/audio/licenses/kenney-interface-CC0.txt",
     "assets/audio/licenses/kenney-rpg-CC0.txt",
-    "assets/audio/licenses/SOURCES.md"
+    "assets/audio/licenses/SOURCES.md",
+    "assets/shop/core-varied-v7.png",
+    "assets/shop/extra-varied-v7.png",
+    "assets/shop/core-repaired-v8.png",
+    "assets/shop/extra-front-v9.png",
+    "assets/shop/shop-clean-v6.png",
+    "assets/shop/tepo.png"
   ],
   "changed": [
     "index.html",

@@ -1,0 +1,77 @@
+@font-face{font-family:TepoShopSoft;src:url('assets/fonts/griun/GriunXHangeul_Gowoon-Rg.woff2') format('woff2');font-display:swap}
+@font-face{font-family:TepoShopTitle;src:url('assets/fonts/yoon/YoonChildfundkoreaManSeh.woff2') format('woff2');font-display:swap}
+#tepo-shop,#tepo-shop-entrance{color:#473f2d;font:18px/1.6 TepoShopSoft,sans-serif;padding:0;max-width:none;box-sizing:border-box}
+#tepo-shop *,#tepo-shop-entrance *{box-sizing:border-box}
+#tepo-shop button,#tepo-shop-entrance button{font:inherit;cursor:pointer;color:inherit}
+#tepo-shop button:focus-visible,#tepo-shop-entrance button:focus-visible{outline:3px solid #367f7d;outline-offset:4px}
+#tepo-shop [hidden],#tepo-shop-entrance [hidden]{display:none!important}
+#tepo-shop-entrance{position:fixed;inset:0;width:100vw;height:100dvh;max-height:none;margin:0;border:0;background:#eeddb1;overflow:hidden}
+#tepo-shop-entrance::backdrop{background:#eeddb1}
+.shop-arrival{position:relative;width:100%;height:100%;overflow:hidden}
+.shop-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left center}
+.shop-scene-header{position:absolute;inset:18px 22px auto;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:3;pointer-events:none}
+.shop-scene-header h2{margin:0;padding:8px 18px;background:#fff4d9ed;border:1px solid #9e845b;border-radius:8px;font:400 25px/1.4 TepoShopTitle,sans-serif}
+.shop-exit{pointer-events:auto;background:#fff5df;border:1px solid #9a8055;border-radius:50%;width:44px;height:44px;font-size:28px!important}
+.shop-tepo-hotspot{position:absolute;left:7%;top:34%;width:24%;height:37%;border:0;background:transparent;border-radius:45%;}
+.shop-conversation{position:absolute;left:4%;right:4%;bottom:25px;display:grid;grid-template-columns:230px 1fr;align-items:end;z-index:4;animation:shop-reveal .25s ease-out}
+.shop-portrait{position:relative;height:310px;overflow:hidden;filter:drop-shadow(0 4px 2px #62483028);pointer-events:none}
+.shop-portrait img{position:absolute;width:320px;max-width:none;left:-45px;top:0}
+.shop-dialogue-box{background:#fff4d9 url('assets/parchment-paper-v1.png') center/700px;border:2px solid #8c744d;border-radius:10px;padding:18px 24px 14px;box-shadow:0 6px 22px #5b4b3225;min-height:175px}
+.shop-speaker{display:inline-block;background:#6b7652;color:#fff9e5;border-radius:5px;padding:1px 18px;font-size:19px}
+.shop-dialogue-text{font:400 25px/1.6 TepoShopTitle,sans-serif;min-height:80px;margin:10px 0}
+.shop-dialogue-actions{display:flex;align-items:center;justify-content:space-between;gap:16px}.shop-dialogue-step{font-size:14px;color:#786d53}
+.shop-next,.shop-browse{border:1px solid #92774c;background:#fff9e8;border-radius:6px;padding:7px 24px;box-shadow:0 3px 0 #9d815544}
+.shop-browse{position:absolute;left:13%;bottom:6%;z-index:2;background:#fff4daef}
+#tepo-shop{position:fixed;inset:18px 18px 18px 42%;width:auto;height:calc(100dvh - 36px);max-height:none;margin:0;overflow:auto;border:2px solid #937c55;border-radius:12px;background:#fff6df url('assets/parchment-paper-v1.png') center/800px;box-shadow:0 8px 30px #4f402733;animation:shop-reveal .28s ease-out}
+#tepo-shop::backdrop{background:transparent;backdrop-filter:none}
+.shop-header{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid #ae987055;background:#fff5dfeF}
+.shop-header p{margin:0;font-size:14px;letter-spacing:.16em;color:#5f7155}.shop-header h2{margin:0;font:400 29px/1.4 TepoShopTitle,sans-serif}
+.shop-close{width:40px;height:40px;flex-shrink:0;border:1px solid #9b855f;border-radius:50%;background:#fff9ed;font-size:27px!important}
+.shop-host{display:none}.shop-layout{display:block}.shop-catalog{padding:18px;min-width:0}
+.shop-tabs{display:flex;gap:8px;flex-wrap:wrap}.shop-tabs button,.shop-back{border:1px solid #a89a78;background:#fff9e8;border-radius:20px;padding:6px 17px;font-size:18px}
+.shop-tabs button[aria-pressed=true]{background:#657b63;color:#fff9e9!important;border-color:#657b63}
+.shop-count{font-size:15px;color:#746c55;margin:12px 0}.shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;align-items:start}
+.shop-card{display:block;padding:0 0 12px;overflow:hidden;text-align:left;border:1px solid #b9a98488;border-radius:8px;background:#fffbef;color:#514735;transition:box-shadow .15s}
+.shop-card:hover{box-shadow:0 4px 12px #634e3422}.shop-card>span:not(.shop-product-art){display:block;padding:9px 12px 0;font-size:19px}.shop-card small{display:block;padding:0 12px;font-size:14px;color:#7a735e}
+.shop-product-art{display:block;position:relative;width:100%;overflow:hidden;background:#eee5d8}.shop-product-art img{position:absolute;height:auto;max-width:none;display:block}
+.shop-detail{margin-top:16px}.shop-detail .shop-product-art{border-radius:8px}.shop-detail h3{font:400 29px/1.4 TepoShopTitle,sans-serif;margin:5px 0}.shop-detail p{margin:8px 0}.shop-category{font-size:15px;color:#6d7d61}.shop-preview-label{display:inline-block;font-size:14px;background:#eee8cd;border-radius:20px;padding:5px 12px;margin-top:10px}
+#tepo-shop>.world-audio-toggle,#tepo-shop>.world-bag-launcher{display:none!important}#tepo-shop-entrance>.world-audio-toggle{top:25px;right:86px}
+@keyframes shop-reveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:1500px){.shop-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px) and (orientation:portrait){#tepo-shop{inset:0;width:100%;height:100dvh;border:0;border-radius:0;background:#fff5df}#tepo-shop::backdrop{background:#fff5df}.shop-header{padding:14px 16px}.shop-header h2{font-size:27px}.shop-catalog{padding:14px}.shop-grid{gap:10px}.shop-tabs{gap:6px}.shop-tabs button{padding:6px 15px}.shop-card>span:not(.shop-product-art){font-size:17px;padding:8px 10px 0}.shop-scene{object-position:18% center}.shop-scene-header{inset:14px 14px auto}.shop-scene-header h2{font-size:21px;padding:7px 12px}.shop-conversation{left:12px;right:12px;bottom:18px;display:block}.shop-portrait{height:210px;width:225px;margin-left:0;margin-bottom:-10px}.shop-portrait img{width:275px;left:-20px}.shop-dialogue-box{position:relative;padding:14px 17px;min-height:215px}.shop-dialogue-text{font-size:23px;min-height:105px}.shop-tepo-hotspot{left:0;top:26%;width:65%;height:35%}.shop-browse{left:24px;bottom:25px}#tepo-shop-entrance>.world-audio-toggle{top:20px;right:72px}}
+@media(max-height:550px){.shop-portrait{height:210px}.shop-portrait img{width:245px;left:-8px}.shop-conversation{grid-template-columns:200px 1fr;bottom:14px}.shop-dialogue-box{padding:12px 18px;min-height:145px}.shop-dialogue-text{font-size:21px;min-height:60px}.shop-scene-header{top:10px}.shop-header h2{font-size:23px}}
+@media(prefers-reduced-motion:reduce){#tepo-shop,.shop-conversation{animation:none}.shop-card{transition:none}}
+#tepo-shop-entrance>.world-bag-toggle,#tepo-shop>.world-bag-toggle{display:none!important}
+.shop-portrait img{width:430px;left:-95px;top:-12px}
+@media(max-width:700px) and (orientation:portrait){.shop-portrait img{width:340px;left:-50px;top:-8px}}
+@media(max-height:550px){.shop-portrait img{width:310px;left:-46px;top:-10px}}
+/* The illustrated shop and live catalog share the same parchment surface. */
+#tepo-shop-entrance{background:#f4e4bc url('assets/parchment-paper-v1.png') center/800px}
+.shop-scene{object-fit:fill}
+.shop-scene-header h2{background:#fff5dbf0;border-color:#809b8c;color:#315d62}
+#tepo-shop{inset:20px 24px 28px 45%;height:calc(100dvh - 48px);border:0;background:#fff5dfb8;box-shadow:none;border-radius:10px}
+.shop-header{background:#fff5dfee;border-bottom-color:#a9b5a266}.shop-header h2{color:#315d62}
+.shop-card{border-color:#baa886;border-radius:13px;background:#fff9ebeF}.shop-tabs button[aria-pressed=true]{background:#4a8586;border-color:#4a8586}
+.shop-tepo-hotspot{left:13%;top:38%;width:25%;height:42%}
+.shop-browse{left:auto;right:16%;bottom:22%;background:#fff7e5;color:#315d62;border-color:#8eaa9b;padding:12px 32px;font-size:23px!important}
+@media(max-width:700px) and (orientation:portrait){.shop-scene{object-fit:cover;object-position:12% center}#tepo-shop{inset:0;width:100%;height:100dvh;border:0;border-radius:0;background:#fff5df}.shop-header{background:#fff5df}.shop-tepo-hotspot{left:0;top:27%;width:70%;height:38%}.shop-browse{right:24px;bottom:28px;font-size:20px!important}}
+/* Smooth fills and a parchment-colored scroll rail. */
+#tepo-shop,#tepo-shop-entrance,.shop-dialogue-box{background-image:none;background-color:#fff3d9}
+#tepo-shop{background:#fff4df;scrollbar-gutter:stable;scrollbar-color:auto;scrollbar-width:auto}
+#tepo-shop::-webkit-scrollbar{width:9px;height:9px}
+#tepo-shop::-webkit-scrollbar-track{background:#f0e3c6;border-radius:10px;margin:14px 0}
+#tepo-shop::-webkit-scrollbar-thumb{background:#b29b73;border:2px solid #f0e3c6;border-radius:10px}
+#tepo-shop::-webkit-scrollbar-thumb:hover{background:#8d7958}
+#tepo-shop::-webkit-scrollbar-button{display:none;width:0;height:0}
+#tepo-shop::-webkit-scrollbar-corner{background:#fff4df}
+#tepo-shop,#tepo-shop-entrance{font-weight:600}
+.shop-header h2,.shop-scene-header h2,.shop-detail h3{font-weight:700;-webkit-text-stroke:.35px currentColor}
+.shop-dialogue-text{font-weight:600;-webkit-text-stroke:.2px currentColor}
+.shop-card>span:not(.shop-product-art),.shop-tabs button,.shop-back,.shop-next,.shop-speaker{font-weight:700;-webkit-text-stroke:.15px currentColor}
+.shop-count,.shop-card small,.shop-category,.shop-detail p{font-weight:600}
+.shop-header{background:#fff4df}.shop-card{background:#fffbf1}.shop-browse{display:none!important}
+.shop-product-art{aspect-ratio:3/2;background:#f5f0e7}
+.shop-product-art{aspect-ratio:4/3;background:#fbf5ed}
+.shop-product-crop{position:absolute;overflow:hidden;display:block}
+.shop-product-crop img{position:absolute;max-width:none;height:auto;display:block}
+.shop-grid{align-items:stretch}.shop-card{height:100%}.shop-card>span:not(.shop-product-art){line-height:1.5;min-height:39px}
