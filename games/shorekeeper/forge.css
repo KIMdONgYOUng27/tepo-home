@@ -1,0 +1,23 @@
+#forge,#shop{font-size:13px;padding:8px 12px;position:fixed;bottom:20px;left:16px;z-index:2}
+#shop{left:122px}body:has(#dash:not([hidden])) #forge{left:225px;bottom:18px}
+#forge.available{background:linear-gradient(135deg,#fff096,#ffa626);color:#2d1800;border-color:#fff7af;box-shadow:0 0 18px #ffb71a,0 3px #142032}
+.manual{width:min(790px,96vw);max-height:96vh;overflow:auto;padding:24px;color:#fff7dc;border:2px solid #63cddb;border-radius:25px;background:radial-gradient(ellipse at 60% -10%,#195177,#07172d 72%);pointer-events:auto;touch-action:pan-y}
+.manual *{touch-action:pan-y}.manual h2 small,.manual b{color:#ffdd84}
+.manual p{font-size:14px;margin:10px auto 15px;color:#bee6f8}
+.spread{display:grid;grid-template-columns:1fr 1fr;gap:16px;text-align:left}
+.recipe{width:100%;display:flex;align-items:center;text-align:left;gap:9px;padding:9px;margin:0 0 9px;border:1px solid #406285;background:#102741;box-shadow:none;font-size:12px;color:#91accb}
+.recipe.selected{border-color:var(--accent);background:linear-gradient(110deg,#244261,#102338);box-shadow:inset 4px 0 var(--accent)}
+.recipe b{display:block;color:var(--accent);font-size:17px;margin-bottom:4px}
+.recipe strong{margin-left:auto;color:#ffdb72}.recipe .met{color:#60fdd9}
+.sigil{display:inline-block;width:47px;height:47px;clip-path:inset(5%);flex-shrink:0}
+#detail{text-align:center;border:1px solid #31506c;border-radius:16px;background:#040d21;overflow:hidden;padding:8px 10px 17px}
+#detail b{font-size:21px}#detail .go{font-size:16px;padding:10px 22px}
+#demo{position:static;display:block;width:100%;height:145px;object-fit:contain;background:radial-gradient(#143761,transparent 69%)}
+.treasure{margin:auto;width:124px;height:124px;background:url(art/9.webp) 66.667% 100% /400% 200%;filter:drop-shadow(0 0 22px #fda926);animation:reveal .55s ease-out}
+@keyframes reveal{0%{transform:scale(.2) rotate(-20deg)}65%{transform:scale(1.21) rotate(8deg)}}
+@media(max-width:700px){.manual{padding:14px}.spread{grid-template-columns:1fr;gap:4px}.recipe{padding:4px 10px;margin-bottom:6px}.recipe b{font-size:15px}.recipe .sigil{width:36px;height:36px}.manual p{font-size:12px;margin:6px auto 9px}#demo{height:98px}#forge,#shop{font-size:12px;bottom:13px}body:has(#dash:not([hidden])) #forge{left:12px;bottom:65px}}
+@media(max-height:520px){.manual{padding:10px}.recipe{padding:3px}.manual p{margin:3px;font-size:12px}#demo{height:85px}.recipe .sigil{width:35px;height:35px}.manual h2{font-size:20px}#forge,#shop{bottom:10px}#detail .go{padding:6px 12px}.treasure{width:70px;height:70px}}
+@media(max-height:680px) and (max-width:700px){.manual{padding:8px}.recipe{margin-bottom:3px}.manual p{margin:3px}.manual h2{font-size:18px}.recipe b{font-size:13px}#demo{height:70px}#detail b{font-size:16px}}
+body:has(#dash:not([hidden])) #forge{left:var(--slots)}@media(max-width:700px){body:has(#dash:not([hidden])) #forge{left:12px;bottom:max(66px,calc(var(--slots)*.29))}.manual{max-width:100%}} .treasure{height:136px;width:136px;background-size:400% 200%}.manual .recipe{touch-action:pan-y}
+.sigil.mark{padding:6px}.card .sigil.mark{padding:calc(var(--icon)*.15)}.mark svg{filter:drop-shadow(0 0 5px #1084ff99)}.recipe .met{color:#8edaff}.recipe.selected{background:linear-gradient(110deg,#194b7d,#102338)}
+.card .sigil.mark{background-image:none}.mark path{fill-rule:evenodd}.mark svg{display:block}.manual .recipe small{letter-spacing:0}
