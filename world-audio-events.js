@@ -8,10 +8,14 @@
     if(object)return ({computer:'computer_boot',diary:'paper_open',wallet:'wallet_open',photo:'frame_tap',hat:'pottery',drawer:'drawer_open',baton:'weapon_baton',bat:'weapon_bat',unknown:'weapon_unknown',mace:'weapon_mace'})[object]||null;
     if(button.matches('[data-world-bag]'))return 'bag_open';
     if(button.matches('.mysterious-machine'))return 'device_pickup';
-    if(button.matches('.wallet-item-identity'))return 'card_slide';
+    if(button.matches('.wallet-item'))return 'card_slide';
     if(button.matches('.wallet-return,.course-return,.weapon-back,.place-stay,.place-dismiss'))return 'ui_back';
-    if(button.matches('.wallet-item,.cash-compartment,.cash-bill,.previous-page,.next-page,.story-list button'))return 'page_turn';
-    if(button.matches('[data-open-archive],[data-folder],.video-files button,.archive-close,.window-close'))return 'folder_open';
+    if(button.matches('.cash-compartment'))return 'wallet_open';
+    if(button.matches('.cash-bill'))return 'cash_rustle';
+    if(button.matches('.previous-page,.next-page,.story-list button'))return 'page_turn';
+    if(button.matches('.archive-close,.window-close'))return 'folder_close';
+    if(button.matches('[data-open-archive],[data-folder]'))return 'folder_open';
+    if(button.matches('.video-files button'))return 'ui_click';
     if(button.matches('.sacred-machine'))return 'arcade_ready';
     if(button.matches('.game-exit'))return 'game_exit';
     if(button.matches('.game-retry'))return 'ui_click';
@@ -23,6 +27,6 @@
   document.addEventListener('close',event=>{
     const modal=event.target;if(modal.id==='world-bag-dialog')window.TEPO_AUDIO?.play('bag_close');
     else if(modal.id==='tepo-radio-dialog')window.TEPO_AUDIO?.play(modal.classList.contains('face-conversation')?'ui_back':'radio_off');
-    else if(modal.id==='object-dialog')window.TEPO_AUDIO?.play(modal.classList.contains('view-computer')?'computer_off':modal.classList.contains('view-drawer')?'drawer_close':modal.classList.contains('view-wallet')?'wallet_open':modal.classList.contains('view-diary')?'paper_close':'ui_back');
+    else if(modal.id==='object-dialog')window.TEPO_AUDIO?.play(modal.classList.contains('view-computer')?'computer_off':modal.classList.contains('view-drawer')?'drawer_close':modal.classList.contains('view-wallet')?'wallet_close':modal.classList.contains('view-diary')?'paper_close':'ui_back');
   },true);
 })();

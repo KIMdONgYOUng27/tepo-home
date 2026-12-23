@@ -20,7 +20,7 @@
     if(context)return context;const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return null;
     context=new Audio({latencyHint:'interactive'});sfxGain=context.createGain();const limiter=context.createDynamicsCompressor();limiter.threshold.value=-12;limiter.ratio.value=5;sfxGain.connect(limiter);limiter.connect(context.destination);sfxGain.gain.value=prefs.muted?0:prefs.sfx;return context;
   }
-  const bankReady=fetch(new URL('assets/audio/sound-bank-v40.json',base)).then(r=>{if(!r.ok)throw Error('sound bank');return r.json();});bankReady.catch(()=>{});
+  const bankReady=fetch(new URL('assets/audio/sound-bank-v41.json',base)).then(r=>{if(!r.ok)throw Error('sound bank');return r.json();});bankReady.catch(()=>{});
   const buffers=new Map();
   const gameFrames=new Set(),sources=new Set();
   function buffer(name){if(buffers.has(name))return buffers.get(name);const promise=bankReady.then(async bank=>{const item=bank.sounds[name];if(!item)throw Error('Unknown sound');const res=await fetch(new URL(item.src,base));if(!res.ok)throw Error('Audio unavailable');return {item,audio:await ensureContext().decodeAudioData(await res.arrayBuffer())};});buffers.set(name,promise);promise.catch(()=>buffers.delete(name));return promise;}
