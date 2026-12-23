@@ -222,9 +222,10 @@ function drawSkills(){
  else if(r.shape==='slash')cut(r)
  else if(r.i==null||family(r.i)===1)current(r)
  else blast(r)
+   ascended(r,'cast')
  }
- for(let o of P.orbs)satellite(o)
- for(let b of B)drawFlight(b)
+ for(let o of P.orbs){satellite(o);ascended(o,'orbit')}
+ for(let b of B){drawFlight(b);ascended(b,'shot')}
  c.restore()
 }
 
@@ -379,6 +380,7 @@ function slashTrail(){
  }
  strip(2,1-(P.dash+.15)/.31,-d/2,0,d+80,78,0);c.restore()
 }
+
 
 
 

@@ -80,7 +80,7 @@ function awakening(){
  let a=i*2.399+v,r=38+v*(44+(i%6)*19),x=P.x+r*cos(a),y=P.y+r*sin(a)
  c.strokeStyle=color;c.lineWidth=2;c.beginPath();c.moveTo(x,y-6);c.lineTo(x,y+6);c.moveTo(x-4,y);c.lineTo(x+4,y);c.stroke()
  }
- ring(P.x,P.y,45+v*56,color,3);c.restore()
+ ring(P.x,P.y,45+v*56,color,3);let y=P.y-62-39*v;aura(P.x,y,61,color,.68);motif(P.ultimate,P.x,y,76+15*sin(v*PI));c.restore()
 }
 $('forge').onclick=book
 
@@ -157,5 +157,6 @@ function passiveList(){
  <div class="passlist">${passives.map(([n,d],j)=>!tepo.passives.includes(50+j)?'':`<div>${sigil(j+50)}<b>${n} ${prior!=='home'&&stat(j)?'Lv.'+stat(j):''}</b><span>${d}</span><small>${partner.map((p,i)=>p===j+50&&tepo.weapons.includes(i)?skills[i][0]:'').filter(Boolean).join(' · ')}</small></div>`).join('')}</div>
  <button onclick="openPage(page)">무기 보기</button>　<button onclick="closeBook()">돌아가기</button></section></div>`)
 }
+
 
 
