@@ -1,0 +1,30 @@
+@font-face{font-family:Harbor;src:url("fonts/BlackHanSans-Regular.ttf") format("truetype");font-display:swap}
+@font-face{font-family:Terminal87;src:url("../../assets/fonts/mona/Mona12.woff2") format("woff2");font-display:swap}
+@font-face{font-family:Pretendard;src:url("fonts/PretendardVariable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{--text:Pretendard,"Malgun Gothic",sans-serif;--sign:Harbor,var(--text);--panel:Terminal87,var(--text)}
+body,.port-compare,button,a{font-family:var(--text);letter-spacing:-.015em}
+h1,h2,.ink,.pc-head strong,.pc-head i,.verdict button,.splash .gold,.carbon i{font-family:var(--sign);font-weight:400;letter-spacing:.005em}
+h1{font-size:min(7.25vw,112px);line-height:1.09;letter-spacing:-.035em;color:#fff2ce;text-shadow:0 .055em #693e25,0 .095em #091b20;margin:28px 0 14px}
+.splash h2{font-family:var(--panel);font-size:clamp(20px,2vw,30px);letter-spacing:.08em;color:#ffd078;margin:14px 0 26px}
+.splash .gold,.verdict button{font-size:19px;padding:13px 21px 9px}
+.sheet h2{letter-spacing:-.025em;line-height:1.23}
+.sheet p,.talk p{line-height:1.66}
+.date,.meter,.meter strong,main>header b,main>header span,.pc-field[data-index="0"] .pc-value,.splash small,.seal{font:400 16px/1.5 var(--panel);letter-spacing:0;font-synthesis:none}
+.date{letter-spacing:.055em;color:#ffcf77}
+.pc-field[data-index="0"] .pc-value{font-size:18px;letter-spacing:.05em}
+.pc-head strong{letter-spacing:.14em;padding-top:4px}
+.pc-head i{padding-top:7px}
+.pc-field .pc-value{font-weight:720}
+.pc-name,.pc-key,.pc-help{font-weight:650}
+.talk strong{font-weight:840}
+#object,.talk small,#tools button,.port-compare{letter-spacing:0}
+@media(max-width:680px){
+ h1{font-size:13vw;margin:14px 0}
+ .splash h2{margin:11px 0 16px}
+ .splash small,.meter,.meter strong,main>header span,main>header b,.seal{font-size:14px}
+ .pc-field[data-index="0"] .pc-value{font-size:16px}
+ .pc-field .pc-key{font-size:12px}
+ .pc-field .pc-value{font-size:14px}
+ .pc-field:disabled .pc-value{font-size:12px}
+ .splash .gold{font-size:17px}
+}
