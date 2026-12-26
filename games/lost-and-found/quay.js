@@ -103,5 +103,12 @@ function lastBus(){
 function runBus(){
  const meter=$('#aboard')
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){meter.textContent=12;return}
- for(let n=1;n<=12;n++)setTimeout(()=>{if(meter.isConnected)meter.textContent=n},270+n*285)
+ const seats=[...document.querySelectorAll('.rider')]
+ function sync(){
+ if(!meter.isConnected)return
+ const count=seats.filter(seat=>Number(getComputedStyle(seat).opacity)>.5).length
+ meter.textContent=count
+ if(count<seats.length)requestAnimationFrame(sync)
+ }
+ requestAnimationFrame(sync)
 }
