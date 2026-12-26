@@ -36,7 +36,8 @@ function render(){
  case 'intro':
  return paper('태풍이 지나간 밤　 /　 19:40','보호자 연락표',`<p>“테포야, 소라 할머니랑 연락됐어. 여기에 확인 도장 좀.”</p><p>해솔 소장이 종이를 받쳐 줬다. 도장을 찍고 나니 종이 한 귀퉁이가 손에 걸렸다. 창문 아래에서 노란 우산 끝이 한 번, 두 번 바닥을 쳤다.</p><div class="stub">3부두 대기실　 ·　 <strong>보호자 연락 완료</strong><br>확인자　테포　　19시 40분</div>`,act('먹물이 번진 모서리를 접어 둔다','sign(true)','red')+act('우산 소리를 쫓아 나간다','sign(false)'))
  case 'bus':
- return paper('같은 밤　 /　 21:12','마지막 버스',`<p>${s.signed?'접힌 종이 밑에 푸른 얼룩이 묻었다. 난 밥풀인 줄 알았다.':'우산을 두드린 건 소라였다. “테포야, 할머니 오실 때까지 같이 있어 줄래요?”'}</p><p>소라를 막차에 태우고 빈 그릇을 세었다. 국밥 열두 그릇. 사람들이 떠난 시각은 서류보다 얼마나 늦었을까?</p><div class="stub">확인서　19:40　→　승차권　21:12</div><p id="wrong"></p>`,[72,92,112].map(n=>act(n+'분','gap('+n+')')).join(''))
+ paper('같은 밤　 /　 21:12','마지막 버스',`<p>${s.signed?'접힌 종이 밑에 푸른 얼룩이 묻었다. 난 밥풀인 줄 알았다.':'우산을 두드린 건 소라였다. “테포야, 할머니 오실 때까지 같이 있어 줄래요?”'}</p>${lastBus()}<p>“테포야, 이 사람들 명부엔 왜 아무도 없어?”</p>`,act('명부를 펼친다',"show('brief')",'gold'))
+ return runBus()
  case 'brief':
  return paper('광안항 야간 공보　/　철거까지 '+(7-s.day)+'일',day.title,`<p>${day.news}</p><div class="stub"><strong>오늘의 대조 항목</strong><br>${rules()}${s.day>=4?'<br>유효 인장　【'+legalSeal()+'】':''}</div><p>${day.rule}</p>${s.day===0?'<p>왼쪽 인수증과 오른쪽 보관표에서 같은 항목을 차례로 눌러 보자. 규정이 모두 맞으면 인계, 하나라도 다르면 보류한다. 노란 실이 달린 물건은 1원을 들여 먹지 사본을 남길 수 있다.</p><p>정시 처리 +2원, 오판 −2원. 매일 운영비 6원. 손님 4명을 맞는 동안만 시간이 흐른다.</p>':'<p>오늘도 미자가 국밥을 끓인다. 어제까지 남겨 둔 자리 '+s.meals+'개 · 확보한 사본 '+s.copies.length+'장.</p>'}`,act('창구 열기　'+(s.relaxed?'시간 제한 없음':'제한 '+limit()+'초'),'begin()','gold')+act(s.relaxed?'시간 제한 켜기':'시간 제한 끄기','s.relaxed=!s.relaxed;show(\'brief\')'))
  case 'work':return work()
@@ -47,7 +48,6 @@ function render(){
  }
 }
 function sign(v){s.signed=v;sound('bag_collect');show('bus')}
-function gap(n){if(n!==92){$('#wrong').textContent='20시까지 20분. 그 뒤로 한 시간 십이 분이 더 흘렀다.';return}show('brief')}
 function limit(){return [95,85,100,90,85,75,70][s.day]}
 function begin(){
  s.queue=[0,1,2,3]
@@ -66,16 +66,16 @@ function prior(){
 function work(){
  const c=cur()
  main.innerHTML=heading()+`<div class="shift"><div class="meter"><strong>야간 접수　0${s.i+1} / 04</strong><span id="timer"></span></div>
- <div class="window">${face(c.id)}<div class="talk"><strong>${c.name}</strong> <small>${prior()}</small><p>${c.line}</p><div id="reply"></div></div></div>
+ <div class="window">${face(c.id)}<div class="talk"><strong>${c.name}</strong> <small>${prior()}</small><p>${c.line}</p><div id="reply"></div></div>${quay(c)}</div>
  <div class="table"><div class="field"><div class="rule">${rules()}${s.day>=4?'　【'+legalSeal()+'】':''}</div><div id="desk"></div></div>
  <aside><div id="object"></div><div id="tools"></div></aside></div>
  <div class="verdict"><div id="hint" aria-live="polite"></div>${act('보 류','stamp(false)','red')}${act('인 계','stamp(true)','green')}</div></div>`
- update();tick()
+ update();tick();if(s.fed)cue('fed')
 }
 function update(){
  const c=cur()
  $('#reply').innerHTML=s.asked?'<b>↳ </b>'+c.reply+' <small>'+c.risk+'</small>':''
- $('#object').innerHTML=`<div class="specimen ${s.opened?'open':''}">${objectArt(c.item,0,c.label,'',s.opened?c.record[2]:'')}</div><b>${c.label}</b>${s.day>=4?'<span class="seal">인장 · '+seal()+'</span>':''}${s.opened?'<p>감식　'+c.record[2]+'</p>':''}`
+ $('#object').innerHTML=`<div class="specimen">${objectArt(c.item,0,c.label,'',s.opened?c.record[2]:'')}</div><b>${c.label}</b>${s.day>=4?'<span class="seal">인장 · '+seal()+'</span>':''}${s.opened?'<p>감식　'+c.record[2]+'</p>':''}`
  $('#tools').innerHTML=act(s.asked?'진술 확보':'다시 묻기',"tool('asked')",'',s.asked)+act(s.opened?'감식 완료':'물건 뒤집기',"tool('opened')",'',s.opened)+(radioNeeded()?act(s.radio?'항무실 확인됨':'항무실 호출 · 5초',"tool('radio')",'',s.radio):'')+(c.story?act(s.copied?'사본 확보':'〰 노란 실 · 복사 1원',"trace()",'thread',s.copied||s.money<1):'')+act(s.fed?'국밥 전달됨':'국밥 한 그릇 · 1원',"tool('fed')",'',s.fed||s.money<1)
  mountDesk($('#desk'),{...c,revealed:s.asked&&s.opened},level(),[...s.checked],idx=>{
  if(!s.checked.includes(idx)){s.checked.push(idx);sound('inspect');save();hint()}
@@ -97,7 +97,7 @@ function tool(k){
  }
  if(k==='radio')s.time=Math.max(0,s.time-5)
  s[k]=true;if(k!=='asked')sound('page_turn')
- save();update();tick()
+ save();update();tick();cue(k)
 }
 let offset=0
 function trace(){
@@ -140,15 +140,14 @@ function stamp(release){
  busy=true;s.page='receipt';save()
  sound('bag_collect')
  const ink=document.createElement('div');ink.className='ink '+(release?'pass':'');ink.textContent=release?'인 계':'보 류';main.append(ink)
- setTimeout(()=>{if(busy&&!menu)render()},550)
+ main.querySelector('.shift').inert=true
+ setTimeout(()=>{if(busy&&!menu&&ink.isConnected){ink.remove();finishScene(release)}},430)
 }
 function receipt(){
  const h=s.history.at(-1),c=cur()
- const reason=h.bad.length?'위반 항목　'+h.bad.join(' · '):'현재 규정에 어긋나는 항목이 없다.'
  paper('처리표　/　'+(h.release?'인계':'보류')+'　·　'+(h.correct?'적정':'감사 지적'),c.name,`<div class="quote">${face(c.id)}<p>${h.release?c.after:c.hold}</p></div>
- <div class="stub">${reason}<br>운영비 ${h.delta>0?'+':''}${h.delta}원　${h.correct?'':'신뢰 −1'}${h.copied?'　사본 보관 완료':''}</div>
- ${c.story&&!h.copied?'<p>노란 실만 책상에 남았다. 이번 물건은 공청회에서 증거로 쓸 수 없다.</p>':''}
- ${h.fed?'<p>빈 그릇 하나가 돌아왔다. 미자가 그릇 뒤에 오늘 날짜를 적는다.</p>':''}`,act(s.i===3?'마감 정산':'다음 손님','advance()','gold'))
+ <div class="meter"><span>${h.delta>0?'+':''}${h.delta}원　${h.correct?'':'신뢰 −1'}</span><span>${h.copied?'사본 확보':c.story?'사본 없음':''} ${h.fed?'· 국밥 전달':''}</span></div>
+ ${!h.correct?'<small>감사 사유　'+(h.bad.join(' · ')||'인계 가능한 물건 보류')+'</small>':''}`,act(s.i===3?'마감 정산':'다음 손님','advance()','gold'))
 }
 function advance(){
  if(s.i===3){s.money-=6;show('night')}
@@ -187,7 +186,7 @@ function ending(){
  paper('광안항　 /　 결말 '+(s.ending+1)+' · 4',name,`<p>${s.signed?'접어 둔 모서리의 먹지를 내밀었다. 한 번 찍은 도장으로 두 장의 문서가 만들어졌다.':'나는 소라의 손을 잡고 나갔던 일을 말했다. 연락을 확인한 내 도장이 왜 폐쇄표에 찍혔는지, 이제야 알았다.'}</p><p>${body}</p><p>${s.publish?(s.protect?'경민의 이름을 가리고 사본을 교차 검증했다. 다음 아침, 712호가 같은 정류장에 섰다.':'명단을 실은 신문 옆에 경민의 면허 회수 통지서가 놓여 있었다. “내 딸 살려 준 사람 얘기도 했지?”'):'경민은 면허를 지켰지만 해솔이 병원으로 보낸 첫차의 진실도 묻혔다.'}</p><div class="stub">사본 ${s.copies.length}장　·　국밥 ${s.meals}그릇　·　신뢰 ${s.trust}<br>감사 지적 ${s.errors}건　·　운영비 ${s.money}원</div>`,act('다른 선택으로 시작','newRun()','gold')+act('기록철','journal()'))
 }
 function journal(){
- book.innerHTML=act('닫기','book.close()')+'<h2>야간 기록철</h2><p>'+rules()+(s.day>=4?' · 유효 인장 '+legalSeal():'')+'</p><p>현재 대조 항목이 모두 같으면 인계합니다. 다른 항목이 있거나 인장이 무효면 보류합니다. 4일 차부터 3부두 물건은 인계 전 항무실에 확인하세요.</p><p>정시 적정 +2원 · 오판 −2원과 신뢰 −1 · 마감 −6원. 국밥은 신뢰 +1. 노란 실 사본 4장과 신뢰 5 이상, 잔액 0원 이상을 확보하세요.</p><h3>공청회 사본　'+s.copies.length+' / 7</h3>'+s.history.filter(h=>h.copied).map(h=>{const c=days[h.day].cases[h.i];return '<p>'+c.label+' · '+c.name+'<br>'+c.reply+'</p>'}).join('')+'<h3>근무 기록</h3>'+s.history.slice().reverse().map(h=>'<p>'+(h.day+1)+'일　'+h.name+'　'+(h.release?'인계':'보류')+'　'+(h.correct?'적정':'지적')+'<br>'+h.bad.join(' · ')+'</p>').join('')
+ book.innerHTML=act('닫기','book.close()')+'<h2>야간 기록철</h2><p>'+rules()+(s.day>=4?' · 유효 인장 '+legalSeal():'')+'</p><p>현재 대조 항목이 모두 같으면 인계합니다. 다른 항목이 있거나 인장이 무효면 보류합니다. 4일 차부터 3부두 물건은 인계 전 항무실에 확인하세요.</p><p>정시 적정 +2원 · 오판 −2원과 신뢰 −1 · 마감 −6원. 국밥은 신뢰 +1. 노란 실 사본 4장과 신뢰 5 이상, 잔액 0원 이상을 확보하세요.</p><h3>공청회 사본　'+s.copies.length+' / 7</h3>'+s.history.filter(h=>h.copied).map(h=>{const c=days[h.day].cases[h.i];return '<p>'+c.label+' · '+c.name+'<br>'+c.reply+'</p>'}).join('')+'<h3>근무 기록</h3>'+s.history.slice().reverse().map(h=>'<p>'+(h.day+1)+'일　'+h.name+'　'+(h.release?'인계':'보류')+'　'+(h.correct?'적정':'지적')+'<br>'+(h.bad.join(' · ')||'모든 항목 일치')+'<br>'+days[h.day].cases[h.i].label+' · '+(h.release?'인계':'보관함')+'</p>').join('')
  book.showModal();book.scrollTop=0
 }
 title()
