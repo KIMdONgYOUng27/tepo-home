@@ -1,11 +1,5 @@
-// Small cutaway of the quay. Joint positions are local to the walking figure.
 function quay(c){
- const id=c.id, child=id===0||id===3||id===8
- const coat=['#f4b832','#406281','#548d85','#b34235','#385977','#8b756c','#bb6152','#608677','#f6dfba','#7d5344','#37648a','#da673d','#d09052','#ad6552','#408996','#ece1bb','#648a8b','#365e66','#426091','#8d4848','#58617a','#a44d38','#334c52'][id]
- const hat=[1,4,7,8,10,12,15,18,20].includes(id), bob=[0,2,5,6,12,13,16,19,21,22].includes(id)
- const hair=[1,5,20,22].includes(id)?'#c1b8a1':'#2f2426'
  const parcel=objectArt(c.item,0,c.label,'',c.record[2]).replace('<svg ','<svg x="-19" y="-32" width="38" height="33" ')
- const leg=n=>`<g class="leg ${n}"><path d="M0 0L-1 14" stroke="#25333b" stroke-width="10"/><g class="knee"><path d="M-1 14L0 27" stroke="#263943" stroke-width="8"/><path fill="#241e20" d="M-5 24h9l7 4v3H-5Z"/></g></g>`
  return `<div class="quay coming" aria-hidden="true"><svg viewBox="0 0 340 142" xmlns="http://www.w3.org/2000/svg">
  <defs>
  <linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#092438"/><stop offset="1" stop-color="#467071"/></linearGradient>
@@ -28,26 +22,20 @@ function quay(c){
  <path stroke="#eed097" stroke-width="4" d="M232 32h11m47-5h-9m-51 32h14"/>
  <circle cx="187" cy="48" r="87" fill="url(#lamp)"/>
  <path d="M187 4v17" stroke="#17181a" stroke-width="3"/><ellipse cx="187" cy="29" rx="6" ry="7" fill="#ffdf89"/><path d="M166 29l15-11h12l15 11z" fill="#3a4236"/>
- <g class="visitor"><ellipse cx="0" cy="123" rx="23" ry="4" fill="#040e15" opacity=".55"/>
- <g transform="translate(0 92)"><g transform="translate(0 ${child?6:0}) scale(${child?.82:1})" stroke-linecap="round">
- ${leg('far')}${leg('near')}
- <g class="body"><path fill="${coat}" stroke="#211d20" stroke-width="2" d="M-16 2l3-33q1-11 15-11t15 13L19 3Z"/><path d="M11-31L12 0M-13-5H7" stroke="#fff" opacity=".32" stroke-width="2"/>
- <g class="head"><path fill="#ecaa77" d="M-7-51h14v13q-7 9-14 0Z"/>
- <path fill="#fdce98" stroke="#362327" stroke-width="1.6" d="M-12-57q0-18 16-18T19-58l3 6-4 1q0 12-20 7Q-12-46-12-57Z"/>
- <path fill="${hair}" d="M-6-46Q-22-51-14-69T15-75L22-63Q13-62 7-68L1-58Q-6-62-6-46Z"/>
- ${bob?'<path fill="'+hair+'" d="M-14-64L-18-42Q-4-39 1-44L-3-62Z"/>':''}
- ${hat?'<path stroke="#221d18" stroke-width="2" fill="'+coat+'" d="M-17-64Q-22-82 4-82Q19-82 20-68L29-66L29-63Z"/>':''}
- ${id===0?'<path stroke="#72b87d" stroke-width="3" d="M-5-65l6-4"/>':''}
- <ellipse class="eye" cx="12" cy="-56" rx="1.8" ry="2.5" fill="#211920"/>
- <path class="mouth" d="M11-48h5" stroke="#692d25" stroke-width="1.6"/>
- <path class="smile" d="M9-50q4 5 8 0" stroke="#692d25" stroke-width="1.6" fill="none"/></g>
- <g class="arm"><path d="M-6-31l4 17 14 5" stroke="#332629" stroke-width="13" fill="none"/><path d="M-6-31l4 17 14 5" stroke="${coat}" stroke-width="10" fill="none"/><circle cx="15" cy="-8" r="5.8" fill="#f9c590"/>
- <g class="slip"><rect x="11" y="-28" width="21" height="16" fill="#fff4ce" stroke="#b6935d"/><path d="M14-23h13m-13 4h9" stroke="#664836"/></g></g>
- <g class="held" transform="translate(22 -11)">${parcel}</g>
- </g></g></g></g>
+ <g class="pickup">
+ <path d="M98 114h74l-4 9H99Z" fill="#0a171a" opacity=".6"/>
+ <path d="M112 80q2-29 17-29t17 29" stroke="#e7c28e" stroke-width="4" fill="none"/>
+ <path fill="#97714b" d="M91 75h65l14 9v32H91Z"/>
+ <path fill="#36291f" d="M91 75h65l14 9h-69Z"/></g>
  <path d="M186 90h154v52H186z" fill="#65412b"/><path d="M179 87h161v9H179z" fill="#b77842" stroke="#34211c" stroke-width="2"/>
  <path d="M199 103h126v29H199Z" fill="#3f3025" stroke="#b49156"/><text x="262" y="122" fill="#f8d494" font-size="14" font-family="Terminal87" text-anchor="middle">광안항 · 03</text>
  <g class="trayParcel">${parcel}</g>
+ <g class="pickup">
+ <path d="M91 75l11 9v34l-11-5Z" fill="#aa7948"/>
+ <path d="M102 84h68l-3 34h-65Z" fill="#e7b970"/>
+ <path d="M115 85q2-23 19-23t18 23" stroke="#d49f61" stroke-width="4" fill="none"/>
+ <rect x="113" y="92" width="44" height="18" rx="2" fill="#ffedbd"/>
+ <text x="135" y="105" font-size="11" text-anchor="middle" fill="#533729" font-family="Terminal87">인계용</text></g>
  <g class="soup"><path fill="#281d1c" d="M-16-13h32Q12 1 0 0T-16-13Z"/><ellipse cy="-13" rx="16" ry="4" fill="#ffbe69"/><path class="steam" fill="none" stroke="#fff6d1" stroke-width="2" d="M-6-18q-7-6 0-13m9 14q6-8 0-16"/></g>
  <g class="waves" stroke="#b6f5ca" stroke-width="2" fill="none"><path d="M278 55q11 8 0 15m6-20q18 13 0 25m7-30q24 19 0 35"/></g>
  </svg></div>`

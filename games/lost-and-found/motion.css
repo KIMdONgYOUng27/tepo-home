@@ -1,55 +1,19 @@
 .talk{flex:1}.quay{flex:0 0 32%;overflow:hidden;border:2px solid #8c734e;border-radius:6px;box-shadow:0 4px 12px #09181d99;background:#092430}
 .quay svg{display:block}.quay>svg{width:100%}
-.quay .visitor{transform:translateX(144px)}
 .quay .beam{transform-origin:42px 37px;animation:scan 7s ease-in-out infinite alternate}
 .quay .rain{animation:shower .67s linear infinite}
 .quay .ripples{animation:swell 2.5s ease-in-out infinite alternate}
-.quay .head{transform-origin:1px -41px}
-.quay .eye{transform-origin:12px -56px;animation:blink 3.8s linear infinite}
-.quay .arm{transform-origin:-6px -31px}
-.quay .body{animation:breathe 3s infinite ease-in-out}
-.quay .leg{transform-origin:0 0}
-.quay .knee{transform-origin:-1px 14px}
-.quay .held,.quay .slip,.quay .smile,.quay .soup,.quay .waves{opacity:0}
 .quay .trayParcel{transform:translate(228px,87px)}
-.quay.coming .visitor{animation:cross 1.06s linear both}
-.coming .leg,.give .leg,.keep .leg{animation:stride .53s ease-in-out 2}
-.coming .knee,.give .knee,.keep .knee{animation:bend .53s ease-in-out 2}
-.coming .leg.far,.coming .far .knee{animation-delay:-.265s}
-.coming .arm{animation:hand .65s 1s}
-.coming .slip{animation:flash .84s .88s both}
-.asked .head{animation:nod .65s 2}
-.asked .arm{animation:hand .8s 2}
-.asked .mouth{animation:word .2s linear 7}
 .fed .soup{animation:serve .65s forwards}
 .fed .steam{animation:vapor 1.5s ease-out infinite}
-.fed .head{animation:nod .6s 2}
-.fed .smile,.give .smile{opacity:1}.fed .mouth,.give .mouth{opacity:0}
 .radio .waves{animation:flash .5s 3}
 .opened .trayParcel{transform:translate(274px,87px);transition:transform .4s}
 .printed{animation:print .45s}
 .closing{position:fixed;inset:0;background:#021116dd;z-index:7;display:grid;place-items:center;cursor:pointer}
 .cinema{width:min(94vw,710px,150vh);animation:arrive .24s}
 .caption{font:18px Terminal87,sans-serif;color:#ffda92;text-align:center;padding:13px}
-.give .visitor,.keep .visitor{animation:exit 1.05s .97s linear forwards}
-.give .leg,.keep .leg,.give .knee,.keep .knee{animation-delay:.97s}
-.give .far,.keep .far,.give .far .knee,.keep .far .knee{animation-delay:.72s}
-.give .head{animation:nod .39s .49s}
-.give .arm{animation:hand .68s .06s}
 .give .trayParcel{animation:deliver .66s forwards}
-.give .held{animation:appear .01s .65s forwards}
 .keep .trayParcel{animation:storeAway .7s both}
-.keep .head{transform:rotate(19deg);transition:transform .45s}
-.keep .body{animation:slump .6s forwards}
-@keyframes cross{from{transform:translateX(-24px)}to{transform:translateX(144px)}}
-@keyframes exit{0%{transform:translateX(144px)}10%{transform:translateX(144px) scaleX(-1)}100%{transform:translateX(-34px) scaleX(-1)}}
-@keyframes stride{0%,100%{transform:rotate(-34deg)}50%{transform:rotate(34deg)}}
-@keyframes bend{0%,50%,100%{transform:rotate(0)}75%{transform:rotate(37deg)}}
-@keyframes breathe{50%{transform:translateY(1.7px)}}
-@keyframes blink{0%,92%,97%,100%{transform:scaleY(1)}95%{transform:scaleY(.04)}}
-@keyframes nod{48%{transform:rotate(14deg)}}
-@keyframes hand{50%{transform:rotate(-48deg)}}
-@keyframes word{50%{stroke-width:4px}}
 @keyframes appear{from{opacity:0}to{opacity:1}}
 @keyframes flash{0%,100%{opacity:0}15%,80%{opacity:1}}
 @keyframes scan{from{transform:rotate(-6deg);opacity:.15}to{transform:rotate(14deg);opacity:.48}}
@@ -57,9 +21,7 @@
 @keyframes swell{to{transform:translate(8px,-1px);opacity:.28}}
 @keyframes serve{from{transform:translate(310px,87px)}to{opacity:1;transform:translate(195px,87px)}}
 @keyframes vapor{from{opacity:0}35%{opacity:1}to{opacity:0;transform:translateY(-15px)}}
-@keyframes deliver{45%{transform:translate(192px,69px)}99%{transform:translate(166px,81px);opacity:1}100%{transform:translate(166px,81px);opacity:0}}
 @keyframes storeAway{50%{transform:translate(265px,55px) scale(.94)}100%{transform:translate(302px,73px) scale(.79)}}
-@keyframes slump{to{transform:translateY(4px) rotate(6deg)}}
 @keyframes print{50%{filter:sepia(1) brightness(1.5);transform:translateY(6px)}}
 .receipt .sheet{background:#0c282eee;border:1px solid #dfc9896b;border-radius:12px;padding:26px;width:min(530px,94vw)}
 .receipt .sheet h2{font-size:29px}.receipt .quote{font-size:18px}
@@ -79,6 +41,10 @@
 @media(prefers-reduced-motion:reduce){.board{opacity:0}}
 @media(max-width:850px){.bus .sheet{width:min(96%,520px)}}
 .receipt .sheet .quote{margin-bottom:18px}
-.quay .leg.near:not(.far){transform:translateX(3px)}
-.quay .leg.far{transform:translateX(-3px)}
-.window .quay .visitor{animation-fill-mode:both}
+.quay .soup,.quay .waves{opacity:0}
+.quay .pickup{transform:translateX(-190px)}
+.give .pickup{animation:collect 2s ease-in-out forwards}
+.asked .beam{opacity:.6}
+@keyframes collect{0%,100%{transform:translateX(-190px)}25%,65%{transform:translateX(0)}}
+@keyframes deliver{0%,22%{transform:translate(228px,87px)}41%{transform:translate(163px,47px)}55%,65%{transform:translate(134px,83px)}100%{transform:translate(-56px,83px)}}
+.give .trayParcel{animation:deliver 2s ease-in-out forwards}
