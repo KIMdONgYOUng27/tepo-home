@@ -39,7 +39,7 @@ function render(){
  case 'intro':return opening()
  case 'bus':return opening(5)
  case 'brief':
- return paper('광안항 야간 공보　/　철거까지 '+(7-s.day)+'일',day.title,`<p>${day.news}</p><div class="stub"><strong>오늘의 대조 항목</strong><br>${rules()}${s.day>=4?'<br>유효 인장　【'+legalSeal()+'】':''}</div><p>${day.rule}</p>${s.day===0?'<p>두 서류에서 번호를 각각 짚고 같으면 인계, 다르면 보류 도장을 찍는다. 노란 실이 달린 물건은 100원을 들여 먹지 사본을 남길 수 있다.</p><p>정시 처리 +1,000원, 오판 −1,000원. 매일 운영비 3,000원. 손님 4명이 시간을 나눠 쓴다. 인수증을 받은 뒤부터 도장을 찍을 때까지 시간이 흐른다.</p>':'<p>오늘도 미자가 국밥을 끓인다. 어제까지 남겨 둔 자리 '+s.meals+'개 · 확보한 사본 '+s.copies.length+'장.</p>'}`,act('창구 열기　'+(s.relaxed?'시간 제한 없음':'제한 '+limit()+'초'),'begin()','gold')+act(s.relaxed?'시간 제한 켜기':'시간 제한 끄기','s.relaxed=!s.relaxed;show(\'brief\')'))
+ return paper('광안항 야간 공보　/　철거까지 '+(7-s.day)+'일',day.title,`<p>${day.news}</p><div class="stub"><strong>오늘의 대조 항목 · 수령 자격 포함</strong><br>${rules()}${s.day>=4?'<br>유효 인장　【'+legalSeal()+'】':''}</div><p>${day.rule}</p>${s.day===0?'<p>두 서류의 의심스러운 칸을 짚어 추궁한다. 보류할 때는 근거를 고른다. 수령 자격은 창구의 추가 자료를 대조한다. 노란 실이 달린 물건은 단서를 찾아 100원에 사본을 남길 수 있다.</p><p>정시 처리 +1,000원, 오판 −1,000원. 매일 운영비 3,000원. 손님 4명이 시간을 나눠 쓴다. 인수증을 받은 뒤부터 도장을 찍을 때까지 시간이 흐른다.</p>':'<p>보류 사유는 기록과 일치해야 한다. 추가 자료를 제시하면 자격이 바뀔 수 있다. 오늘도 미자가 국밥을 끓인다. 어제까지 남겨 둔 자리 '+s.meals+'개 · 확보한 사본 '+s.copies.length+'장.</p>'}`,act('창구 열기　'+(s.relaxed?'시간 제한 없음':'제한 '+limit()+'초'),'begin()','gold')+act(s.relaxed?'시간 제한 켜기':'시간 제한 끄기','s.relaxed=!s.relaxed;show(\'brief\')'))
  case 'work':return work()
  case 'receipt':return receipt()
  case 'night':return settlement()
@@ -48,7 +48,7 @@ function render(){
  }
 }
 
-function limit(){return [180,165,190,185,180,165,150][s.day]}
+function limit(){return [210,200,220,210,205,190,180][s.day]}
 function begin(){
  s.queue=[0,1,2,3]
  const end=s.day===0?0:s.day===6?2:3
@@ -56,7 +56,7 @@ function begin(){
 
  s.time=limit();s.i=0;s.startMoney=s.money;s.daily=0;clearCase();show('work')}
 function clearCase(){
- s.found=false;s.checked=[];s.asked=s.opened=s.radio=s.copied=s.fed=false
+ s.reason=null;s.confronted=s.disputed=false;s.found=false;s.checked=[];s.asked=s.opened=s.radio=s.copied=s.fed=false
 }
 function face(id){return '<div class="face" style="background-position:'+id%6*20+'% '+Math.floor(id/6)*100/3+'%"></div>'}
 function prior(){
@@ -75,16 +75,16 @@ const exhibits=[
 let deskReady=false
 function work(){
  deskReady=false
- main.innerHTML='<iframe title="광안항 조사 창구" src="pixel/?shift=3"></iframe>'
+ main.innerHTML='<iframe title="광안항 조사 창구" src="pixel/?shift=4"></iframe>'
  const frame=$('iframe')
  const current=()=>frame.isConnected&&!menu&&s.page==='work'&&!busy
  window.counter={
-  s,c:cur(),level:level(),prior:prior(),radio:radioNeeded(),seal:seal(),legal:legalSeal(),
+  s,c:cur(),fact:inquiries[cur().claim[0]],level:level(),prior:prior(),radio:radioNeeded(),seal:seal(),legal:legalSeal(),
   exhibit:exhibits[s.day],art:()=>objectArt(cur().item,0,cur().label,'',s.opened?cur().record[2]:''),
   ready(){if(current()){deskReady=true;tick()}},
   check(j){if(current()&&!s.checked.includes(j)){s.checked.push(j);save()}},
   tool(k){if(current())tool(k)},
-  stamp(v){if(current()&&s.checked.length===level())return stamp(v)},
+  stamp(v){if(current())return stamp(v)},
   journal,title,save,won,advance,sound,volume,setVolume
  }
 }
@@ -113,17 +113,21 @@ setInterval(()=>{
 function violations(){
  const c=cur(),list=['보관번호','발견 부두','비밀 특징'].slice(0,level()).filter((_,j)=>c.claim[j]!==c.record[j])
  if(s.day>=4&&seal()!==legalSeal())list.push('폐기된 인장 '+seal())
+ const issue=extraIssue(s,c);if(issue)list.push(issue)
  return list
 }
 function stamp(release){
  if(busy||s.page!=='work')return
  const c=cur(),bad=violations()
  if(release&&radioNeeded()&&!s.radio)bad.push('항무실 확인 누락')
- const correct=release===!bad.length
+ const reasons=['보관번호','발견 부두','비밀 특징',extraIssue(s,c),'폐기된 인장']
+ const reason=reasons[s.reason]
+ const correct=release?!bad.length:!!reason&&bad.some(x=>x.startsWith(reason))
+ if(!release&&!correct&&bad.length)bad.unshift('보류 사유 오류')
  const delta=correct?(s.time||s.relaxed?2:0):-2
  s.money=Math.round((s.money+delta)*500)/500
  if(!correct){s.errors++;s.daily++;s.trust=Math.max(0,s.trust-1)}
- s.history.push({day:s.day,i:s.queue[s.i],name:c.name,release,correct,delta,bad,fed:s.fed,copied:s.copied})
+ s.history.push({day:s.day,i:s.queue[s.i],name:c.name,release,correct,delta,bad,reason:release?null:reason,confronted:!!s.confronted,fed:s.fed,copied:s.copied})
  busy=true;s.page='receipt';save()
  sound('bag_collect')
  return s.history.at(-1)
@@ -171,7 +175,7 @@ function ending(){
  paper('광안항　 /　 결말 '+(s.ending+1)+' · 4',name,`<p>${s.signed?'접어 둔 모서리의 먹지를 내밀었다. 한 번 찍은 도장으로 두 장의 문서가 만들어졌다.':'나는 소라의 손을 잡고 나갔던 일을 말했다. 연락을 확인한 내 도장이 왜 폐쇄표에 찍혔는지, 이제야 알았다.'}</p><p>${body}</p><p>${s.publish?(s.protect?'경민의 이름을 가리고 사본을 교차 검증했다. 다음 아침, 712호가 같은 정류장에 섰다.':'명단을 실은 신문 옆에 경민의 면허 회수 통지서가 놓여 있었다. “내 딸 살려 준 사람 얘기도 했지?”'):'경민은 면허를 지켰지만 해솔이 병원으로 보낸 첫차의 진실도 묻혔다.'}</p><div class="stub">사본 ${s.copies.length}장　·　국밥 ${s.meals}그릇　·　신뢰 ${s.trust}<br>감사 지적 ${s.errors}건　·　운영비 ${won(s.money)}원</div>`,act('다른 선택으로 시작','newRun()','gold')+act('기록철','journal()'))
 }
 function journal(){
- book.innerHTML=act('닫기','book.close()')+'<h2>야간 기록철</h2><p>'+rules()+(s.day>=4?' · 유효 인장 '+legalSeal():'')+'</p><p>현재 대조 항목이 모두 같으면 인계합니다. 다른 항목이 있거나 인장이 무효면 보류합니다. 4일 차부터 3부두 물건은 인계 전 항무실에 확인하세요.</p><p>정시 적정 +1,000원 · 오판 −1,000원과 신뢰 −1 · 마감 −3,000원. 국밥 1,000원 · 신뢰 +1. 사본 100원. 노란 실 사본 4장과 신뢰 5 이상, 잔액 0원 이상을 확보하세요.</p><h3>공청회 사본　'+s.copies.length+' / 7</h3>'+s.history.filter(h=>h.copied).map(h=>{const c=days[h.day].cases[h.i];return '<p>'+c.label+' · '+c.name+'<br>'+exhibits[h.day]+'</p>'}).join('')+'<h3>근무 기록</h3>'+s.history.slice().reverse().map(h=>'<p>'+(h.day+1)+'일　'+h.name+'　'+(h.release?'인계':'보류')+'　'+(h.correct?'적정':'지적')+'<br>'+(h.bad.join(' · ')||'모든 항목 일치')+'<br>'+days[h.day].cases[h.i].label+' · '+(h.release?'인계':'보관함')+'</p>').join('')
+ book.innerHTML=act('닫기','book.close()')+'<h2>야간 기록철</h2><p>'+rules()+(s.day>=4?' · 유효 인장 '+legalSeal():'')+'</p><p>수령 자격 문제는 창구의 자료 두 장을 제시해 소명할 수 있습니다. 자격이 없거나 유효한 대조 항목이 다르면 해당 사유로 보류합니다. 번호가 같아도 서류와 자격을 확인하세요. 4일 차부터 3부두 물건은 인계 전 항무실에 확인하세요.</p><p>정시 적정 +1,000원 · 오판 −1,000원과 신뢰 −1 · 마감 −3,000원. 국밥 1,000원 · 신뢰 +1. 사본 100원. 노란 실 사본 4장과 신뢰 5 이상, 잔액 0원 이상을 확보하세요.</p><h3>공청회 사본　'+s.copies.length+' / 7</h3>'+s.history.filter(h=>h.copied).map(h=>{const c=days[h.day].cases[h.i];return '<p>'+c.label+' · '+c.name+'<br>'+exhibits[h.day]+'</p>'}).join('')+'<h3>근무 기록</h3>'+s.history.slice().reverse().map(h=>'<p>'+(h.day+1)+'일　'+h.name+'　'+(h.release?'인계':'보류')+'　'+(h.correct?'적정':'지적')+'<br>'+(h.bad.join(' · ')||'모든 항목 일치')+'<br>'+days[h.day].cases[h.i].label+' · '+(h.release?'인계':'보관함')+'</p>').join('')
  book.showModal();book.scrollTop=0
 }
 title()
