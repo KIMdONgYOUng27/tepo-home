@@ -13,7 +13,7 @@ function show(page){s.page=page;save();render()}
 function title(){
  menu=true
  document.body.className='cover'
- main.innerHTML=`<section class="splash"><div class="date">1987　 /　 광안항 제3부두</div><h1>테포네<br>분실물 센터</h1><h2>사라진 92분</h2><p>장부에는 아무도 없었다.<br>막차에는 열두 명이 타고 있었다.</p><div class="buttons">${s?act(s.page==='end'?'결말 보기':(s.day+1)+'일 차 이어하기','render()','gold'):''}${act(s?'새 근무':'야간 근무 시작','newRun()',s?'':'gold')}<a href="floodline/">2091 신작 · 죽은 자의 배급표</a><a href="pixel/">픽셀판 092 체험</a><a href="../../">부산 지도</a></div><small>일곱 번의 밤　·　자동 저장　·　가상의 광안항</small></section>`
+ main.innerHTML=`<section class="splash"><div class="date">1987　 /　 광안항 제3부두</div><h1>테포네<br>분실물 센터</h1><h2>사라진 92분</h2><p>장부에는 아무도 없었다.<br>막차에는 열두 명이 타고 있었다.</p><div class="buttons">${s?act(s.page==='end'?'결말 보기':(s.day+1)+'일 차 이어하기','render()','gold'):''}${act(s?'새 근무':'야간 근무 시작','newRun()',s?'':'gold')}<a href="floodline/?v=12">2091 신작 · 마지막 구조선</a><a href="pixel/">픽셀판 092 체험</a><a href="../../">부산 지도</a></div><small>일곱 번의 밤　·　자동 저장　·　가상의 광안항</small></section>`
 }
 function newRun(){
  if(s&&s.page!=='end'&&!confirm('진행 중인 야간 근무를 처음부터 시작할까요?'))return
