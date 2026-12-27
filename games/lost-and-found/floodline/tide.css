@@ -79,3 +79,75 @@ footer{display:block;padding:6px}.controls{gap:5px}.controls button{flex:1;paddi
 .level span{flex:1;text-align:center;background:#26767e;height:90%;border-top:2px solid #b3eeed;padding-top:6px}
 .level i{width:9px;background:#c6935c;height:100%}
 .level span:last-child{height:55%}
+
+/* Continuous dock and processing cabin */
+.home main{display:grid;grid-template-rows:1fr clamp(100px,20svh,218px)}
+.home article{margin-block:34px}
+.home h1{font-size:clamp(60px,7.2vw,116px)}
+.home .dock{border-top:4px solid #07171d}
+.desk main{height:100svh;min-height:710px;grid-template-columns:minmax(297px,32%) 1fr;grid-template-rows:48px minmax(142px,23%) minmax(510px,1fr);background:#132228}
+.desk header,.desk .dock{grid-column:1/-1}
+.dock{background-size:100% 175%;background-position:center 79%;border-bottom:4px solid #0b171d}
+.dock.storm{background-image:url(pier6.webp)}
+.dock small:last-child{left:auto;right:12px;color:#ffcb89}
+#booth{background:linear-gradient(100deg,#1e3336,#0c1d24);display:grid;grid-template-rows:minmax(196px,1fr) auto auto;border-right:6px solid #07181c;min-width:0}
+#booth .visitor{display:block;border:0;border-bottom:8px solid #060e12;padding:0;overflow:hidden;background:repeating-linear-gradient(#1a2b31 0 20px,#0d1c21 20px 25px,#394849 25px 27px)}
+#booth .occupied{background-size:cover;background-position:13% 36%;animation:raiseBlind .38s ease-out}
+#booth .square{background-position:50% 32%}
+#booth .voice{position:relative;width:100%;min-height:130px;font-size:clamp(16px,1.28vw,20px);border:none;border-top:2px solid #977549;box-shadow:none;background:#0c1c21;padding:17px 22px}
+#booth .voice b{margin-bottom:8px;color:#ffce85}
+#radio{background:#213536;color:#d1ded0;border:1px solid #516359;padding:13px 16px;margin:14px 18px;font-size:15px;min-height:96px}
+#radio b{display:block;font-size:13px;color:#8dd9c8;margin-bottom:5px}
+.counter{display:grid;grid-template-rows:42px minmax(385px,1fr) auto;min-width:0}
+#table{background:radial-gradient(#d6b28615 1px,transparent 1px) 0 0/6px 6px,linear-gradient(117deg,#4a3934,#2b2425 68%);box-shadow:inset 0 8px 20px #0006}
+.idle{display:grid;place-content:center;text-align:center;position:absolute;inset:0;margin:auto;padding:8%;background:linear-gradient(180deg,#1e19194a,#1b1416a8)}
+.idle strong{font:32px H;color:#ffd698}.idle button{font-size:19px}
+.slip{width:min(46%,410px);min-height:168px;padding:8px 13px;color:#31302a;background:linear-gradient(122deg,#f8ebce,#d3b88d);border:1px solid #ad9567;box-shadow:1px 3px #1f1a199e,4px 7px 11px #0e111261}
+.type1{background:linear-gradient(122deg,#d6e6d6,#99bcb4);border-color:#77988f}
+.type2{background:repeating-linear-gradient(0deg,#8d392112 0 1px,transparent 1px 19px),linear-gradient(115deg,#f2d1b7,#dba986)}
+.type3{background:#c9d0cb;border-top:4px solid #354748}
+.grip{font:18px H;padding:5px 4px 7px;letter-spacing:.03em}
+.grip small{font:700 13px P}
+.slip button{min-height:47px;padding:5px;display:flex;align-items:center;justify-content:space-between;gap:9px;background:transparent;text-align:right;font-size:clamp(14px,1.12vw,19px)}
+.slip button small{font-size:13px;flex-shrink:0}
+.meta{display:flex;align-items:center;justify-content:space-between;height:24px;font-size:12px;font-weight:700;letter-spacing:.05em}
+.barcode{width:40%;height:14px;background:repeating-linear-gradient(90deg,#282821 0 2px,transparent 2px 3px,#282821 3px 4px,transparent 4px 8px,#282821 8px 11px,transparent 11px 13px)}
+.pulse{font-size:13px;color:#235850}
+footer{flex-wrap:wrap;gap:7px;padding:8px 3%}
+.controls{margin-left:auto}.controls:empty{display:none}
+.controls button{padding:10px 14px}
+#tip{font-size:14px;line-height:1.35}
+#rack{padding-inline:12px}
+.ink{position:absolute;inset:0;z-index:100000;margin:auto;width:max-content;height:max-content;background:#ffe6b7ea;border:7px double currentColor;transform:rotate(-12deg);font:42px H;padding:12px 20px 5px;color:#922819;animation:strike .24s ease-out}
+.ink.go{color:#145f58}
+@keyframes strike{from{scale:1.7;opacity:0}}
+@keyframes raiseBlind{from{clip-path:inset(0 0 98%)}}
+@media(min-width:810px) and (max-height:760px){.desk main{grid-template-rows:44px 145px minmax(511px,1fr)}}
+@media(max-width:1060px){.slip{width:48%;padding:5px 7px}.slip button{font-size:14px;gap:5px}.slip button small{font-size:12px}#rack button{font-size:13px;padding:6px}#rack span{display:none}}
+@media(max-width:809px){
+ .desk main{height:auto;display:block}
+ .desk header{height:42px}
+ .desk .dock{height:clamp(98px,16svh,142px)}
+ #booth{grid-template-columns:40% 60%;grid-template-rows:minmax(140px,auto) auto;border:0}
+ #booth .visitor{border-bottom:0}
+ #booth .voice{padding:10px;font-size:15px;min-height:148px}
+ #booth .voice b{font-size:13px}
+ #radio{grid-column:1/-1;margin:0;padding:7px 10px;font-size:13px;min-height:0}
+ #radio b{display:inline;margin-right:8px;font-size:12px}
+ .counter{grid-template-rows:38px 346px auto}
+ .slip{min-height:158px;padding:4px 6px}
+ .grip{font-size:15px;padding:6px 3px}
+ .meta{font-size:10px;height:17px}
+ .slip button{display:block;text-align:left;font-size:14px;min-height:49px;padding:4px}
+ .slip button small{font-size:11px}
+ .controls button{padding:11px 1px}
+ #rack{padding-inline:6px}
+ #rack button{font-size:12px}
+ .counter footer{display:block}
+ #tip{min-height:27px}
+ .dock small{font-size:11px}
+ .home article{margin-block:28px}
+}
+@media(prefers-reduced-motion:reduce){.ink,#booth .occupied{animation:none}}
+
+.home .dock{height:100%;align-self:stretch}#booth .visitor:before{display:none}
