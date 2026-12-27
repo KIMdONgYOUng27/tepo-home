@@ -162,25 +162,39 @@ footer{flex-wrap:wrap;gap:7px;padding:8px 3%}
 @media(max-width:809px){#radio{font-size:14px}.desk header{gap:3px;font-size:13px}.desk header button{padding:5px}.counter footer{padding:5px}.receiver span{font-size:10px}}
 
 .meta{white-space:nowrap}.receiver{overflow:hidden}@media(max-width:809px){.pulse{font-size:10px}.meta{font-size:9px}.desk header b{white-space:nowrap}.desk header img{width:22px}}
-/* Busan port stationery */
-#table{background:linear-gradient(90deg,#0003,transparent 15% 85%,#0003),repeating-linear-gradient(177deg,#bad4cb06 0 1px,transparent 2px 7px),#24353a}
-.slip{--ink:#233943;--tab:#263e49;--sheet:#eddfbf;--trim:#d89548;isolation:isolate;border:1px solid #0c232c;color:var(--ink);padding:6px 9px 4px;box-shadow:0 2px #978870,2px 5px #0c151b,5px 10px 14px #0713177d;background:linear-gradient(116deg,#fff2,transparent 52%,#53381719),repeating-linear-gradient(0deg,#72553208 0 1px,transparent 1px 4px),var(--sheet)}
-.type1{--tab:#255052;--sheet:#d8ddca;--trim:#86c5ae}
-.type2{--tab:#504237;--sheet:#e4d3b1;--trim:#d67b4e}
-.type3{--tab:#264357;--sheet:#d4d9cd;--trim:#84afc2}
-.grip{background:var(--tab);color:#fff2d6;border:0;border-left:5px solid var(--trim);padding:5px 8px;min-height:34px;margin-bottom:4px}
-.grip span{display:flex;gap:8px;align-items:center}
-.grip svg{width:21px;height:21px;stroke:var(--trim);fill:none;stroke-width:2;stroke-linejoin:round}
-.grip small{font:bold 13px monospace;letter-spacing:.05em;color:#ffebc9;border-left:1px dashed #ffe5bf77;padding-left:9px}
-.slip button{border:1px solid #193d4745;position:relative;background:#fff1;padding:5px 9px}
-.slip button+button{margin-top:2px}
-.slip button small{margin:0;color:#344e51;text-align:left}
-.slip button:hover:not(:disabled){background:#fff3cf;outline:1px solid #95643a}
-.slip button.hinted:not(.lit){background:#ffe7a8;outline:2px dashed #a5501c;outline-offset:-2px}
-.slip button.lit,.slip button.lit:hover{background:#174653;color:#ffefd6;box-shadow:inset 4px 0 #ffb344}
-.slip.verified button.lit{background:#1d544d;box-shadow:inset 4px 0 #93d697}
-.meta{height:23px;border-top:1px dashed #192e3966;margin-top:3px;color:#415153}
-.portmark{color:#833d28;border:1px solid;padding:0 4px;line-height:1.15;letter-spacing:.04em}
-.verified .meta:after{content:"대조필";font:16px H;transform:rotate(-6deg);border:2px solid #a23222;color:#a23222;position:absolute;left:43%;bottom:4px;padding:0 4px}
-@media(max-width:1000px){.slip{padding:4px 5px 2px}.grip{font-size:15px;padding:4px;min-height:29px}.grip span{gap:4px}.grip svg{width:16px;height:16px}.grip small{font-size:10px;padding-left:3px}.slip button{padding:3px 5px}.meta{height:18px;font-size:10px}.verified .meta:after{font-size:11px;left:42%;bottom:3px;padding:0 1px}}
-@media(max-width:385px){.grip small{display:none}.slip button{font-size:13px}.portmark{padding:0 1px}.verified .meta:after{left:41%;font-size:10px}}
+
+/* Port radio console */
+.counter{background:#07161c}
+#table{background-color:#07141b;background-image:linear-gradient(90deg,#6fb5c30e 1px,transparent 1px),linear-gradient(#6fb5c30e 1px,transparent 1px),radial-gradient(ellipse,#17374188,transparent 78%);background-size:18px 18px,18px 18px,100% 100%;box-shadow:inset 0 0 22px #010910}
+#rack{background:#0e222b;border-color:#274954;color:#9ac1c8}
+#rack button{background:#112e39;color:#b2d5d9;border:1px solid #335360}
+#rack button:hover{color:#fff;border-color:#8ad1d9}
+#rack button:last-child{color:#ffcc85}
+.slip{--signal:#7dd9ea;--edge:#39707c;--panel:#102933;padding:0 9px;min-height:0;color:#e8f3ed;background:repeating-linear-gradient(0deg,#030d150f 0 1px,transparent 1px 3px),var(--panel);border:1px solid var(--edge);box-shadow:0 4px 0 #061117,0 7px 12px #0005,inset 0 0 14px #07151966}
+.type1{--signal:#74dac2}.type2{--signal:#b1cfff}.type3{--signal:#edba79}
+.slip:before,.slip:after{position:absolute;content:"";height:6px;width:7px;border-color:var(--signal);border-style:solid;pointer-events:none}
+.slip:before{top:-1px;left:-1px;border-width:2px 0 0 2px}
+.slip:after{bottom:-1px;right:-1px;border-width:0 2px 2px 0}
+.slip.linked{--edge:#ffc678;--signal:#ffc678;box-shadow:0 0 10px #d9a44326}
+.slip .grip{display:flex;justify-content:flex-start;gap:9px;padding:0 1px;height:39px;border-bottom:1px solid #3d616b;letter-spacing:.02em;color:#ecf7f5;font:clamp(16px,1.42vw,21px) H;white-space:nowrap}
+.grip small{display:block;color:var(--signal);font:bold 14px monospace;border:1px solid currentColor;padding:1px 4px;background:#09202a}
+.grip svg{width:25%;height:19px;margin-left:auto;stroke:var(--signal);fill:none;stroke-width:1.5;filter:drop-shadow(0 0 2px #6fffd942);background:repeating-linear-gradient(90deg,#b8ffff0a 0 1px,transparent 1px 6px)}
+.slip button{position:relative;border:0;border-bottom:1px solid #31505c;background:transparent;text-align:right;padding:4px 8px;min-height:48px;color:#edf6f2;box-shadow:none;line-height:1.24}
+.slip button small{color:#a3c5ce;font-weight:normal;margin:0}
+.slip button:hover:not(:disabled){background:#254450;outline:1px solid #7fbcc7;outline-offset:-1px}
+.slip button.hinted:not(.lit){color:#ffdfa0;background:#3e3425;outline:1px dashed #ffc871;outline-offset:-2px}
+.slip button.hinted small{color:#f2c67b}
+.slip button.filed:not(.lit):not(.hinted){color:#a4f1cc;background:#113f3d}
+.slip button.filed small:before{content:'✓ ';color:#77f3bf}
+.slip button.lit,.slip button.lit:hover{background:#ffc47a;color:#15252a;box-shadow:none}
+.slip button.lit small,.slip button.lit small:before{color:#303435}
+.slip .meta{height:25px;letter-spacing:.04em;font:bold 11px monospace;color:#8eafbc}
+.portmark{color:var(--signal);font:12px P}
+.portmark:before{content:"";display:inline-block;vertical-align:middle;margin-right:7px;width:6px;height:6px;background:currentColor;box-shadow:0 0 6px currentColor}
+.slip.linked .portmark:before{animation:pulse7 .55s steps(3) infinite alternate}
+.slip.verified .portmark{color:#80edb6}
+#radio{background:#102b34;border:1px solid #37606b;color:#d2efeb;border-left:3px solid #75d6cf}
+@media(max-width:1000px){.slip{padding:0 5px}.slip .grip{font-size:15px;height:33px;gap:5px}.grip small{font-size:11px;padding:1px 3px}.grip svg{width:21%}.slip button{padding:4px;min-height:46px}.slip .meta{height:21px;font-size:10px}.portmark{font-size:10px}.portmark:before{width:5px;height:5px;margin-right:4px}}
+@media(max-width:809px){.slip button{text-align:left;min-height:49px}.slip button small{font-size:12px;margin-bottom:2px}.controls button{font-size:14px}}
+@media(max-width:375px){.slip .grip{font-size:14px}.slip button{font-size:13px}.grip svg{width:15%}.slip .meta{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.slip.linked .portmark:before{animation:none}}

@@ -8,6 +8,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,reduced?0:ms))
 let s=null,readOnly=false,selected=[],z=10,run=0
 try{
  s=JSON.parse(localStorage.getItem(key))
+ if(s?.found&&!s.checked&&s.page==='desk')s.found=false
 }catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{readOnly=true}}
 $('#mute').onclick=()=>{setVolume(volume?0:18);playCue('inspect')}
@@ -161,50 +162,94 @@ function tip(line){$('#tip').textContent=line}
 const search=()=>s.i>=24
 const action=m=>search()?(m?'출동':'보류'):(m?'승선':'잔류')
 const field=n=>who()[3][n].split('|')[0]
+function tasks(){return inquiries[s.i]}
+function checked(){return s.checked||(s.checked={})}
+function pending(){return tasks().findIndex((_,i)=>!checked()[i])}
+function follow(){
+ if(search())return true
+ return [1,2,3,4,5,7,8,9,11,12,13,15,16,17,19,20,21,23].includes(s.i)
+}
 function guide(){
- if(s.found)selected=[...document.querySelectorAll('[data-n]')].filter(el=>(s.match||who()[4]).includes(el.dataset.n))
- $('#radio').innerHTML='<b>'+(s.found?'✓ 대조 완료':(s.strict?'특별 감사 · 대조 필수':'확인할 것'))+'</b>'+(s.found?who()[7]:who()[5])
- const pair=who()[4]
+ const n=pending(),final=s.found,ready=n<0&&!final
+ const pairs=tasks().map((t,i)=>checked()[i]||'')
+ const pair=n<0?'':tasks()[n][0].split(' ')[0]
+ $('#radio').innerHTML=final?'<b>✓ 심사 완료</b>'+who()[7]:'<b>'+(s.strict?'특별 감사 · ':'')+tasks().map((t,i)=>pairs[i]?'✓ '+t[2]:'○ 확인 '+(i+1)).join('　')+'</b>'+(ready?(search()?'근거 확보 · 구조 지시를 선택하세요.':'근거 확보 · 당사자에게 설명을 요청하세요.'):tasks()[n][1]+' · '+[...new Set(tasks()[n][0].split(' ').map(k=>k.length))].join('~')+'줄')
  document.querySelectorAll('[data-n]').forEach(b=>{
-  b.classList.toggle('hinted',!s.found&&(s.i===0||s.asked)&&pair.includes(b.dataset.n))
+  const num=b.dataset.n
+  b.classList.toggle('hinted',!ready&&!final&&(s.asked||s.i===0)&&pair.includes(num))
   b.classList.toggle('lit',selected.includes(b))
-  b.disabled=s.found
+  b.classList.toggle('filed',pairs.some(x=>x.includes(num)))
+  b.disabled=ready||final
   b.setAttribute('aria-pressed',String(selected.includes(b)))
  })
- document.querySelectorAll('.slip').forEach(card=>card.classList.toggle('verified',s.found&&!!card.querySelector('.lit')))
+ document.querySelectorAll('.slip').forEach(card=>card.classList.toggle('verified',final&&!!card.querySelector('.filed')))
+ document.querySelectorAll('.slip').forEach(card=>{
+  const live=!!card.querySelector('.lit'),filed=!!card.querySelector('.filed')
+  card.classList.toggle('linked',live)
+  card.querySelector('.portmark').textContent=live?'연결 중':filed?'대조 완료':'수신 완료'
+ })
  const c=$('.compare')
- c.textContent=s.found?'확인됨':'대조 '+selected.length+'/2'
- c.disabled=s.found
- c.classList.toggle('ready',selected.length===2&&!s.found)
+ c.textContent=final?'확인됨':ready?(search()?'구조 지시':'해명 요청'):'대조'+(selected.length?' '+selected.length:'')
+ c.disabled=final
+ c.classList.toggle('ready',ready||selected.length>=2)
 }
 function talk(){
  if(s.found){tip(who()[7]);return}
- selected=selected.filter(b=>who()[4].includes(b.dataset.n));s.asked=true;save();layout();guide()
- tip('표시된 두 줄을 누르세요　'+field(who()[4][0])+' ↔ '+field(who()[4][1]))
+ if(pending()<0){question();return}
+ const pair=tasks()[pending()][0].split(' ')[0]
+ selected=selected.filter(b=>pair.includes(b.dataset.n));s.asked=true;save();layout();guide()
+ tip([...pair].map(field).join(' + ')+'　→ 대조')
 }
 function pick(line){
- if(s.found)return
+ if(s.found||pending()<0)return
  raise(line.parentNode)
  if(selected.includes(line))selected.splice(selected.indexOf(line),1)
- else{if(selected.length===2)selected.shift();selected.push(line)}
+ else{if(selected.length===3)selected.shift();selected.push(line)}
  playCue('inspect');guide()
- tip(selected.length?selected.map(x=>field(x.dataset.n)).join(' ↔ ')+(selected.length===2?'　→ 대조를 누르세요':'　· 한 줄 더 선택'):'비교할 두 줄을 고르세요.')
+ tip(selected.length?selected.map(x=>field(x.dataset.n)).join(' + ')+(selected.length>=2?'　→ 대조':'　· 더 선택'):'관련된 두세 줄을 고르세요.')
 }
 function correlate(){
  if(s.found)return
- if(selected.length!==2){talk();return}
- const pair=selected.map(x=>x.dataset.n).sort().join('')
- if(!who()[8].includes(pair)){
-  const keep=selected.find(b=>who()[4].includes(b.dataset.n))
-  selected=keep?[keep]:[];s.asked=true;save();layout();guide()
-  tip(keep?field(keep.dataset.n)+' 유지 · '+field([...who()[4]].find(x=>x!==keep.dataset.n))+' 줄을 더 선택하세요.':'이 두 줄로는 판단할 수 없어요. 표시된 두 줄을 골라 보세요.')
+ if(pending()<0){question();return}
+ if(selected.length<2){tip('두 줄 이상 선택하세요. 막히면 힌트를 누르세요.');return}
+ const key=selected.map(b=>b.dataset.n).sort().join('')
+ const idx=tasks().findIndex(t=>t[0].split(' ').includes(key))
+ if(idx>=0&&!checked()[idx]){
+  checked()[idx]=key;selected=[];s.asked=false;save();guide();playCue('inspect')
+  if(pending()<0){
+   if(follow()){question();return}
+   finishCheck();return
+  }
+  tip('✓ '+tasks()[idx][2]+' · 다음 근거를 확인하세요. 체크한 줄도 다시 쓸 수 있습니다.')
   return
  }
- s.match=pair;s.found=true;save();playCue('page_turn');speak(who()[6]);guide()
- tip('✓ '+who()[7]+'　'+(seats()?action(1)+' 또는 '+action(0)+' 선택':action(0)+'만 가능'))
+ const more=tasks().some((t,i)=>!checked()[i]&&t[0].split(' ').some(k=>[...key].every(n=>k.includes(n))))
+ if(!more)selected=[]
+ guide()
+ tip(more?'이 조합에 한 줄 더 필요합니다. 힌트로 항목을 확인하세요.':idx>=0?'이미 확인한 근거입니다. 다른 질문을 확인하세요.':'판단에 필요한 항목이 다릅니다. 힌트를 눌러 확인하세요.')
+}
+function question(){
+ const report=tasks().map((t,i)=>'<p>'+[...checked()[i]].map(n=>who()[3][n].replace('|',' ')).join(' / ')+'</p>').join('')
+ if(search()){
+  const order=radioOrders[s.i-24].map((l,i)=>button(l,'order('+i+')'))
+  if([24,27,28,30,33,35].includes(s.i))order.reverse()
+  modal('<h2>'+who()[1]+' · 접근 계획</h2><div class="memo">'+report+'</div><p id="answer">출동한다면 어떤 지시를 내릴까요?</p>',order.join(''))
+ }else modal('<h2>'+who()[0]+' · 해명 요청</h2><div class="memo">'+report+'</div><p>'+who()[7]+'</p>',button('당사자에게 묻기','interview()','amber'))
+}
+function interview(){
+ modal('<h2>'+who()[0]+'의 답변</h2><p>“'+who()[6]+'”</p>',button('진술 기록','finishCheck()','amber'))
+}
+function order(i){
+ if(i){$('#answer').textContent=who()[7]+' 다시 지시하세요.';return}
+ finishCheck()
+}
+function finishCheck(){
+ if(dlg.open)dlg.close()
+ s.found=true;save();playCue('page_turn');speak(search()?radioOrders[s.i-24][0]+' 계획을 접수했습니다.':who()[6]);guide()
+ tip('✓ '+(seats()?action(1)+' 또는 '+action(0)+' 선택':action(0)+'만 가능'))
 }
 function logbook(){
- modal('<h2>심사 방법</h2><p>① 확인할 질문을 읽으세요.<br>② 서류에서 관련된 두 줄을 선택하세요. 같은 서류도 됩니다. 다시 누르면 선택이 풀립니다.<br>③ 대조를 누르면 결과가 나옵니다. 막히면 힌트로 두 줄을 표시하세요.<br>④ 결과를 보고 직접 결정하세요. 하루 세 건 중 두 건만 보낼 수 있습니다.</p><div class="memo">대조 실수에는 벌점이 없습니다. 대조를 생략한 채 도장을 찍으면 감사 +1입니다. 세 번이면 식수 한 병을 압수하고 다음 한 건은 반드시 대조합니다. 매일 출항 때 식수 한 병이 필요합니다.</div><p>특별 감사 '+s.raids+'회 · 식수 부족 '+(s.flags.dry||0)+'일</p>'+s.history.map((h,i)=>'<p>'+people[i][0]+' · '+h.label+'　'+(h.audit?'미확인':people[i][7])+'<br>'+h.result+'</p>').reverse().join(''))
+ modal('<h2>심사 방법</h2><p>① 확인할 질문을 읽으세요.<br>② 서류에서 관련된 두세 줄을 선택하세요. 같은 서류도 됩니다. 다시 누르면 선택이 풀립니다.<br>③ 질문마다 대조해 모든 근거를 확인합니다. 같은 줄을 다시 써도 됩니다. 필요한 경우 해명을 듣거나 구조 지시를 고르세요.<br>④ 결과를 보고 직접 결정하세요. 하루 세 건 중 두 건만 보낼 수 있습니다.</p><div class="memo">대조 실수에는 벌점이 없습니다. 대조를 생략한 채 도장을 찍으면 감사 +1입니다. 세 번이면 식수 한 병을 압수하고 다음 한 건은 반드시 대조합니다. 매일 출항 때 식수 한 병이 필요합니다.</div><p>특별 감사 '+s.raids+'회 · 식수 부족 '+(s.flags.dry||0)+'일</p>'+s.history.map((h,i)=>'<p>'+people[i][0]+' · '+h.label+'　'+(h.audit?'미확인':people[i][7])+'<br>'+h.result+'</p>').reverse().join(''))
 }
 function available(){
  let ids=s.history.map((_,i)=>i).filter(i=>i<24&&!on(i))
@@ -225,7 +270,8 @@ function impact(mode){
  return {mode,label:action(mode),water,audit:Number(!s.found),result}
 }
 function decide(mode){
- if(s.strict&&!s.found){talk();tip('특별 감사 중입니다. 표시된 두 줄을 대조해야 합니다.');return}
+ if(!s.found&&pending()<0){question();return}
+ if(s.strict&&!s.found){talk();tip('특별 감사 중입니다. 모든 근거를 확인하세요.');return}
  if(mode&&!seats()){tip('오늘은 '+action(0)+'만 가능합니다.');return}
  const h=impact(mode)
  modal('<div class="eyebrow">'+who()[0]+' · '+who()[1]+'</div><h2>'+h.label+'</h2><p>'+h.result+'</p><div class="memo">'+(search()?'남은 출동 ':'남은 좌석 ')+(seats()-mode)+'　·　식수 '+Math.max(0,s.water+h.water)+'병</div><p>'+(s.found?'✓ '+who()[7]:'대조 생략 · 감사 +1'+(s.audit===2&&!(s.i===17&&mode)?'　특별 감사가 시작됩니다.':''))+'</p>',button(h.audit?'미확인 도장 (+1)':'확정 도장','stamp('+mode+')',mode?'amber':'red')+(!s.found?button('대조하러 가기','dlg.close();talk()'):''))
@@ -240,12 +286,12 @@ function penalty(){
 function papers(){
  const sources=search()?['접수 기록','현장 무전','수색 자료','관제 센터']:['승선 신청서','현장 검사표','항만 대장','당직 무전지']
  const rack=$('#rack'),board=$('#table')
- board.innerHTML='';rack.innerHTML='<span>자료함</span>'
+ board.innerHTML='';rack.innerHTML='<span>◉　통신망</span>'
  sources.forEach((title,i)=>{
  const card=document.createElement('article')
  card.className='slip type'+i
- const glyph=['M2 13L12 9L22 13L19 18H5ZM7 11V6H17V11M12 6V2M2 21H22','M6 4H3V22H20V4H17M8 2H15V7H8ZM7 13L10 16L17 10','M4 3H20V21H4ZM8 3V21M11 8H17M11 12H17','M12 10V22M9 19H15M7 5Q2 10 7 15M17 5Q22 10 17 15M4 2Q-3 10 4 18M20 2Q27 10 20 18'][i]
- card.innerHTML='<div class="grip"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+glyph+'"/></svg>'+title+'</span><small>'+['P','I','L','R'][i]+'‒0'+(i+1)+'</small></div>'
+ const wave=['M0 10H9V4H16V10H21V6H26V10H35V3H39V10H53V6H60V10H72','M0 9H17L21 7 24 10 27 1 31 16 34 8 37 10 41 6 45 9H72','M0 13H6V7H13V13H18V4H25V13H32V9H39V13H44V2H51V13H58V5H62V13H72','M0 9H4L6 7 9 11 11 5 13 14 16 2 19 16 22 4 24 13 27 8 32 10 35 6 37 13 40 3 42 16 45 0 48 17 51 5 53 11 56 6 59 12 62 8 65 10 69 9H72'][i]
+ card.innerHTML='<div class="grip"><small>0'+(i+1)+'</small><span>'+title+'</span><svg aria-hidden="true" viewBox="0 0 72 18"><path d="'+wave+'"/></svg></div>'
  for(let n=i*2;n<i*2+2;n++){
  const [label,value]=who()[3][n].split('|')
  const line=document.createElement('button')
@@ -255,7 +301,7 @@ function papers(){
  card.append(line)
  }
  const meta=document.createElement('div');meta.className='meta'
- meta.innerHTML='<span class="portmark">부산항　04</span><span>'+['접수 '+String(s.i+1).padStart(3,'0'),'현장 확인','91.08.'+(17+night()),'CH 04'][i]+'</span>'
+ meta.innerHTML='<span class="portmark">수신 완료</span><span>'+['REQ-'+String(s.i+1).padStart(3,'0'),'SCAN / 04','91.08.'+(17+night()),'VHF · 04'][i]+'</span>'
  card.append(meta)
  board.append(card)
  const tab=document.createElement('button');tab.textContent=title
@@ -272,7 +318,7 @@ function papers(){
  card.addEventListener('pointerdown',()=>raise(card))
  })
  rack.insertAdjacentHTML('beforeend',button('정돈','layout()'))
- layout();guide();tip(s.found?who()[7]:s.i===0?'노란 두 줄을 누른 뒤 대조하세요. 생략하면 감사 +1.':s.strict?'특별 감사 · 이번에는 대조가 필수입니다.':'두 줄 선택 → 대조 → 결정 · 생략 시 감사 +1')
+ layout();guide();tip(s.found?who()[7]:s.i===0?'노란 줄 선택 → 대조 · 두 가지 근거를 확인하세요.':s.strict?'특별 감사 · 이번에는 대조가 필수입니다.':'두세 줄 선택 → 대조 · 심사 생략 시 감사 +1')
 }
 function raise(card){card.style.zIndex=++z}
 function place(card,x,y){
@@ -331,7 +377,7 @@ function advance(){
  if(s.i%3===2){if(s.water)s.water--;else s.flags.dry=(s.flags.dry||0)+1;go('nightEnd')}
  else next()
 }
-function next(){s.entered=false;s.i++;s.found=s.asked=false;go(s.i%3===0?'brief':'desk')}
+function next(){s.checked={};s.entered=false;s.i++;s.found=s.asked=false;go(s.i%3===0?'brief':'desk')}
 function nightEnd(){
  const d=night(),r=reports[d]
  const summary=r?flash(r[3],r[1],r[2]):s.history.slice(-3).map((h,k)=>h.mode?people[s.i-2+k][9]:people[s.i-2+k][1]+' 무전이 끊겼다.').join(' ')
