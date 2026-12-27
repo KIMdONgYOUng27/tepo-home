@@ -129,3 +129,30 @@ dialog{border:3px solid #142738;outline:2px solid #b99561;box-shadow:0 0 0 5px #
  .stampDesk nav button{font-size:13px;padding-inline:8px}.stampDesk p{font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){.onair,.steam i,.pair.scanned:after,.ledger,.ticket,.mat .permit,.filled,#response:not(:empty){animation:none}.pair.scanned:after{display:none}}
+
+.channel{align-items:center}
+.channel button,#extra button{font-size:13px;padding:6px 10px 9px}
+#papers{position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:10px;padding:10px;background:repeating-linear-gradient(0deg,#122f38 0 1px,transparent 1px 5px),#0b1921;isolation:isolate}
+.slip{position:relative;grid-column:2;box-shadow:3px 4px #020e16aa;background:#183746;border:2px solid #60828a;color:#bcdbde}
+.slip:first-child{grid-column:1;grid-row:1/3;background:#e5d6b6;color:#312f2c;border-color:#b5a27c}
+.slip:nth-child(3){background:#303535;border-color:#978461;color:#f4cf95}
+.grip{background:#0003;cursor:grab;touch-action:none;user-select:none;font:14px PortPixel;padding:8px}
+.grip:active{cursor:grabbing}
+.slip button{display:flex;align-items:center;justify-content:space-between;gap:3px;width:100%;padding:8px;background:none;color:inherit;text-shadow:none;box-shadow:none;border-top:1px dashed #80908c;clip-path:none;font-size:15px}
+.slip small{font:13px 'Malgun Gothic',sans-serif;color:inherit}
+.slip button:hover,.slip button:focus-visible{background:#78989a30;outline:1px solid currentColor;filter:none}
+.slip button[aria-pressed=true]{background:#f4c678;color:#252526;outline:2px solid #9b682b;outline-offset:-3px}
+#reply:not(:empty),#extra:not(:empty){border-left:3px solid #f2bc64;background:#172e35;padding:9px;color:#f4dbad;font-size:14px;margin:6px 0 12px}
+#extra button{display:block;margin-top:7px}
+@media(max-width:900px){
+ .slip button{display:grid;justify-content:start;text-align:left;font-size:14px;padding:4px 7px;gap:0}
+ .slip small{font-size:11px}
+ #papers{gap:6px;padding:5px}
+ .grip{font-size:12px;padding:7px 3px}
+}
+.slip button b{color:inherit}
+#reply:empty{display:none}
+.records nav{z-index:2}
+.slip .grip{line-height:1.4}
+#papers{padding-bottom:24px}
+#extra button:before{display:none}

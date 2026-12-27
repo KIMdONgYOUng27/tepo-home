@@ -114,14 +114,19 @@ function resident(){
  const citizen=serial-scenes.filter(a=>a[0]<d||a[0]===d&&a[1]<k).length
  const code=(serial*73+g.seed)%999
  const pool=startDays.flatMap((v,i)=>v<=d?[i]:[])
- const bad=special?special[3]:((serial*5+g.seed)%11<6?-1:pool[((serial*43+Math.floor(serial/4)*7+d+g.seed)%101)%pool.length])
+ const bad=d===1?[1,-1,1,-1,-1,0,-1][k]:special?special[3]:((serial*5+g.seed)%11<6?-1:pool[((serial*43+Math.floor(serial/4)*7+d+g.seed)%101)%pool.length])
  const family=120+code,no='B-'+(1000+code),single=bad!==3&&code%2===0
+ const faults=bad<0?[]:[bad]
+ if(!id&&d>=6&&(g.seed+d*3+k)%6===0){
+  if(!faults.length)faults.push(1)
+  faults.push(faults[0]===4?0:4)
+ }
  const data=[
- [no,bad===0?'B-'+(1001+code):no],
- [date(bad===1?d-1:d+code%5),date(d)],
+ [no,faults.includes(0)?'B-'+(1001+code):no],
+ [date(faults.includes(1)?d-1:d+code%5),date(d)],
  [bad===2?'남항':code%2?'시청':'북항','북항 / 시청'],
  [single?'단독':family+'번',single?'없음':(family+(bad===3?1:0))+'번'],
- [bad===4?'격리':'음성','음성'],
+ [faults.includes(4)?'격리':'음성','음성'],
  ['T'+family,'T'+(bad===5?family:family+2)],
  [bad===6?'8 kg':(code%5+1)+' kg','5 kg 이하'],
  [bad===7?'일반':'우선','우선만 허용']]
@@ -149,11 +154,16 @@ function resident(){
  if(id===1&&d===5)saying=(prior.yes?'그날 네가 도장 찍어 줘서 해송호를 찾았어. ':'그날 반려돼서 창고에서 잤다. 덕분에 도둑을 막았지. ')+special[4]
  if(id===6&&d===11)saying=allowed(5)?'엄마가 건너편에 있대요. 제 머리띠를 알아보실까요?':'엄마가 못 탔다고 들었어요. 우리 둘 다 여기 있어야 하나요?'
  if(id===5&&d===15)saying=allowed(6)?'별이가 건너편에서 기다려요. 제 이름도 불러 주시면 안 될까요?':'별이가 여기 남았어요. 우선권이 없는 우리 둘은 이제 어디로 가죠?'
- return {id,name:id?cast[id]:surname+given,job:id?work[id]:['부두 주민','정비공','시장 상인','북항 주민','대피 신청자'][citizen%5],pic:id? (id<16?person(id):person([72,74,76,81][id-16],true)):person(citizen,true),bad,pool,data,saying,aside:special?.[5]}
+ if(d===1){
+  if(k===0)saying='테포야, 어젯밤부터 줄을 섰어. 네 식당에 고등어만 내려놓고 돌아왔는데 그새 날짜가 바뀌었구나.'
+  if(k===2)saying='어제 밤부터 여기 있었어요. 다들 그랬잖아요. 번호표도 챙겼는데요.'
+  if(k===5)saying='아들이 제 번호를 옮겨 적었어요. 원본이 가방에 있을 텐데… 아이는 먼저 건너갔어요.'
+ }
+ return {faults,id,name:id?cast[id]:surname+given,job:id?work[id]:['부두 주민','정비공','시장 상인','북항 주민','대피 신청자'][citizen%5],pic:id? (id<16?person(id):person([72,74,76,81][id-16],true)):person(citizen,true),bad:faults[0]??-1,pool,data,saying,aside:special?.[5]}
 }
 function head(){return '<header>'+mascot+'<strong>'+g.day+'일 차</strong><span>'+money(g.money)+'</span><span>본부 '+g.state+'　주민 '+g.town+'</span>'+btn('수첩','journal()')+'</header>'}
 function journal(){
- modal('<h2>테포의 수첩</h2><p>규정에 맞으면 승인, 어긋나면 반려. 확인하고 싶은 항목의 좌우 값을 누르면 두 자료를 대조한다. 규정을 어겨서라도 도울지는 내 선택이다.</p><p>규정대로 처리하면 건당 1,000원. 오판이나 예외 승인은 2,000원 차감, 본부 신뢰 −1, 감사 +1. 허가가 없는 사람을 태우면 주민 신뢰 +1. 하루 다섯 건 이상 올바르게 처리하면 본부 신뢰 +1.</p><p>하루에 식량과 전력 한 칸씩 필요하다. 부족할 때마다 건강 −1. 남은 약은 질병을 막는다. 건강 0이면 생활이 무너진다. 감사 8건 또는 본부 신뢰 0이면 체포된다.</p><h3>오늘의 규정</h3>'+laws.filter((_,i)=>startDays[i]<=g.day).map(x=>'<p>'+x[1]+'</p>').join('')+'<hr>감사 '+g.audit+'/8　·　건강 '+g.hp+'/5<p>'+paths()+'</p>'+g.book.slice().reverse().map(r=>'<p>'+r.day+'일　'+r.name+' · '+mark(r.yes)+'<br>'+r.note+'</p>').join(''))
+ modal('<h2>테포의 수첩</h2><p>규정에 맞으면 승인, 어긋나면 반려. 서류 제목을 끌어 옮긴다. 의심되는 승선증 항목과 원장 또는 지침의 근거를 짚고 질문한다. 창구 통화는 사람마다 한 번이다. 반려할 때는 위반 사유 하나를 적는다.</p><p>재심 승인은 하루 한 번. 추가 증빙에 찍힌 번호가 원장 번호와 같아야 해당 위반 하나가 해소된다. 대기표는 허가 기한 안에 받은 것만 인정한다. 다른 위반이 남으면 반려한다. 일반 승인은 증빙을 반영하지 않는다. 규정을 어겨서라도 도울지는 내 선택이다.</p><p>규정대로 처리하면 건당 1,000원. 오판이나 예외 승인은 2,000원 차감, 본부 신뢰 −1, 감사 +1. 허가가 없는 사람을 태우면 주민 신뢰 +1. 하루 다섯 건 이상 올바르게 처리하면 본부 신뢰 +1.</p><p>하루에 식량과 전력 한 칸씩 필요하다. 부족할 때마다 건강 −1. 남은 약은 질병을 막는다. 건강 0이면 생활이 무너진다. 감사 8건 또는 본부 신뢰 0이면 체포된다.</p><h3>오늘의 규정</h3>'+laws.filter((_,i)=>startDays[i]<=g.day).map(x=>'<p>'+x[1]+'</p>').join('')+'<hr>감사 '+g.audit+'/8　·　건강 '+g.hp+'/5<p>'+paths()+'</p>'+g.book.slice().reverse().map(r=>'<p>'+r.day+'일　'+r.name+' · '+mark(r.yes)+'<br>'+r.note+'</p>').join(''))
 }
 function roll(){
  const [title,story]=days[g.day-1],law=laws.filter((_,i)=>startDays[i]===g.day).map(x=>x[1]).join('<br>')
@@ -204,34 +214,6 @@ function office(){
  else connect()
  pier()
 }
-function connect(){
- if(!by('desk'))return
- g.called=true;save()
- const c=resident()
- const details=c.pool.map(i=>'<div class="pair"><label>'+laws[i][0]+'</label>'+c.data[i].map((v,side)=>'<button id="v'+i+side+'" onclick="selectFact('+i+','+side+')" aria-label="'+laws[i][2+side]+' '+v+'">'+v+'</button>').join('')+'</div>').join('')
- by('desk').innerHTML='<aside>'+c.pic+'<div><small>'+c.job+'　·　'+(g.k+1)+' / 7</small><h2>'+c.name+'</h2><p>'+c.saying+'</p></div></aside><section class="records"><div class="channel">▥　이주 심사　/　'+date(g.day)+'<span>감사 '+g.audit+'/8</span></div><div class="pair labels"><label>검사항목</label><b>승선 신청</b><b>본부 조회</b></div>'+details+'<div id="hint" aria-live="polite">'+(g.day===1&&g.k===0?'만료 행의 두 날짜를 눌러 비교하세요. 오늘은 9월 1일입니다.':g.day===1?'오늘까지 유효하며 등록 번호가 맞으면 승인하세요.':'같은 행의 두 값을 누르면 규정을 확인합니다.')+'</div><nav>'+btn('문의','ask()')+btn('반려','judge(0)','rust')+btn('승인','judge(1)','mint')+'</nav></section>'
- if(g.day===1&&!g.k)by('v10').classList.add('focus')
- sound('bell')
-}
-function selectFact(i,j){
- const left=by('v'+i+'0'),right=by('v'+i+'1')
- document.querySelectorAll('.pair .active').forEach(el=>el.classList.remove('active'))
- if(picks[0]===i&&picks[1]!==j){
-  const problem=resident().bad===i
-  const row=left.parentNode
-  row.classList.remove('scanned');void row.offsetWidth;row.classList.add('scanned')
-  row.querySelector('label').dataset.status=problem?'×':'✓'
-  sound(problem?'error':'check')
-  ;[left,right].forEach(el=>el.className=problem?'fail':'pass')
-  by('hint').textContent=(problem?'불일치 · ':'적합 · ')+laws[i][1];picks=[]
- }else{
-  sound('pick');picks=[i,j];by('v'+i+j).classList.add('active');by('hint').textContent=laws[i][1]+' 같은 행의 반대편을 누르세요.'
- }
-}
-function ask(){
- const c=resident()
- modal('<small>●　창구 통화　▁▅▂▇▅▂▃</small><h2>'+c.name+'</h2><p>'+c.saying+'</p><p>'+(c.aside||'추가 증빙 없음. 오늘 기준은 수첩에서 확인할 수 있다.')+'</p>')
-}
 const lowMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
 let pressing=false
 pop.addEventListener('cancel',e=>{if(pressing)e.preventDefault()})
@@ -249,10 +231,6 @@ function toolGraphic(){
  <path fill="#542619" d="M18 59H26V60H18ZM40 62H55V63H40ZM56 59H62V60H56Z"/>
  <path fill="#7b7771" d="M5 66H67V69H5Z"/><path fill="#eece98" d="M8 66H32V68H8Z"/>
  <path fill="currentColor" d="M8 70H64V74H8ZM28 14H44V21H28Z"/><path fill="#ffe6b4" d="M31 16H41V18H31Z"/></svg>`
-}
-function judge(y){
- const c=resident()
- pressDialog(y,mark(y),c.name,c.aside||'규정 위반 시 감사가 누적됩니다.',()=>commit(y))
 }
 function pressDialog(y,label,name,note,done){
  if(pressing)return
@@ -314,11 +292,20 @@ function pressDialog(y,label,name,note,done){
   setTimeout(()=>{pressing=false;pop.close();done()},speed?900:220)
  }
 }
-function commit(yes){
+function commit(yes,reason,review=false){
  if(g.view!=='office'||!g.called)return
- const c=resident(),ok=Boolean(yes)===(c.bad<0)
- let note=ok?'규정 준수 · +1,000원':(c.bad<0?'정상 신청 반려':laws[c.bad][0]+' 위반')+' · 감사 +1'
+ const c=resident()
+ if(review&&(!yes||g.proof==null||g.radio===g.day))return
+ const verified=review&&evidence(c,g.proof).valid
+ if(review)g.radio=g.day
+ const remaining=c.faults.filter(i=>!verified||i!==g.proof)
+ const ok=yes?!remaining.length:remaining.includes(reason)
+ const finding=remaining.map(i=>grounds[i]+' ('+c.data[i].join(' / ')+')').join(', ')
+ let note=(review?(verified?'재심 증빙 확인 · ':'증빙 번호 오류 · '):'')+
+ (ok?'규정 준수 · +1,000원':(!yes?(remaining.length?'반려 사유 오류':'정상 신청 반려'):'승인 오류')+' · 감사 +1 · −2,000원')+
+ (finding?' · '+finding:'')
  if(ok){g.grade++;g.money+=1000}else{g.audit++;g.state--;g.money=Math.max(0,g.money-2000);g.town+=yes?1:-1}
+ if(!yes)note+=' · 기재 사유 '+grounds[reason]
  if(yes&&c.id){
   const effect=(msg)=>note+=' · '+msg
   if(c.id===17){g.food+=2;effect('식권 두 장')}
@@ -332,7 +319,7 @@ function commit(yes){
   if(c.id===12&&g.day===12){g.flags.lawyer=true;effect('오늘 밤 방문 예약')}
  }
  if(!yes&&c.id===18){g.food++;note+=' · 급수 수리로 식량 한 칸 절약'}
- g.book.push({day:g.day,id:c.id,name:c.name,yes,note,ok})
+ g.book.push({day:g.day,id:c.id,name:c.name,yes,note,ok,reason,review})
  go('after')
 }
 function after(){
@@ -342,7 +329,7 @@ function after(){
 }
 function forward(){
  if(g.audit>=8||g.state<=0){finish(6);return}
- g.called=false
+ g.called=false;delete g.statement;delete g.proof
  if(++g.k<7){go('office');return}
  g.money+=4000
  if(g.grade>=5)g.state=Math.min(10,g.state+1)
