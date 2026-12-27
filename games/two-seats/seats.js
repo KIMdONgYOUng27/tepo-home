@@ -64,12 +64,12 @@ function volume(){
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button')
- if(!b||b.disabled||b.id==='vol')return
+ if(!b||b.disabled||b.id==='vol'||b.closest('.mat')||b.onclick&&b.getAttribute('onclick')==='strike()')return
  const code=b.getAttribute('onclick')||''
  if(/^(commit|selectFact|beat|connect|shop|eventAtHome)\(/.test(code))return
  sound(b.classList.contains('back')||b.id==='home'?'back':/^(journal|ask|judge)\(/.test(code)?'page':'tap')
 },true)
-function modal(html){pop.innerHTML=html+btn('돌아가기','pop.close()','back');if(!pop.open)pop.showModal();pop.scrollTop=0}
+function modal(html){pop.className=html.includes('수첩')?'ledger':'phoneCall';pop.innerHTML=html+btn('돌아가기','pop.close()','back');if(!pop.open)pop.showModal();pop.scrollTop=0}
 function show(html){root.innerHTML=html}
 function go(view){g.view=view;save();draw()}
 function draw(){
@@ -87,7 +87,7 @@ function begin(){
  g={day:1,k:0,beat:0,money:8000,food:3,power:3,med:1,hp:5,state:6,town:3,audit:0,book:[],flags:{},grade:0,seed:Math.floor(Math.random()*1000)}
  go('prologue')
 }
-function beat(){sound(['tap','bell','off','page','seal','sea','tap'][g.beat]);g.beat++;go(g.beat>6?'roll':'prologue')}
+function beat(){if(g.beat===4){pressDialog(1,'지원','테포','임시 심사관 · 근무 기간 15일',()=>{g.beat++;go('prologue')});return}sound(['tap','bell','off','page','seal','sea','tap'][g.beat]);g.beat++;go(g.beat>6?'roll':'prologue')}
 function prologue(){
  const s=g.beat
  const frames=[
@@ -102,7 +102,7 @@ function prologue(){
  const [bg,n,t,b,face]=frames
  const hotspot=s===0||s===2?btn(s===0?'국 담기':'전원', 'beat()',s===0?'hot soup':'hot radio'):''
  const letter=s===4?'<div class="contract"><small>부산 해상 이주국　/　긴급</small><h2>임시 심사관 모집</h2>근무 기간　9월 1일 ~ 15일<hr>기본 수당　하루 4,000원<br>적정 심사 건당 1,000원<br><strong>근무 완료 시 승선 2인 보장*</strong><br><small>* 동반 기준은 인사과 별첨에 따름</small></div>':''
- show(card(bg,'<div class="weather"></div>'+hotspot+letter+box(n,t,btn(b,'beat()','gold'),face)))
+ show(card(bg,(s<2?'<div class="steam"><i></i><i></i><i></i></div>':s===3?'<div class="onair">●　비상 방송　▂▅▇▃▆</div>':'')+'<div class="weather"></div>'+hotspot+letter+box(n,t,btn(b,'beat()','gold'),face)))
 }
 const allowed=(id,day=16)=>g.book.some(r=>r.id===id&&r.yes&&r.day<=day)
 const known=id=>g.book.find(r=>r.id===id)
@@ -217,7 +217,11 @@ function selectFact(i,j){
  const left=by('v'+i+'0'),right=by('v'+i+'1')
  document.querySelectorAll('.pair .active').forEach(el=>el.classList.remove('active'))
  if(picks[0]===i&&picks[1]!==j){
-  const problem=resident().bad===i;sound(problem?'error':'check')
+  const problem=resident().bad===i
+  const row=left.parentNode
+  row.classList.remove('scanned');void row.offsetWidth;row.classList.add('scanned')
+  row.querySelector('label').dataset.status=problem?'×':'✓'
+  sound(problem?'error':'check')
   ;[left,right].forEach(el=>el.className=problem?'fail':'pass')
   by('hint').textContent=(problem?'불일치 · ':'적합 · ')+laws[i][1];picks=[]
  }else{
@@ -226,11 +230,89 @@ function selectFact(i,j){
 }
 function ask(){
  const c=resident()
- modal('<small>창구 통화</small><h2>'+c.name+'</h2><p>'+c.saying+'</p><p>'+(c.aside||'추가 증빙 없음. 오늘 기준은 수첩에서 확인할 수 있다.')+'</p>')
+ modal('<small>●　창구 통화　▁▅▂▇▅▂▃</small><h2>'+c.name+'</h2><p>'+c.saying+'</p><p>'+(c.aside||'추가 증빙 없음. 오늘 기준은 수첩에서 확인할 수 있다.')+'</p>')
+}
+const lowMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
+let pressing=false
+pop.addEventListener('cancel',e=>{if(pressing)e.preventDefault()})
+function toolGraphic(){
+ return `<svg class="carving" viewBox="0 0 72 78" aria-hidden="true" shape-rendering="crispEdges">
+ <path fill="#170f17" d="M24 1H48V4H53V8H56V22H53V26H49V30H45V42H49V46H58V49H66V53H70V73H65V77H7V73H2V53H6V49H14V46H23V42H27V30H23V26H19V22H16V8H19V4H24Z"/>
+ <path fill="#753321" d="M25 4H47V7H52V11H53V20H50V24H46V27H42V43H46V48H26V43H30V27H26V24H22V20H19V10H22V7H25Z"/>
+ <path fill="#a94c28" d="M26 5H43V8H48V19H44V24H40V43H42V46H30V42H32V26H28V23H23V18H21V10H26Z"/>
+ <path fill="#ee9652" d="M26 6H43V8H29V10H25V16H22V10H26ZM32 27H35V42H32Z"/>
+ <path fill="#ffde9f" d="M25 10H30V13H25ZM29 7H36V9H29Z"/>
+ <path fill="#4a1f20" d="M49 9H52V20H49V23H44V26H29V24H41V22H46V18H49ZM38 29H41V42H38Z"/>
+ <path fill="#311f1d" d="M24 42H48V50H24Z"/><path fill="#ba792d" d="M26 43H46V48H26Z"/><path fill="#ffe198" d="M28 43H35V47H28ZM37 43H40V47H37Z"/>
+ <path fill="#91542d" d="M15 49H57V52H65V55H7V52H15Z"/><path fill="#ffce82" d="M15 50H56V52H15Z"/>
+ <path fill="#442825" d="M5 55H67V67H5Z"/><path fill="#ae6637" d="M6 55H64V63H6Z"/><path fill="#ecab62" d="M6 55H65V57H6ZM9 57H13V63H9Z"/>
+ <path fill="#542619" d="M18 59H26V60H18ZM40 62H55V63H40ZM56 59H62V60H56Z"/>
+ <path fill="#7b7771" d="M5 66H67V69H5Z"/><path fill="#eece98" d="M8 66H32V68H8Z"/>
+ <path fill="currentColor" d="M8 70H64V74H8ZM28 14H44V21H28Z"/><path fill="#ffe6b4" d="M31 16H41V18H31Z"/></svg>`
 }
 function judge(y){
  const c=resident()
- modal('<article class="permit '+(y?'allow':'deny')+'"><small>북항 이주국　/　결재 대기</small><h2>'+c.name+' · '+mark(y)+'</h2><p>'+(c.aside||'도장을 찍으면 결정을 바꿀 수 없습니다.')+'</p><p>규정 위반 시 감사가 누적됩니다.</p></article>'+btn(mark(y)+' 도장 찍기','commit('+y+')',y?'mint':'rust'))
+ pressDialog(y,mark(y),c.name,c.aside||'규정 위반 시 감사가 누적됩니다.',()=>commit(y))
+}
+function pressDialog(y,label,name,note,done){
+ if(pressing)return
+ pop.className='stampDesk '+(y?'allow':'deny')
+ pop.innerHTML='<small>북항 이주국　 /　 '+date(g.day)+'</small><h2>'+label+' 도장</h2><p>'+note+'</p>'+
+ '<div class="mat"><article class="permit"><small>북항　/　'+(label==='지원'?'근무 신청':'승선 결정')+'</small><h3>'+name+'</h3><button id="target" aria-label="'+label+' 인장 찍기"><span>날인</span><strong>'+label+'</strong></button></article>'+
+ '<div class="pad"><button id="handle" aria-label="'+label+' 도장 손잡이">'+toolGraphic()+'</button><span>'+label+'</span></div></div>'+
+ '<p id="guide">도장을 날인칸으로 끌거나 한 번 누르세요.</p><nav>'+btn(label+' 도장 찍기','strike()',y?'mint':'rust')+btn('돌아가기','pop.close()','back')+'</nav>'
+ pop.showModal();pop.scrollTop=0
+ const handle=by('handle'),target=by('target')
+ let drag=null,skip=false
+ function reset(){handle.style.transform='';drag=null}
+ handle.onpointerdown=e=>{
+  if(pressing||e.button!==0||!e.isPrimary)return
+  handle.setPointerCapture(e.pointerId)
+  drag={x:e.clientX,y:e.clientY};skip=false
+  sound('pick')
+ }
+ handle.onpointermove=e=>{
+  if(!drag||pressing)return
+  const x=e.clientX-drag.x,y=e.clientY-drag.y
+  if(Math.hypot(x,y)>6)skip=true
+  if(skip)handle.style.transform='translate('+x+'px,'+(y-9)+'px) rotate(-6deg)'
+ }
+ handle.onpointercancel=reset
+ handle.onpointerup=e=>{
+  if(!drag||pressing)return
+  const t=target.getBoundingClientRect(),h=handle.getBoundingClientRect()
+  if(!skip)return reset()
+  drag=null
+  if((e.clientX>=t.left-14&&e.clientX<=t.right+14&&e.clientY>t.top-22&&e.clientY<t.bottom+22)||
+     (Math.abs(h.x+h.width/2-t.x-t.width/2)<t.width*.7&&Math.abs(h.bottom-t.y-t.height/2)<76))strike()
+  else{reset();sound('back');by('guide').textContent='날인칸 밖입니다. 아직 확정되지 않았습니다.'}
+ }
+ handle.onclick=e=>{if(!skip||e.detail===0)strike();skip=false}
+ target.onclick=()=>strike()
+ window.strike=()=>{
+  if(pressing||!pop.open)return
+  pressing=true
+  const base=handle.style.transform||'none'
+  reset()
+  const home=handle.getBoundingClientRect(),slot=target.getBoundingClientRect()
+  const x=slot.left+slot.width/2-home.left-home.width/2,dy=slot.top+slot.height*.62-home.bottom
+  const pose=(a,b)=>'translate('+a+'px,'+b+'px) rotate(-7deg)'
+  const speed=lowMotion()?0:1
+  pop.classList.add('pressing');pop.querySelectorAll('button').forEach(b=>b.disabled=true)
+  by('guide').textContent='결재 중…'
+  if(speed&&handle.animate)handle.animate([
+   {transform:base},{transform:pose(x,dy-40),offset:.32},{transform:pose(x,dy),offset:.43},
+   {transform:pose(x,dy+2),offset:.49},{transform:pose(x,dy-34),offset:.67},{transform:'none'}],
+   {duration:740,easing:'linear'})
+  const hit=318*speed
+  sound(label==='지원'?'seal':y?'accept':'reject',hit/1000)
+  setTimeout(()=>{
+   target.classList.add('printed')
+   by('guide').textContent=label+' · 날인 완료'
+   if(speed&&target.parentNode.animate)target.parentNode.animate([{translate:'0 3px'},{translate:'0 -2px'},{translate:'0 0'}],{duration:125})
+  },hit)
+  setTimeout(()=>{pressing=false;pop.close();done()},speed?900:220)
+ }
 }
 function commit(yes){
  if(g.view!=='office'||!g.called)return
@@ -251,11 +333,11 @@ function commit(yes){
  }
  if(!yes&&c.id===18){g.food++;note+=' · 급수 수리로 식량 한 칸 절약'}
  g.book.push({day:g.day,id:c.id,name:c.name,yes,note,ok})
- go('after');sound(yes?'accept':'reject',matchMedia('(prefers-reduced-motion: reduce)').matches?0:.16)
+ go('after')
 }
 function after(){
  const h=g.book.at(-1),serial=String(g.book.length).padStart(3,'0')
- show('<div class="shift">'+head()+port()+'<section class="result"><article class="permit ticket '+(h.yes?'allow':'deny')+'"><small>북항 이주국　/　승선 심사</small><div class="serial">NO. '+serial+'　·　2091.'+date(h.day)+'</div><h2>'+h.name+'</h2><div class="barcode"></div><div class="press" aria-hidden="true"><i></i><b></b></div><strong class="imprint">'+mark(h.yes)+'</strong></article><p role="status">'+h.note+'</p>'+btn(g.k===6?'식당으로':'다음 사람','forward()','gold')+'</section></div>')
+ show('<div class="shift">'+head()+port()+'<section class="result"><article class="permit ticket '+(h.yes?'allow':'deny')+'"><small>북항 이주국　/　승선 심사</small><div class="serial">NO. '+serial+'　·　2091.'+date(h.day)+'</div><h2>'+h.name+'</h2><div class="barcode"></div><strong class="imprint">'+mark(h.yes)+'</strong></article><p role="status">'+h.note+'</p>'+btn(g.k===6?'식당으로':'다음 사람','forward()','gold')+'</section></div>')
  pier()
 }
 function forward(){
@@ -295,12 +377,16 @@ function shop(i){
  if(i===2)g.med++
  if(i===3){g.med--;g.hp++}
  if(i===4){g.food--;g.flags.gave=true;g.town++}
- save();supper();sound(i<=2?'buy':'check');by('response').textContent=i===4?'옆집에 국을 나눴다. 주민 신뢰 +1':'장부에 기록했다.'
+ save();supper();sound(i<=2?'buy':'check')
+ const receipt=['쌀 두 봉지 입고 · 식량 +2','축전지 연결 · 전력 +2','구급상자 보충 · 약 +1','약 복용 · 건강 +1','옆집에 국을 나눴다. 주민 신뢰 +1']
+ by('response').textContent=receipt[i]+(price?'　−'+money(price):'')
+ document.querySelector('.stock').classList.add('filled')
 }
-function eventAtHome(i){
+function eventAtHome(i,signed=false){
+ if(i===1&&!signed){pressDialog(1,'등록','테포 · 소라','보호자 동거 확인서',()=>eventAtHome(1,true));return}
  if(i===1)g.flags.family=true
  else{if(!g.power){sound('error');by('response').textContent='전력이 부족합니다.';return}g.power--;g.flags.air=true}
- sound('seal');save();supper()
+ if(i===2)sound('bell');save();supper()
 }
 function sleepNow(){
  if(g.view!=='supper')return
