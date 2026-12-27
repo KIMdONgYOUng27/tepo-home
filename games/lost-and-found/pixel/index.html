@@ -1,0 +1,177 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>테포네 분실물 센터 · A안 사건 092 플레이 검토본</title><style>button{border:0;font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible,input:focus-visible{outline:3px solid #ffa22a}button:hover{filter:brightness(1.14)}.number{width:100%;cursor:pointer;color:inherit;touch-action:none}.number.on{box-shadow:inset 0 0 0 3px #099178;background:#afebbf}.number.on:before{content:'✓';color:#225248}.number.on{gap:2px}
+.evidence{background:none;padding:0;text-align:left}.evidence img{top:0;left:0}.tag{font-size:15px}.focus{color:#ffe9a8}
+.tools button:disabled{opacity:.45;cursor:default}
+header button{background:#111920;padding:6px;font-size:15px}
+body{min-height:100svh;display:grid;align-items:center}main{width:100%}
+dialog{width:min(94vw,590px);border:3px solid #eebe76;background:#15242b;color:#fff0c4;box-shadow:0 0 0 5px #121013;padding:18px;text-align:center;max-height:94svh}
+dialog::backdrop{background:#040912cb}
+dialog h2{font-size:21px;letter-spacing:.02em;margin:5px 0 14px}
+dialog p{font:600 17px/1.5 P;margin:10px auto;word-break:keep-all}
+dialog button{padding:11px;margin:4px;background:#364e55;border:1px solid #5e7772}
+dialog button.highlight{background:#ffd378;color:#332219}
+.under{position:relative;overflow:hidden;width:100%;margin:auto;aspect-ratio:1.5;background:url(inside.png) center/cover}
+.under svg{width:100%;height:100%;display:block}
+#note{position:absolute;color:#784519;letter-spacing:.02em;font-size:clamp(16px,4.7vw,29px);top:24%;left:22%;width:56%;transform:rotate(-6deg);text-shadow:1px 1px #ffecac;line-height:1.5}
+#note small{font-size:.75em}
+input[type=range]{accent-color:#ffcc65;width:92%;height:36px;touch-action:none}
+#carbon{position:absolute;inset:0;color:#2b373e;transform:translateX(27%);opacity:.55}
+#seal{position:absolute;inset:0;width:100%;z-index:5;background:#191b17cc;display:grid;place-items:center;font-size:16px}
+#seal b{display:block;width:max-content;margin:auto;padding:8px 15px;border:4px double currentColor;background:#fff0bf;color:#812e1d;transform:rotate(-9deg);font:24px M}
+#seal.pass b{color:#166356}
+#seal.done{background:none;pointer-events:none}
+#seal.done b{animation:ink .3s both}
+@keyframes ink{from{scale:1.65;opacity:0}to{scale:1;opacity:.95}}
+#seal span{background:#152129;padding:6px}
+#verdict{display:none}
+main.finished .words,main.finished .tools,main.finished .evidence,main.finished .paper{display:none}
+main.finished .desk{display:block}
+main.finished #verdict{display:flex;align-items:center;justify-content:center;gap:26px}
+.still{background:url(poses.png) 0 100% / 200% 200%;width:min(37vw,257px);aspect-ratio:1;box-shadow:0 0 0 4px #e6b667;flex:none}
+.still.left{background-position:100% 100%}
+#verdict p{font:600 18px/1.6 P;color:#fff3d8;max-width:380px;word-break:keep-all}
+#verdict button{padding:12px;background:#1d353c}
+main.finished .sea{display:none}
+main.finished .desk{min-height:55vh;background:linear-gradient(#111c26c9,#100e15ed),url(sora.png) right center/cover}
+main.finished footer{justify-content:center}
+#cancel{display:none}
+.stamping #cancel{display:block}
+.stamping .key:not(#cancel){display:none}
+@media(max-width:820px){
+ .brand{font-size:14px}header{gap:6px}.time{font-size:13px}
+ .evidence img{left:4%}.tip{font-size:13px}.number.on:before{display:none}
+ .finished #verdict{flex-direction:column;text-align:center}.still{width:min(72vw,280px)}
+ #verdict p{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<style>
+@font-face{font-family:M;src:url(../../../assets/fonts/mona/Mona12.woff2)}
+@font-face{font-family:P;src:url(../fonts/PretendardVariable.woff2)}
+*{box-sizing:border-box}
+body{margin:0;background:#130f18;color:#ffe4a5;font:18px M}
+main{max-width:1440px;margin:auto;box-shadow:0 0 0 3px #21141b}
+header,footer,.line,.tools,.addr{display:flex;align-items:center}
+header,footer{background:#152129;box-shadow:inset 0 3px #47504b,inset 0 -4px #080f17;padding:0 3%;gap:24px}
+header{height:56px}
+header img{width:40px;image-rendering:pixelated}
+.brand{display:flex;align-items:center;gap:12px;font-size:21px}
+.right{margin-left:auto}
+.time{color:#ffcc58;background:#070f16;box-shadow:0 2px #3e4d4f;padding:6px 13px}
+.sea{height:clamp(290px,32.5vw,470px);position:relative;background:url(sora.png) 50% 64%/cover}
+.words{position:absolute;left:47%;bottom:17%;color:#fff1cb;background:#0b1c2bf0;padding:22px 30px 18px 24px;border:3px solid #dfbb7e;box-shadow:0 0 0 4px #150f19,6px 8px #080a1477;line-height:1.55;font-size:clamp(18px,1.65vw,24px)}
+.words:before{content:"";position:absolute;left:-16px;top:40%;border:7px solid transparent;border-right-color:#e4bf80}
+.words b{position:absolute;top:-18px;left:12px;background:#ffc454;color:#331f1d;font:18px M;box-shadow:0 0 0 3px #1a141c;padding:3px 18px}
+.words i{color:#ffd062;font-style:normal}
+.desk{position:relative;isolation:isolate;background:repeating-linear-gradient(#0000 0 65px,#301719 65px 69px,#975230 69px 71px),radial-gradient(ellipse at 43% 0,#9b5a31,#52281f 78%,#311a1a);border-top:5px solid #21131b;box-shadow:inset 0 10px 14px #1a0f18aa;padding:28px 4% 32px;display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:3%}
+canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}
+.paper{position:relative;background:linear-gradient(115deg,#ffefc5,#ecce9f);color:#563122;padding:16px 22px;box-shadow:0 4px #b38965,0 7px #311918,5px 12px #1a0d1666;transform:rotate(-1.4deg)}
+.paper.second{background:linear-gradient(135deg,#e3e7bc,#a6c6af);color:#23483f;transform:rotate(.8deg);box-shadow:0 4px #6c8977,0 7px #28181b,5px 12px #1a0d1666}
+.paper:after{content:'';position:absolute;inset:6px;pointer-events:none;border:1px solid currentColor;opacity:.38}
+.addr{justify-content:space-between;border-bottom:2px solid;font-size:14px;padding-bottom:5px}
+h2{font:26px M;letter-spacing:.2em;margin:10px 0}
+.line{gap:10px;justify-content:space-between;font:600 17px P;padding:8px 0;border-top:1px dashed #47302774}
+.line b{font:21px M}.line.number{background:#fcd17563;padding:4px 5px;border:2px solid #ad7338}
+.number b{font:32px M;letter-spacing:.06em}
+.second .number{border-color:#39725a;background:#d3e89275}
+.chop{position:absolute;right:9%;top:19%;color:#ad3e27;border:3px double;outline:2px solid;padding:2px 5px;transform:rotate(-10deg);font-size:16px}
+.second .chop{color:#1a655f}
+.evidence{position:relative;min-height:215px}
+.evidence img{position:absolute;width:100%;height:100%;object-fit:contain;filter:drop-shadow(5px 9px 1px #2511169c)}
+.tag{background:#f5d494;color:#392021;padding:6px 12px;position:absolute;bottom:3%;right:1%;transform:rotate(4deg);box-shadow:3px 5px #321821}
+.tag:before{content:"● ";color:#754b28}
+.focus{position:absolute;width:26px;height:26px;left:79%;top:21%;background:#3526159e;box-shadow:0 0 0 2px #ffec9d,inset 0 0 0 2px #342118;color:white;text-align:center;font-size:24px;line-height:26px}
+footer{min-height:78px;justify-content:space-between}
+.tools{gap:11px}
+.key{font-size:18px;color:#ffedc6;padding:11px 22px 13px;background:#374650;box-shadow:inset 0 3px #ffffff30,inset 0 -5px #0004,0 0 0 3px #08121b}
+.key.yes{background:#216859}.key.no{background:#893b30}
+.tip{font-size:17px;color:#f3c67d}
+@media(max-width:820px){
+header{gap:10px;height:48px;font-size:14px}header img{width:32px}.brand{gap:5px;font-size:15px}.hide{display:none}.time{padding:6px}
+.sea{height:242px;background-position:23% center}
+.words{left:auto;right:3%;bottom:19%;padding:14px 9px 9px;font-size:15px;max-width:45%;border-width:2px;box-shadow:0 0 0 2px #201420}
+.words b{font-size:14px;top:-13px;padding:2px 10px}
+.desk{grid-template-columns:1fr 1fr;gap:12px;padding:10px 3% 18px}
+.evidence{grid-row:1;grid-column:1/-1;min-height:132px}
+.evidence img{width:72%;left:4%}.focus{left:56%;top:15%;width:20px;height:20px;line-height:20px;font-size:16px}
+.tag{font-size:15px;right:6%;bottom:15%}
+.paper{padding:11px 10px;transform:rotate(-.6deg)}
+.paper:after{inset:4px}.addr{font-size:12px}h2{font-size:19px;margin:9px 0}
+.chop{font-size:11px;padding:1px 2px;top:21%}
+.line{font-size:14px;gap:1px}.line b{font-size:15px}.number b{font-size:23px}
+footer{display:block;padding:10px 3% 15px}.tools{gap:8px}.key{text-align:center;flex:1;font-size:15px;padding:11px 0}.tip{font-size:14px;margin:1px 0 11px;text-align:center}
+}
+@media(min-width:821px){
+.sea{height:clamp(277px,calc(100svh - 381px),32.5vw);background-size:cover}
+.desk{padding-top:17px;padding-bottom:21px}
+.paper{padding:13px 20px}.line{padding:6px 0}h2{margin:7px 0}
+footer{min-height:64px}header{height:50px}
+}
+@media(max-width:820px){
+.sea{height:calc(100svh - 373px - clamp(115px,calc(69svh - 392px),170px) - 6px);min-height:205px;max-height:292px;background-position:30% center}
+.evidence{min-height:clamp(115px,calc(69svh - 392px),170px)}
+.focus{left:66%;top:32%}
+.words{bottom:18%;font-size:15px;max-width:46%}
+}
+@media(min-width:821px) and (max-height:760px){.desk{padding-top:11px;padding-bottom:15px}.sea{height:calc(100svh - 360px);background-size:cover;background-position:50% 59%} .line{padding:5px 0}.paper{padding:11px 17px}.chop{top:19%}}
+button{border:0;font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible,input:focus-visible{outline:3px solid #ffa22a}button:hover{filter:brightness(1.14)}.number{width:100%;cursor:pointer;color:inherit;touch-action:none}.number.on{box-shadow:inset 0 0 0 3px #099178;background:#afebbf}.number.on:before{content:'✓';color:#225248}.number.on{gap:2px}
+.evidence{background:none;padding:0;text-align:left}.evidence img{top:0;left:0}.tag{font-size:15px}.focus{color:#ffe9a8}
+.tools button:disabled{opacity:.45;cursor:default}
+header button{background:#111920;padding:6px;font-size:15px}
+body{min-height:100svh;display:grid;align-items:center}main{width:100%}
+dialog{width:min(94vw,590px);border:3px solid #eebe76;background:#15242b;color:#fff0c4;box-shadow:0 0 0 5px #121013;padding:18px;text-align:center;max-height:94svh}
+dialog::backdrop{background:#040912cb}
+dialog h2{font-size:21px;letter-spacing:.02em;margin:5px 0 14px}
+dialog p{font:600 17px/1.5 P;margin:10px auto;word-break:keep-all}
+dialog button{padding:11px;margin:4px;background:#364e55;border:1px solid #5e7772}
+dialog button.highlight{background:#ffd378;color:#332219}
+.under{position:relative;overflow:hidden;width:100%;margin:auto;aspect-ratio:1.4}
+.under svg{width:100%;height:100%;display:block}
+#note{position:absolute;color:#784519;letter-spacing:.02em;font-size:clamp(14px,3.7vw,24px);top:24%;left:22%;width:56%;transform:rotate(-6deg);text-shadow:1px 1px #ffecac;line-height:1.5}
+#note small{font-size:.75em}
+input[type=range]{accent-color:#ffcc65;width:92%;height:36px;touch-action:none}
+#carbon{position:absolute;inset:0;color:#2b373e;transform:translateX(27%);opacity:.55}
+#seal{position:absolute;inset:0;width:100%;z-index:5;background:#191b17cc;display:grid;place-items:center;font-size:16px}
+#seal b{display:block;width:max-content;margin:auto;padding:8px 15px;border:4px double currentColor;background:#fff0bf;color:#812e1d;transform:rotate(-9deg);font:24px M}
+#seal.pass b{color:#166356}
+#seal.done{background:none;pointer-events:none}
+#seal.done b{animation:ink .3s both}
+@keyframes ink{from{scale:1.65;opacity:0}to{scale:1;opacity:.95}}
+#seal span{background:#152129;padding:6px}
+#verdict{display:none}
+main.finished .words,main.finished .tools,main.finished .evidence,main.finished .paper{display:none}
+main.finished .desk{display:block}
+main.finished #verdict{display:flex;align-items:center;justify-content:center;gap:26px}
+.still{background:url(poses.png) 0 100% / 200% 200%;width:min(37vw,257px);aspect-ratio:1;box-shadow:0 0 0 4px #e6b667;flex:none}
+.still.left{background-position:100% 100%}
+#verdict p{font:600 18px/1.6 P;color:#fff3d8;max-width:380px;word-break:keep-all}
+#verdict button{padding:12px;background:#1d353c}
+main.finished .sea{display:none}
+main.finished .desk{min-height:55vh;background:linear-gradient(#111c26c9,#100e15ed),url(sora.png) right center/cover}
+main.finished footer{justify-content:center}
+#cancel{display:none}
+.stamping #cancel{display:block}
+.stamping .key:not(#cancel){display:none}
+@media(max-width:820px){
+ .brand{font-size:14px}header{gap:6px}.time{font-size:13px}
+ .evidence img{left:4%}.tip{font-size:13px}.number.on:before{display:none}
+ .finished #verdict{flex-direction:column;text-align:center}.still{width:min(72vw,280px)}
+ #verdict p{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#seal span{color:#ffe8a5}
+header{white-space:nowrap}
+#note{background:radial-gradient(ellipse,#ffdf80 42%,transparent 77%);text-shadow:1px 1px #ffe8ab,-1px -1px #ffe8ab}
+@media(max-width:540px){.right{display:none}#audio{margin-left:auto;font-size:13px}.brand{gap:1px}header{gap:3px;padding:0 2%}.time{padding:5px 3px}header img{width:35px}}
+@media(max-width:820px){#cash{display:block;position:absolute;top:54px;right:8px;z-index:2;font:14px M;background:#091825dc;padding:4px 8px;color:#ffdb8f}}.fees{color:#ffd690;font:15px/1.6 M}#pop .still{width:min(56vw,29svh,250px)}.brand img{height:auto}#recap a{font:16px M;color:#ffe1a7;display:block;margin-top:15px}
+</style>
+<main>
+<header><div class="brand"><img src="tepo.png">테포네 분실물 센터</div><span class="hide">광안항　제3부두</span><span class="right">첫째 밤</span><span class="hide" id="cash">운영비 5,500원</span><button id="audio">소리</button><span class="time">◷ 01:08</span></header>
+<div class="sea"><div class="words"><b>소라</b><i>우산 안쪽</i> 글씨가<br>아직 보이나요?</div></div>
+<div class="desk"><canvas width="580" height="160"></canvas>
+<section class="paper"><div class="addr">광안항<span>손님용</span></div><h2>인수증</h2><span class="chop">접수</span><button class="line number">보관번호<b>092</b></button><div class="line">신청인<b>소라</b></div><div class="line">분실물<b>노란 우산</b></div></section>
+<section class="paper second"><div class="addr">광안항<span>센터용</span></div><h2>보관표</h2><span class="chop">보관</span><button class="line number">보관번호<b>092</b></button><div class="line">발견 장소<b>3부두</b></div><div class="line">특징<b>초록 실 매듭</b></div></section>
+<button class="evidence" aria-label="우산 조사"><img src="umbrella.png"><span class="tag">노란 우산</span><span class="focus">+</span></button><div id="verdict"></div></div>
+<footer><div class="tip">◆　오늘은 보관번호를 대조하세요</div><div class="tools"><button class="key" id="ask">다시 묻기</button><button class="key" id="look">펼쳐 보기</button><button class="key no">보 류</button><button class="key yes">인 계</button><button class="key" id="cancel">도장 놓기</button></div></footer>
+</main>
+<script>let g=document.querySelector('canvas').getContext('2d'),seed=31;function rand(){return (seed=seed*16807%2147483647)/2147483647}
+for(let i=0;i<1950;i++){g.fillStyle=rand()>.48?'#32101930':'#ffbe6116';g.fillRect(580*rand()|0,160*rand()|0,1+rand()*27|0,1)}</script><dialog id="pop"></dialog><input hidden id="volume" type="range"><span hidden id="meter"></span><script src="../sound.js"></script><script src="case.js"></script></html>
