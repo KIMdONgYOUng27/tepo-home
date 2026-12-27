@@ -5,9 +5,64 @@ const main=$('main'),pop=$('#pop'),sora=c.claim[0]==='092'
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,reduced?0:ms))
 const style=document.createElement('link')
-style.rel='stylesheet';style.href='shift.css?v=2';document.head.append(style)
+style.rel='stylesheet';style.href='shift.css?v=3';document.head.append(style)
 let active=false,locked=false,selected=null
-const portrait='<div class="portrait" style="background-position:'+c.id%6*20+'% '+Math.floor(c.id/6)*100/3+'%"></div>'
+const scenes=Object.fromEntries(`041|사진관 문 닫기 10분 전|유리창에 모자챙이 비쳤다.|딸이 먼저 사진관 문을 열었다.|flash|rain
+064|골목 어귀에서 누군가 휘파람을 분다.|가방을 낚아챈 손이 골목으로 사라졌다.|구리 철사로 기운 가방이 또 들어왔다.|dark|stack
+058|비를 맞은 국자가 아직 뜨겁다.|빈 공기 하나가 내 앞으로 왔다.|기다리던 아이들 쪽으로 국자가 향했다.|steam|steam
+104|명부에서 손녀 이름을 찾는 중이다.|첫 줄에서 안경이 멈췄다.|소라가 할머니 옆에 섰다.|scan|fade
+119|창고 안에서 문 두드리는 소리가 난다.|자물쇠 안에서 쇠가 걸리는 소리가 났다.|1부두에서 무전이 왔다.|shake|signal
+127|인쇄소행 오토바이가 시동을 걸었다.|암실에서 네 번째 칸이 떠올랐다.|사진 한 칸이 검게 지워졌다.|develop|ink
+138|문손잡이에 밀가루 자국이 남았다.|낯선 주소 위에 연필이 멈췄다.|전화벨이 세 번 울렸다.|scan|signal
+204|청소반 호루라기가 들려온다.|가로등 아래 유리 조각이 반짝였다.|빗물이 소매 끝을 적셨다.|flash|rain
+216|렌즈 안쪽까지 물이 찼다.|필름이 가로등 불빛에 노출됐다.|문밖에서 낮은 목소리가 들렸다.|develop|dark
+221|끊긴 구조 신호가 다시 잡혔다.|먹지의 두 번째 시각이 드러났다.|창구 유리가 작게 울렸다.|signal|shake
+239|합숙 버스가 출발을 알린다.|버스의 뒷불이 멀어졌다.|거꾸로 놓인 숫자가 바로 섰다.|dark|turn
+302|봉투에서 마른 꽃잎이 떨어졌다.|집으로 가는 길이 종이에 그려져 있었다.|세 글자만이라도.|petal|ink
+315|주소를 잃은 지갑이 우편낭에서 나왔다.|우표가 한 장 더 붙어 있었다.|골목마다 전단이 한 장씩 붙었다.|scan|stack
+323|소라가 종이 두 장을 들고 왔다.|토끼 발자국이 두 번 찍혔다.|두 장의 모서리가 포개졌다.|ink|stack
+344|가마에서 마지막 불씨가 꺼졌다.|작은 꽃잎 네 개가 빛을 받았다.|손바닥에서 다섯 번째 꽃잎이 태어났다.|flash|petal
+407|등대의 불빛이 시계 유리에 걸렸다.|병원 쪽으로 불빛이 지나갔다.|벽시계의 초침이 한 칸 움직였다.|beam|scan
+414|잠수선이 마지막 호출을 보낸다.|장부가 젖은 가방에서 쏟아졌다.|오늘의 잠수 신호가 끊겼다.|stack|signal
+428|종점에 빈 버스가 한 대 남았다.|수첩 뒤표지가 뜯겨 나갔다.|외상 장부에 한 줄이 더 늘었다.|tear|ink
+441|창고에 사람이 있다는 신고가 들어왔다.|기록실 불이 켜졌다.|도윤의 무전이 돌아왔다.|beam|signal
+501|대피소 아이들이 공연을 기다린다.|난간에서 방울 두 개가 울렸다.|골목 끝에서 아이들이 따라 웃었다.|ring|ring
+517|손수건 끝에 푸른 잉크가 번진다.|사진 속 얼굴이 드러났다.|빛에 비춘 번호가 바로 읽혔다.|develop|beam
+533|수영장 대신 모래사장이 교실이 됐다.|렌즈 너머 빗줄기가 파랗게 빛났다.|칠판에 남은 이름들이 골목을 지나갔다.|rain|dark
+546|복순이 그날의 시각을 기억해 냈다.|사진 뒷면에 막차 시간이 남았다.|유리 너머로 손목시계가 보였다.|turn|flash
+601|식탁에는 밥그릇 대신 장부가 놓였다.|주소 한 줄이 먹물에 잠겼다.|김 서린 유리에 꽃이 피었다.|ink|petal
+618|기록함을 인수할 차가 도착했다.|먹지 아래에서 내 이름이 비쳤다.|기록함 자물쇠가 다시 잠겼다.|beam|shake
+632|경민이 조합에 가기 전 들렀다.|모자 안쪽에 딸의 사진이 있었다.|조합 사무실에 불이 켜졌다.|develop|flash
+649|첫날의 종이배가 창구로 돌아왔다.|접힌 자리에 두 사람의 약속이 남았다.|창틀에 작은 배 한 척이 남았다.|tear|rain`.split('\n').map(row=>{const [id,...info]=row.split('|');return [id,info]}))
+const id=c.claim[0],script=scenes[id]
+const art=type=>'scenes/'+type+id+'.webp'
+const portrait='<img class="portrait" src="'+art('guest')+'" alt="'+c.name+'">'
+const closeUp='<img class="closeup" src="'+art('item')+'" alt="'+c.label+'">'
+async function reaction(release){
+ const [arrival,yes,no,pass,hold]=script
+ const fx=release?pass:hold
+ const visual=$('#verdict .portrait')
+ const start=art('wait'),end=art(release?'pass':'hold')
+ const caption=release?yes:no
+ visual.src=start
+ const old=$('.cutaway')
+ old?.remove()
+ const panel=document.createElement('div')
+ panel.className='cutaway '+fx
+ panel.innerHTML=closeUp+'<div class="motion"></div><div class="caption">'+caption+'</div>'
+ if(!reduced){
+  hint(arrival)
+  await pause(290)
+  visual.hidden=true
+  visual.before(panel)
+  hint(c.label+'　·　'+(release?'인계':'보류'))
+  await pause(1340)
+  panel.remove()
+ }
+ visual.hidden=false
+ visual.src=end
+ hint(caption)
+}
 function dial(body){pop.innerHTML=body;if(!pop.open)pop.showModal()}
 function hint(msg){$('.tip').textContent=msg}
 function say(line){$('.words').innerHTML='<b>'+c.name+'</b>'+line}
@@ -19,7 +74,7 @@ setVolume(api.volume)
 function label(){$('#audio').textContent=volume?'소리 켬':'소리 끔'}
 label()
 $('#audio').onclick=()=>{setVolume(volume?0:18);api.setVolume(volume);label();sound('inspect')}
-for(const file of sora?['poses.png','beats.png']:[]){const img=new Image();img.src=file}
+for(const file of sora?['poses.png','beats.png']:['wait','item','hold','pass'].map(art)){const img=new Image();img.src=file}
 if(!sora){
  main.classList.add('guest')
  $('.sea').insertAdjacentHTML('afterbegin',portrait)
@@ -33,7 +88,7 @@ const labels=['번호','부두','특징']
 function docs(){
  $('#cash').textContent=balance()
  $('.rule').textContent='대조　'+labels.slice(0,level).join(' · ')+(s.day>=4?'　유효 인장 【'+api.legal+'】':'')+(radio?(s.radio?'　항무실 확인 완료':'　인계 전 항무실 호출'):'')
- if(!sora)$('.evidence').innerHTML=api.art()+'<span class="tag">'+c.label+'</span><span class="focus">+</span>'
+ if(!sora)$('.evidence').innerHTML=closeUp+'<span class="tag">'+c.label+'</span><span class="focus">+</span>'
  $('.tag').dataset.story=c.story?(s.copied?'사본 확보':'노란 실'):''
  $('#meal').disabled=s.fed||s.money<2
  $('#meal').textContent=s.fed?'국밥 전달':'국밥'
@@ -80,7 +135,7 @@ function pick(row){
  selected=row;row.classList.add('chosen')
  hint((side?'인수증':'보관표')+'의 '+labels[j]+' 칸을 눌러 주세요')
 }
-$('#ask').onclick=()=>{api.tool('asked');docs();say(c.reply);hint(c.risk)}
+$('#ask').onclick=()=>{api.tool('asked');docs();say(c.reply);hint(c.risk);if(!sora)$('.sea .portrait').src=art('guest')}
 $('#meal').onclick=()=>{
  dial('<h2>미자네 국밥</h2>'+apiDish()+'<p>'+c.name+'에게 한 그릇을 건넬까요?</p><p>−1,000원 · 신뢰 +1</p><button id="back">취소</button><button id="feed" class="highlight">건네기</button>')
  $('#back').onclick=()=>pop.close()
@@ -91,10 +146,12 @@ if(radio)$('#call').onclick=()=>{
  api.tool('radio');docs();hint('항무실 · '+c.record[0]+'번 확인, 교신 종료'+(s.relaxed?'':' · −5초'))
 }
 docs()
-dial((sora?'<div class="still" style="margin:auto;background-position:0 0"></div>':portrait)+'<h2>'+c.name+'</h2><p>'+(api.prior||'')+' “'+(sora?'이거요. 할머니가 손등에도 번호를 써 주셨어요.':c.line)+'”</p><div class="fees">'+c.label+'　/　'+(s.i+1)+'번째 손님</div><button id="take" class="highlight">인수증 받기</button>')
+dial((sora?'<div class="still" style="margin:auto;background-position:0 0"></div>':portrait)+'<h2>'+c.name+'</h2>'+(sora?'':'<div class="fees">'+script[0]+'</div>')+'<p>'+(api.prior||'')+' “'+(sora?'이거요. 할머니가 손등에도 번호를 써 주셨어요.':c.line)+'”</p><div class="fees">'+c.label+'　/　'+(s.i+1)+'번째 손님</div><button id="take" class="highlight">인수증 받기</button>')
 pop.oncancel=e=>{if(!active)e.preventDefault()}
 $('#take').onclick=()=>{
- pop.close();active=true;api.ready();sound('page_turn')
+ pop.close();active=true;
+ if(!sora)$('.sea .portrait').src=art('wait')
+ api.ready();sound('page_turn')
  if(!reduced)$('.paper').animate([{opacity:0,translate:'0 -48px'},{opacity:1,translate:'0 0'}],330)
 }
 
@@ -110,12 +167,12 @@ const tasks=[
 function inspect(){
  api.tool('opened');docs()
  if(!c.story){
-  dial('<h2>'+c.label+'</h2>'+api.art()+'<p class="detail">'+c.record[2]+'</p><button id="shut">책상으로</button>')
+  dial('<h2>'+c.label+'</h2>'+closeUp+'<p class="detail">'+c.record[2]+'</p><button id="shut">책상으로</button>')
   $('#shut').onclick=()=>pop.close()
   return
  }
  const [title,target,guide]=tasks[s.day]
- dial('<h2>'+title+'</h2><div class="under clue'+s.day+'">'+(sora?'':api.art())+'<div id="note">'+api.exhibit+'<div id="carbon"></div></div></div><p id="guide"></p><input id="light" type="range" min="0" max="100" value="'+(s.found?target:0)+'" aria-label="'+title+'"><div id="choice"></div><button id="shut">책상으로</button>')
+ dial('<h2>'+title+'</h2><div class="under clue'+s.day+'">'+(sora?'':closeUp)+'<div id="note">'+api.exhibit+'<div id="carbon"></div></div></div><p id="guide"></p><input id="light" type="range" min="0" max="100" value="'+(s.found?target:0)+'" aria-label="'+title+'"><div id="choice"></div><button id="shut">책상으로</button>')
  $('#shut').onclick=()=>pop.close()
  const slider=$('#light'),choice=$('#choice')
  function reveal(){
@@ -186,6 +243,7 @@ async function finish(release){
  $('#cash').textContent=balance()
  await pause(410)
  main.classList.add('finished')
+ $('.rule').textContent='접수 '+id+'　/　'+(release?'인계':'보류')
  $('#verdict').innerHTML=(sora?'<div class="still"></div>':portrait)+'<div id="recap"></div>'
  hint(c.label+'　·　'+(release?'인계':'보관함 '+c.record[0]))
  async function recap(){
@@ -197,10 +255,10 @@ async function finish(release){
     box.style.backgroundPosition=(n%2?'100%':'0')+' '+(n%4>=2?'100%':'0')
     if(n!==2&&n!==3)await pause(n===1?470:355)
    }
-  }
-  $('#recap').innerHTML='<h2>'+(release?'인계':'보류')+' · '+(h.correct?'적정':'감사 지적')+'</h2><p>'+(release?c.after:c.hold)+'</p><div class="fees">'+(h.correct?'':(h.bad.join(' · ')||'인계 가능한 물건 보류')+' · 신뢰 −1<br>')+(h.delta>0?'+':'')+api.won(h.delta)+'원'+(h.copied?' · 사본 확보':c.story?' · 사본 없음':'')+'</div><button id="next">'+(s.i===3?'마감 정산':'다음 손님')+'</button>'+(sora?' <button id="play">장면 다시 보기</button>':'')
+  }else await reaction(release)
+  $('#recap').innerHTML='<h2>'+(release?'인계':'보류')+' · '+(h.correct?'적정':'감사 지적')+'</h2><p>'+(release?c.after:c.hold)+'</p><div class="fees">'+(h.correct?'':(h.bad.join(' · ')||'인계 가능한 물건 보류')+' · 신뢰 −1<br>')+(h.delta>0?'+':'')+api.won(h.delta)+'원'+(h.copied?' · 사본 확보':c.story?' · 사본 없음':'')+'</div><button id="next">'+(s.i===3?'마감 정산':'다음 손님')+'</button>'+ ' <button id="play">장면 다시 보기</button>'
   $('#next').onclick=api.advance
-  if(sora)$('#play').onclick=recap
+  $('#play').onclick=recap
  }
  window.scrollTo(0,0);await recap()
 }

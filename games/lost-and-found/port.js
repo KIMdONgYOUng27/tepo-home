@@ -36,13 +36,10 @@ function render(){
  window.scrollTo(0,0)
  const day=days[s.day]
  switch(s.page){
- case 'intro':
- return paper('태풍이 지나간 밤　 /　 19:40','보호자 연락표',`<p>“테포야, 소라 할머니랑 연락됐어. 여기에 확인 도장 좀.”</p><p>해솔 소장이 종이를 받쳐 줬다. 도장을 찍고 나니 종이 한 귀퉁이가 손에 걸렸다. 창문 아래에서 노란 우산 끝이 한 번, 두 번 바닥을 쳤다.</p><div class="stub">3부두 대기실　 ·　 <strong>보호자 연락 완료</strong><br>확인자　테포　　19시 40분</div>`,act('먹물이 번진 모서리를 접어 둔다','sign(true)','red')+act('우산 소리를 쫓아 나간다','sign(false)'))
- case 'bus':
- paper('같은 밤　 /　 21:12','마지막 버스',`<p>${s.signed?'접힌 종이 밑에 푸른 얼룩이 묻었다. 난 밥풀인 줄 알았다.':'우산을 두드린 건 소라였다. “테포야, 할머니 오실 때까지 같이 있어 줄래요?”'}</p>${lastBus()}<p>“테포야, 이 사람들 명부엔 왜 아무도 없어?”</p>`,act('명부를 펼친다',"show('brief')",'gold'))
- return runBus()
+ case 'intro':return opening()
+ case 'bus':return opening(5)
  case 'brief':
- return paper('광안항 야간 공보　/　철거까지 '+(7-s.day)+'일',day.title,`<p>${day.news}</p><div class="stub"><strong>오늘의 대조 항목</strong><br>${rules()}${s.day>=4?'<br>유효 인장　【'+legalSeal()+'】':''}</div><p>${day.rule}</p>${s.day===0?'<p>왼쪽 인수증과 오른쪽 보관표에서 같은 항목을 차례로 눌러 보자. 규정이 모두 맞으면 인계, 하나라도 다르면 보류한다. 노란 실이 달린 물건은 100원을 들여 먹지 사본을 남길 수 있다.</p><p>정시 처리 +1,000원, 오판 −1,000원. 매일 운영비 3,000원. 손님 4명이 시간을 나눠 쓴다. 인수증을 받은 뒤부터 도장을 찍을 때까지 시간이 흐른다.</p>':'<p>오늘도 미자가 국밥을 끓인다. 어제까지 남겨 둔 자리 '+s.meals+'개 · 확보한 사본 '+s.copies.length+'장.</p>'}`,act('창구 열기　'+(s.relaxed?'시간 제한 없음':'제한 '+limit()+'초'),'begin()','gold')+act(s.relaxed?'시간 제한 켜기':'시간 제한 끄기','s.relaxed=!s.relaxed;show(\'brief\')'))
+ return paper('광안항 야간 공보　/　철거까지 '+(7-s.day)+'일',day.title,`<p>${day.news}</p><div class="stub"><strong>오늘의 대조 항목</strong><br>${rules()}${s.day>=4?'<br>유효 인장　【'+legalSeal()+'】':''}</div><p>${day.rule}</p>${s.day===0?'<p>두 서류에서 번호를 각각 짚고 같으면 인계, 다르면 보류 도장을 찍는다. 노란 실이 달린 물건은 100원을 들여 먹지 사본을 남길 수 있다.</p><p>정시 처리 +1,000원, 오판 −1,000원. 매일 운영비 3,000원. 손님 4명이 시간을 나눠 쓴다. 인수증을 받은 뒤부터 도장을 찍을 때까지 시간이 흐른다.</p>':'<p>오늘도 미자가 국밥을 끓인다. 어제까지 남겨 둔 자리 '+s.meals+'개 · 확보한 사본 '+s.copies.length+'장.</p>'}`,act('창구 열기　'+(s.relaxed?'시간 제한 없음':'제한 '+limit()+'초'),'begin()','gold')+act(s.relaxed?'시간 제한 켜기':'시간 제한 끄기','s.relaxed=!s.relaxed;show(\'brief\')'))
  case 'work':return work()
  case 'receipt':return receipt()
  case 'night':return settlement()
@@ -50,13 +47,13 @@ function render(){
  case 'end':return ending()
  }
 }
-function sign(v){s.signed=v;sound('bag_collect');show('bus')}
+
 function limit(){return [180,165,190,185,180,165,150][s.day]}
 function begin(){
  s.queue=[0,1,2,3]
- const end=s.day===6||s.day===0?2:3
+ const end=s.day===0?0:s.day===6?2:3
  for(let i=end;i>0;i--){let j=Math.floor(Math.random()*(i+1));[s.queue[i],s.queue[j]]=[s.queue[j],s.queue[i]]}
- if(!s.day&&s.queue[0]===1)[s.queue[0],s.queue[1]]=[s.queue[1],s.queue[0]]
+
  s.time=limit();s.i=0;s.startMoney=s.money;s.daily=0;clearCase();show('work')}
 function clearCase(){
  s.found=false;s.checked=[];s.asked=s.opened=s.radio=s.copied=s.fed=false
@@ -78,7 +75,7 @@ const exhibits=[
 let deskReady=false
 function work(){
  deskReady=false
- main.innerHTML='<iframe title="광안항 조사 창구" src="pixel/?shift=2"></iframe>'
+ main.innerHTML='<iframe title="광안항 조사 창구" src="pixel/?shift=3"></iframe>'
  const frame=$('iframe')
  const current=()=>frame.isConnected&&!menu&&s.page==='work'&&!busy
  window.counter={
@@ -133,7 +130,7 @@ function stamp(release){
 }
 function receipt(){
  const h=s.history.at(-1),c=cur()
- paper('처리표　/　'+(h.release?'인계':'보류')+'　·　'+(h.correct?'적정':'감사 지적'),c.name,`<div class="quote">${face(c.id)}<p>${h.release?c.after:c.hold}</p></div>
+ paper('처리표　/　'+(h.release?'인계':'보류')+'　·　'+(h.correct?'적정':'감사 지적'),c.name,`<div class="quote">${c.claim[0]==="092"?face(c.id):'<img class="memory" alt="" src="pixel/scenes/'+(h.release?"pass":"hold")+c.claim[0]+'.webp">'}<p>${h.release?c.after:c.hold}</p></div>
  <div class="meter"><span>${h.delta>0?'+':''}${won(h.delta)}원　${h.correct?'':'신뢰 −1'}</span><span>${h.copied?'사본 확보':c.story?'사본 없음':''} ${h.fed?'· 국밥 전달':''}</span></div>
  ${!h.correct?'<small>감사 사유　'+(h.bad.join(' · ')||'인계 가능한 물건 보류')+'</small>':''}`,act(s.i===3?'마감 정산':'다음 손님','advance()','gold'))
 }

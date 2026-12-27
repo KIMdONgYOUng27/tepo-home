@@ -60,3 +60,71 @@ header{position:relative;z-index:2}
  .rule{word-break:keep-all}
  .sea{min-height:220px}
 }
+
+/* Story stills are drawn as complete frames. Only props and lighting animate. */
+.guest img.portrait,dialog img.portrait{display:block;background:none;object-fit:cover}
+.guest .portrait[hidden]{display:none}
+.guest .sea{background:linear-gradient(90deg,#06101bc9,#0e1b28aa),url(scenes/intro1.webp) center 52%/cover;justify-content:center}
+.guest .sea img.portrait{width:min(35vw,calc(100svh - 442px));min-width:195px;max-width:360px}
+.guest .words{max-width:46%}
+.guest .evidence img.closeup{width:100%;height:100%;object-fit:cover;inset:0;box-shadow:0 0 0 3px #c29558,0 0 0 6px #1a1316;filter:none}
+.guest .tag{right:0;bottom:0}
+.guest .focus{top:8%;left:5%}
+dialog>.closeup{width:min(100%,38svh,330px);border:2px solid #d8ac64}
+.under:not(.clue0){width:min(100%,40svh);aspect-ratio:1}
+.under .closeup{width:100%;height:100%;filter:blur(var(--blur))}
+.under #note{font-size:clamp(14px,2.4svh,21px);top:22%}
+.under.clue6 .closeup{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+.guest.finished .desk{background:linear-gradient(#061120cd,#100d17ee),url(scenes/intro1.webp) center/cover}
+#verdict .portrait,.cutaway{width:min(37vw,46svh,390px);margin:0}
+.cutaway{overflow:hidden;position:relative;aspect-ratio:1;box-shadow:0 0 0 3px #d0a867}
+.cutaway img{display:block;width:100%}
+.caption{position:absolute;bottom:0;inset-inline:0;padding:19px 9px;background:linear-gradient(transparent,#050b16 35%);color:#ffefc4;text-align:center;word-break:keep-all;line-height:1.5}
+.motion{position:absolute;inset:0}
+.flash .motion,.develop .motion{background:white;animation:flare .8s both}
+.develop img{animation:print 1s both}
+.steam .motion{background:radial-gradient(ellipse at 45% 50%,#fff7db88,transparent 44%);animation:vapor 1.3s both}
+.dark .motion,.fade .motion{background:#061421;animation:lightout 1.3s both}
+.stack .motion{box-shadow:inset 0 0 0 8px #ffe8bc,inset 0 0 0 12px #352512;animation:pile .65s steps(4) 2}
+.scan .motion,.beam .motion{background:linear-gradient(110deg,transparent 30%,#ffeba977,transparent 60%);animation:sweep 1.2s}
+.signal .motion,.ring .motion{inset:20%;border:4px solid #ffdc8c;border-radius:50%;animation:radiate .62s 2}
+.shake img{animation:rattle .13s steps(3) 4}
+.rain .motion{background:repeating-linear-gradient(110deg,transparent 0 18px,#a3d7ff77 19px,transparent 21px 51px);mask-image:repeating-linear-gradient(transparent,#000 10px,transparent 26px);animation:down .6s linear infinite}
+.ink .motion{background:radial-gradient(ellipse,#071322ee 10%,transparent 65%);animation:spread 1s both}
+.turn img{animation:paperturn .9s ease both}
+.tear .motion{background:#f4e2bd;clip-path:polygon(0 0,100% 0,100% 47%,85% 52%,70% 47%,60% 52%,45% 48%,29% 53%,0 46%);animation:rip 1s both}
+.petal .motion:before{content:'✿　 ❀　　　 ✿　 ❀';color:#ffbdad;font-size:25px;display:block;animation:fall 1.4s linear both}
+@keyframes fall{from{translate:0 -40px}to{translate:35px 370px}}
+@keyframes rip{to{translate:0 -80%}}
+@keyframes spread{from{scale:0}to{scale:1.8}}
+@keyframes paperturn{0%{transform:rotateY(90deg)}}
+@keyframes down{to{mask-position:0 104px}}
+@keyframes rattle{50%{translate:4px 0}}
+@keyframes radiate{from{scale:.1}to{scale:1.8;opacity:0}}
+@keyframes sweep{from{translate:-90%}to{translate:90%}}
+@keyframes pile{from{translate:0 -100%}}
+@keyframes lightout{from{opacity:0}to{opacity:.84}}
+@keyframes vapor{from{translate:0 28%}to{translate:0 -45%;opacity:0}}
+@keyframes print{from{filter:grayscale(1) brightness(.23)}}
+@keyframes flare{0%,18%,100%{opacity:0}22%{opacity:.9}}
+@media(max-width:820px){
+ .guest .sea img.portrait{width:min(38vw,190px);min-width:0}
+ .guest .words{max-width:54%}
+ .guest .evidence img.closeup{width:42%;left:4%;object-position:50% 54%}
+ .guest .tag{right:5%;bottom:15%}
+ #verdict .portrait,.cutaway{width:min(72vw,39svh,315px)}
+ .guest .evidence{min-height:112px}
+ .caption{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){.cutaway *{animation:none!important}}
+
+
+@media(max-width:820px){
+ .finished .rule{text-align:left;min-height:28px;padding-left:10px}
+ .finished .tip{word-break:keep-all;line-height:1.5}
+ .finished .desk{padding-top:23px}
+}
+.guest.finished .desk{background-size:cover;background-position:center}
+.guest .sea .portrait{max-height:100%}
+.guest .cutaway .closeup{display:block;width:100%;height:100%;object-fit:cover}
+.guest #verdict #recap:empty{display:none}
