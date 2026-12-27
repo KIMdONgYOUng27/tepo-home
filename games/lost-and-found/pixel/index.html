@@ -174,4 +174,9 @@ header{white-space:nowrap}
 <footer><div class="tip">◆　오늘은 보관번호를 대조하세요</div><div class="tools"><button class="key" id="ask">다시 묻기</button><button class="key" id="look">펼쳐 보기</button><button class="key no">보 류</button><button class="key yes">인 계</button><button class="key" id="cancel">도장 놓기</button></div></footer>
 </main>
 <script>let g=document.querySelector('canvas').getContext('2d'),seed=31;function rand(){return (seed=seed*16807%2147483647)/2147483647}
-for(let i=0;i<1950;i++){g.fillStyle=rand()>.48?'#32101930':'#ffbe6116';g.fillRect(580*rand()|0,160*rand()|0,1+rand()*27|0,1)}</script><dialog id="pop"></dialog><input hidden id="volume" type="range"><span hidden id="meter"></span><script src="../sound.js"></script><script src="case.js"></script></html>
+for(let i=0;i<1950;i++){g.fillStyle=rand()>.48?'#32101930':'#ffbe6116';g.fillRect(580*rand()|0,160*rand()|0,1+rand()*27|0,1)}</script><dialog id="pop"></dialog><input hidden id="volume" type="range"><span hidden id="meter"></span><script src="../sound.js"></script><script>
+const shift=parent!==window&&location.search.startsWith('?shift=')
+const entry=document.createElement('script')
+entry.src=shift?'shift.js?v=2':'case.js'
+document.body.append(entry)
+</script></html>
