@@ -198,3 +198,33 @@ footer{flex-wrap:wrap;gap:7px;padding:8px 3%}
 @media(max-width:809px){.slip button{text-align:left;min-height:49px}.slip button small{font-size:12px;margin-bottom:2px}.controls button{font-size:14px}}
 @media(max-width:375px){.slip .grip{font-size:14px}.slip button{font-size:13px}.grip svg{width:15%}.slip .meta{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.slip.linked .portmark:before{animation:none}}
+
+.reason{display:grid;gap:7px;margin-top:14px}.reason button{text-align:left;background:#193844;border:1px solid #59828d;padding:12px;line-height:1.4}
+.reason button:hover{background:#245052}.reason button:disabled{opacity:.5;text-decoration:line-through}
+#answer{color:#ffd492;font-size:15px}
+.exam:not(.complete) .controls button[onclick^="decide"]{color:#d6e1dd;background:#213a41;border:1px solid #4a6870}
+.exam .compare:not(:disabled){color:#9ce8e1;border-color:#7bc7ca}
+.exam .compare.ready{color:#10222a;background:#ffbf65;border-color:#ffdb93}
+@media(max-width:809px){
+ .exam #rack button:not(:last-child){display:none}
+ .exam #rack{height:29px;padding:0 7px}
+ .exam #rack:before{content:'제목을 끌어 이동 · 같은 줄 재사용 가능';color:#accaca;font-size:12px}
+ .exam #rack button:last-child{padding:3px 10px}
+ .exam .counter{grid-template-rows:29px 332px auto}
+ .desk .exam .dock{height:clamp(64px,10svh,98px)}
+ .exam #booth .voice{min-height:114px;font-size:14px;padding:7px 10px}
+ .exam #booth{grid-template-rows:minmax(114px,auto) auto}
+ .exam #booth .voice b{margin-bottom:4px}
+ .exam #radio{padding:6px 9px;line-height:1.35}
+ .exam .counter footer{position:sticky;bottom:0;z-index:9999;padding-bottom:max(6px,env(safe-area-inset-bottom))}
+ .exam #tip{min-height:24px;font-size:13px;padding:2px}
+ .exam .controls button{padding:10px 1px}
+ .exam .slip button{min-height:47px}
+}
+@media(max-height:720px) and (max-width:809px){
+ .exam .counter{grid-template-rows:29px 316px auto}
+ .exam .slip button{min-height:44px}
+ .exam .slip .grip{height:29px}
+ .exam #booth .voice{min-height:96px}
+ .exam #booth{grid-template-rows:minmax(96px,auto) auto}
+}
