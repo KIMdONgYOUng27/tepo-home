@@ -8,23 +8,67 @@ const box=(name,text,buttons,portrait='')=>'<section class="line">'+portrait+'<d
 let g,ac,epoch=0,picks=[],quiet=false
 try{g=JSON.parse(localStorage.getItem(key));quiet=localStorage.getItem(key+'audio')==='off'}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(g))}catch{by('status').textContent='저장 불가'}}
-function sound(c){
- if(quiet)return
- try{
- ac??=new AudioContext()
- if(ac.state==='suspended')ac.resume()
- const length={bell:.55,seal:.15,sea:.7,off:.32}[c]||.06
- const buffer=ac.createBuffer(1,Math.ceil(ac.sampleRate*length),ac.sampleRate),arr=buffer.getChannelData(0)
- let noise=0
- for(let i=0;i<arr.length;i++){
- const t=i/ac.sampleRate,f=t/length
- noise=noise*.8+(Math.random()-.5)*.2
- arr[i]=Math.min(t*500,1)*Math.exp(-6*f)*(c==='bell'?.055*(Math.sin(3690*t)+.4*Math.sin(5490*t)):c==='seal'?.18*Math.sin(635*t)*Math.exp(-15*f)+noise*.55:c==='sea'?noise*.32:noise*.18)
+// Short synthesized contact sounds. One voice per interaction; no audio files.
+const clips=new Map(),playing=new Set()
+function sample(name,rate){
+ const length={reject:.35,accept:.34,seal:.28,check:.14,error:.18,off:.28,sea:.43,bell:.48,buy:.24,back:.13,page:.19,pick:.09}[name]||.09
+ const out=ac.createBuffer(1,Math.ceil(rate*length),rate),data=out.getChannelData(0)
+ let low=0,mid=0
+ for(let i=0;i<data.length;i++){
+  const t=i/rate,n=Math.random()*2-1
+  low+=.065*(n-low);mid+=.32*(n-mid)
+  const hit=(start,decay,hz=0,fall=0)=>{
+   const x=t-start
+   if(x<0)return 0
+   return Math.min(x*1800,1)*Math.exp(-x/decay)*(hz?Math.sin(6.28318*(hz*x+fall*(1-Math.exp(-x*85))/85)):1)
+  }
+  let y
+  switch(name){
+   case 'reject':case 'accept':case 'seal':{
+    const hard=name==='reject',base=hard?83:121
+    y=.16*hit(0,.046,base,104)+.44*mid*hit(0,.011)+.08*hit(.004,.025,base*2.6)+.28*low*hit(.008,.055)
+    y+=hard?.08*hit(.081,.026,113,40)+.12*mid*hit(.081,.014):.033*hit(.069,.074,760)+.10*mid*hit(.052,.016)
+    break
+   }
+   case 'bell':y=.034*hit(0,.118,736)+.013*hit(0,.08,1510)+.06*mid*hit(0,.008);break
+   case 'buy':y=.046*hit(0,.041,843)+.03*hit(.054,.047,1190)+.12*mid*hit(0,.015);break
+   case 'check':y=.055*hit(0,.028,636,130)+.06*mid*hit(0,.014);break
+   case 'error':y=.062*hit(0,.036,174,88)+.045*hit(.056,.03,150);break
+   case 'off':y=.09*hit(0,.042,88,180)+.23*mid*hit(0,.015);break
+   case 'page':case 'sea':y=.24*low*Math.sin(Math.PI*t/length)**2+.06*(mid-low)*hit(.014,.065);break
+   case 'back':y=.055*hit(0,.027,231,116)+.09*mid*hit(0,.021);break
+   case 'pick':y=.043*hit(0,.021,510)+.07*mid*hit(0,.007);break
+   default:y=.065*hit(0,.016,309,93)+.18*mid*hit(0,.009)+.024*hit(.021,.01,215)
+  }
+  data[i]=y*Math.min(1,(data.length-i)/160)
  }
- const source=ac.createBufferSource();source.buffer=buffer;source.connect(ac.destination);source.start()
+ return out
+}
+function sound(name,delay=0){
+ if(quiet||!window.AudioContext)return
+ try{
+  ac??=new AudioContext()
+  if(ac.state==='suspended')ac.resume().catch(()=>{})
+  if(!clips.has(name))clips.set(name,sample(name,ac.sampleRate))
+  const voice=ac.createBufferSource()
+  voice.buffer=clips.get(name);voice.connect(ac.destination)
+  voice.onended=()=>{playing.delete(voice);voice.disconnect()}
+  playing.add(voice);voice.start(ac.currentTime+delay)
  }catch{}
 }
-function volume(){quiet=!quiet;by('vol').textContent=quiet?'소리 끔':'소리 켬';try{localStorage.setItem(key+'audio',quiet?'off':'on')}catch{}sound('bell')}
+function volume(){
+ quiet=!quiet
+ by('vol').textContent=quiet?'소리 끔':'소리 켬'
+ try{localStorage.setItem(key+'audio',quiet?'off':'on')}catch{}
+ if(quiet){for(const v of playing)v.stop()}else sound('check')
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button')
+ if(!b||b.disabled||b.id==='vol')return
+ const code=b.getAttribute('onclick')||''
+ if(/^(commit|selectFact|beat|connect|shop|eventAtHome)\(/.test(code))return
+ sound(b.classList.contains('back')||b.id==='home'?'back':/^(journal|ask|judge)\(/.test(code)?'page':'tap')
+},true)
 function modal(html){pop.innerHTML=html+btn('돌아가기','pop.close()','back');if(!pop.open)pop.showModal();pop.scrollTop=0}
 function show(html){root.innerHTML=html}
 function go(view){g.view=view;save();draw()}
@@ -43,7 +87,7 @@ function begin(){
  g={day:1,k:0,beat:0,money:8000,food:3,power:3,med:1,hp:5,state:6,town:3,audit:0,book:[],flags:{},grade:0,seed:Math.floor(Math.random()*1000)}
  go('prologue')
 }
-function beat(){sound(g.beat===3?'seal':g.beat===1?'off':'sea');g.beat++;go(g.beat>6?'roll':'prologue')}
+function beat(){sound(['tap','bell','off','page','seal','sea','tap'][g.beat]);g.beat++;go(g.beat>6?'roll':'prologue')}
 function prologue(){
  const s=g.beat
  const frames=[
@@ -63,7 +107,7 @@ function prologue(){
 const allowed=(id,day=16)=>g.book.some(r=>r.id===id&&r.yes&&r.day<=day)
 const known=id=>g.book.find(r=>r.id===id)
 const date=d=>d===0?'08.31':'09.'+String(d).padStart(2,'0')
-const mark=v=>v?'통과':'반려'
+const mark=v=>v?'승인':'반려'
 function resident(){
  const d=g.day,k=g.k,serial=(d-1)*7+k,special=scenes.find(a=>a[0]===d&&a[1]===k)
  const id=special?.[2]||0
@@ -173,13 +217,12 @@ function selectFact(i,j){
  const left=by('v'+i+'0'),right=by('v'+i+'1')
  document.querySelectorAll('.pair .active').forEach(el=>el.classList.remove('active'))
  if(picks[0]===i&&picks[1]!==j){
-  const problem=resident().bad===i
+  const problem=resident().bad===i;sound(problem?'error':'check')
   ;[left,right].forEach(el=>el.className=problem?'fail':'pass')
   by('hint').textContent=(problem?'불일치 · ':'적합 · ')+laws[i][1];picks=[]
  }else{
-  picks=[i,j];by('v'+i+j).classList.add('active');by('hint').textContent=laws[i][1]+' 같은 행의 반대편을 누르세요.'
+  sound('pick');picks=[i,j];by('v'+i+j).classList.add('active');by('hint').textContent=laws[i][1]+' 같은 행의 반대편을 누르세요.'
  }
- sound('tap')
 }
 function ask(){
  const c=resident()
@@ -187,7 +230,7 @@ function ask(){
 }
 function judge(y){
  const c=resident()
- modal('<small>최종 결정 · '+c.name+'</small><h2>'+mark(y)+' 도장</h2><p>'+(c.aside||'도장을 찍으면 결정을 바꿀 수 없습니다.')+'</p><p>규정 위반 시 감사가 누적됩니다. 특별한 사정도 예외는 아닙니다.</p>'+btn('도장 찍기','commit('+y+')',y?'mint':'rust'))
+ modal('<article class="permit '+(y?'allow':'deny')+'"><small>북항 이주국　/　결재 대기</small><h2>'+c.name+' · '+mark(y)+'</h2><p>'+(c.aside||'도장을 찍으면 결정을 바꿀 수 없습니다.')+'</p><p>규정 위반 시 감사가 누적됩니다.</p></article>'+btn(mark(y)+' 도장 찍기','commit('+y+')',y?'mint':'rust'))
 }
 function commit(yes){
  if(g.view!=='office'||!g.called)return
@@ -208,11 +251,12 @@ function commit(yes){
  }
  if(!yes&&c.id===18){g.food++;note+=' · 급수 수리로 식량 한 칸 절약'}
  g.book.push({day:g.day,id:c.id,name:c.name,yes,note,ok})
- sound('seal');go('after')
+ go('after');sound(yes?'accept':'reject',matchMedia('(prefers-reduced-motion: reduce)').matches?0:.16)
 }
 function after(){
- const h=g.book.at(-1)
- show('<div class="shift">'+head()+port()+'<section class="receipt"><small>북항 이주국　/　'+g.book.length.toString().padStart(3,'0')+'</small><h2>'+h.name+'　<span class="stamp '+(h.yes?'mint':'rust')+'">'+mark(h.yes)+'</span></h2><p>'+h.note+'</p>'+btn(g.k===6?'식당으로':'다음 사람','forward()','gold')+'</section></div>');pier()
+ const h=g.book.at(-1),serial=String(g.book.length).padStart(3,'0')
+ show('<div class="shift">'+head()+port()+'<section class="result"><article class="permit ticket '+(h.yes?'allow':'deny')+'"><small>북항 이주국　/　승선 심사</small><div class="serial">NO. '+serial+'　·　2091.'+date(h.day)+'</div><h2>'+h.name+'</h2><div class="barcode"></div><div class="press" aria-hidden="true"><i></i><b></b></div><strong class="imprint">'+mark(h.yes)+'</strong></article><p role="status">'+h.note+'</p>'+btn(g.k===6?'식당으로':'다음 사람','forward()','gold')+'</section></div>')
+ pier()
 }
 function forward(){
  if(g.audit>=8||g.state<=0){finish(6);return}
@@ -244,18 +288,18 @@ function supper(){
 }
 function shop(i){
  const price=[6000,5000,4000,0,0][i]
- if(price>g.money||i===3&&(!g.med||g.hp===5)||i===4&&(!g.food||g.flags.gave)){by('response').textContent=['잔액 부족','잔액 부족','잔액 부족','약이 없거나 건강이 가득 찼다.','나눔은 하루 한 번, 식량 한 칸이 필요하다.'][i];return}
+ if(price>g.money||i===3&&(!g.med||g.hp===5)||i===4&&(!g.food||g.flags.gave)){sound('error');by('response').textContent=['잔액 부족','잔액 부족','잔액 부족','약이 없거나 건강이 가득 찼다.','나눔은 하루 한 번, 식량 한 칸이 필요하다.'][i];return}
  g.money-=price
  if(i===0)g.food+=2
  if(i===1)g.power+=2
  if(i===2)g.med++
  if(i===3){g.med--;g.hp++}
  if(i===4){g.food--;g.flags.gave=true;g.town++}
- save();supper();sound('tap');by('response').textContent=i===4?'옆집에 국을 나눴다. 주민 신뢰 +1':'장부에 기록했다.'
+ save();supper();sound(i<=2?'buy':'check');by('response').textContent=i===4?'옆집에 국을 나눴다. 주민 신뢰 +1':'장부에 기록했다.'
 }
 function eventAtHome(i){
  if(i===1)g.flags.family=true
- else{if(!g.power){by('response').textContent='전력이 부족합니다.';return}g.power--;g.flags.air=true}
+ else{if(!g.power){sound('error');by('response').textContent='전력이 부족합니다.';return}g.power--;g.flags.air=true}
  sound('seal');save();supper()
 }
 function sleepNow(){
