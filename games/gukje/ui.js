@@ -48,6 +48,36 @@ function trade(){
  return '<section class="counter '+(c.memory?'promise':'')+'">'+sprite(n,true)+person+board+'<button class="mat" aria-label="물건 살펴보기" onclick="exam()">'+sprite(i.id)+'</button></section><footer>'+b('감정대','exam()')+(i.mark&&!c.sale&&!c.used?b('흠 지적','leverage()','red'):'')+b('−'+step,'adjust(-'+step+')')+'<label><input type="number" min="1" max="999999" id="offer" value="'+c.bid+'" oninput="updateBid()" onkeydown="if(event.key===\'Enter\')offered()">천 원<span id="amount">'+won(c.bid)+'</span></label>'+b('+'+step,'adjust('+step+')')+b('가격 제안','offered()','gold')+b('그대로 수락','bargain(g.c.price)','mint')+b('돌려보내기','leave()','red')+'</footer>'
 }
 function pickLine(i){return ['집 정리하다 나온 물건입니다.','부평동에서 여기까지 들고 왔어요.','새 주인한테 보내고 싶어요.','보수동 가게에서 샀어요.','누가 이걸 알아볼까 싶었는데.','제법 귀한 물건이라 들었어요.','이사 전에 팔고 싶어요.'][i.serial%7]}
+
+let lastVisit='',lastLine=''
+function counterEffects(){
+ const area=root.querySelector('.counter')
+ if(!area){lastVisit=lastLine='';return}
+ const id=[g.day,g.visits,g.c.who,g.c.i.uid].join('-')
+ const line=area.querySelector('.talk p')
+ const copy=line.textContent
+ const fresh=lastVisit!==id
+ area.classList.toggle('arrival',fresh)
+ area.classList.toggle('answer',!fresh&&lastLine!==copy)
+ if(g.c.last!=null){
+  const tag=document.createElement('div')
+  tag.className='historyTag'
+  tag.textContent='내 제안　'+won(g.c.last)
+  area.querySelector('.talk').append(tag)
+ }
+ if((fresh||copy!==lastLine)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  line.setAttribute('aria-label',copy)
+  const words=copy.split(' ')
+  line.replaceChildren()
+  words.forEach((word,index)=>{
+   const part=document.createElement('span')
+   part.textContent=word+' ';part.setAttribute('aria-hidden','true')
+   part.style.animationDelay=Math.min(index*50,540)+'ms'
+   line.append(part)
+  })
+ }
+ lastVisit=id;lastLine=copy
+}
 function render(){
  save();if(dlg.open)dlg.close()
  let html='',next=b('다음 손님','customer()','gold')
@@ -64,6 +94,7 @@ function render(){
  case 'end':html=scene(-1,'결말 '+(g.end+1)+' / 6',endings[g.end][0],endings[g.end][1]+'<br><br>거래 '+g.done+'건 · 기록 '+g.files+' · 평판 '+g.rep,actions(g.end===5?'':b('무한 영업','g.endless=true;g.day++;morning()','gold'),b('처음으로','landing()')));break
  }
  root.className='lv'+g.lv;root.innerHTML=hud()+html+(!storageOK?'<div>저장 공간이 부족합니다.</div>':'')
+ counterEffects()
 }
 document.addEventListener('click',e=>{if(e.target.closest('button'))fx('tap')},true)
 landing()
