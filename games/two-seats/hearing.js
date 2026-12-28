@@ -52,13 +52,13 @@ function connect(){
  paper(c,0,[0,2,1,3,5,7,4,6],'승선증 · '+c.name)+paper(c,1,[1,0,5,3,2],'북항 원장')+
  (g.day>=6?paper(c,1,[7,6,4],'출항 지침'):'')+
  '</div><div id="hint" aria-live="polite"></div><div id="extra"></div><nav>'+btn('질문 1회','ask()')+btn('반려','judge(0)','rust')+btn('승인','judge(1)','mint')+'</nav></section>'
- arrange();refreshFacts();sound('bell')
+ by("papers").insertAdjacentHTML("beforebegin",timePanel());counter(c);attachOrder(c);arrange();refreshFacts();sound('bell')
 }
 function refreshFacts(){
  const c=resident()
  document.querySelectorAll('.slip button').forEach(b=>b.setAttribute('aria-pressed',String(picks.includes(b.id))))
  const selected=picks.map(key=>by(key).innerText.replace(/\s+/g,' ')).join('　↔　')
- by('hint').textContent=selected?(selected+(picks.length===1?'　/　다른 자료에서 근거 하나를 더 선택하세요.':'　/　질문으로 확인')):g.day===1?'재심 무전은 하루 한 번. 번호가 원장과 같고 심사일까지 유효하면 승인. 의심되면 서로 다른 서류에서 두 항목을 짚고 질문하세요.':'의심되는 두 항목을 짚고 질문하거나 바로 판정하세요. 오늘의 규정은 수첩에 있습니다.'
+ by('hint').textContent=selected?(selected+(picks.length===1?'　/　다른 자료에서 근거 하나를 더 선택하세요.':'　/　질문으로 확인')):order()?'임시 지시는 승선증 아래 별첨과 비교하세요. 위반하면 반려 사유 마지막 항목을 선택합니다.':g.day===1?'재심 무전은 하루 한 번. 번호가 원장과 같고 심사일까지 유효하면 승인. 의심되면 서로 다른 서류에서 두 항목을 짚고 질문하세요.':'의심되는 두 항목을 짚고 질문하거나 바로 판정하세요. 오늘의 규정은 수첩에 있습니다.'
  if(g.statement){
   by('reply').textContent='“'+g.statement+'”'
   const call=document.querySelector('[onclick="ask()"]')
@@ -85,15 +85,15 @@ function ask(){
  const issue=c.faults.includes(i)&&c.id!==18
  const reply=c.id===18&&i===4?'아직 재검은 못 받았어요. 저쪽 병동으로 보내 주세요.':issue?evidence(c,i).line:['발급기에서 직접 뽑았습니다.','오늘 아침 첫 배가 들어올 때요.',c.data[2][0]+' 창구요.',c.data[3][0]==='단독'?'저 혼자입니다.':'같은 보호소에 등록했어요.','오늘 아침이요.','여기요. '+c.data[5][0]+'입니다.','저울에 '+c.data[6][0]+' 나왔어요.','우선 명단에 올랐습니다.'][i]
  if(issue)g.proof=i
- g.statement=reply;save();picks=[];refreshFacts()
+ spendTime();g.statement=reply;save();picks=[];refreshFacts()
  by('hint').textContent='테포　“'+questions[i]+'”'
  sound('bell')
 }
 function judge(y,reason){
  const c=resident()
- if(!y&&reason==null)return modal('<h2>반려 사유</h2><p>위반한 규정 하나를 기록하세요. 잘못 기재하면 감사 대상입니다.</p><nav>'+c.pool.map(i=>btn(grounds[i],'judge(0,'+i+')')).join('')+'</nav>')
+ if(!y&&reason==null)return modal('<h2>반려 사유</h2><p>위반한 규정 하나를 기록하세요. 잘못 기재하면 감사 대상입니다.</p><nav>'+[...c.pool,...(order()?[8]:[])].map(i=>btn(i===8?order().o[5]:grounds[i],'judge(0,'+i+')')).join('')+'</nav>')
  if(y===2&&(g.radio===g.day||g.proof==null))return
  pop.close()
- const note=(c.aside&&!(g.day===1&&!g.k)?c.aside+' ':'')+(y===2?'오늘 한 번뿐인 재심입니다. 증빙 한 건만 인정하며 잘못 승인하면 감사가 붙습니다.':y?'제출된 승선증 그대로 출항을 허가합니다.':grounds[reason])
+ const note=(c.aside&&!(g.day===1&&!g.k)?c.aside+' ':'')+(y===2?'오늘 한 번뿐인 재심입니다. 증빙 한 건만 인정하며 잘못 승인하면 감사가 붙습니다.':y?'제출된 승선증 그대로 출항을 허가합니다.':reason===8?order().o[5]:grounds[reason])
  pressDialog(y,y===2?'재심':mark(y),c.name,note,()=>commit(+!!y,reason,y===2))
 }

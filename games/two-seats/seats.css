@@ -156,3 +156,24 @@ dialog{border:3px solid #142738;outline:2px solid #b99561;box-shadow:0 0 0 5px #
 .slip .grip{line-height:1.4}
 #papers{padding-bottom:24px}
 #extra button:before{display:none}
+.intercept{width:min(710px,94%);margin:20px auto;padding:clamp(14px,3vw,32px);border:2px solid #507582;border-top:5px solid #ed9753;background:linear-gradient(110deg,#153746,#081925);box-shadow:0 6px #07131a;animation:receive .32s steps(5)}
+.intercept small,.intercept b,.wire b,.intercept output{color:#ffbe79;font-family:PortPixel,sans-serif}
+.intercept p{line-height:1.7}
+.intercept nav{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.intercept button:disabled{opacity:.42;cursor:default}
+.intercept input{display:block;width:100%;height:38px;accent-color:#f6bb77}
+.pulse{height:18px;background:repeating-linear-gradient(90deg,#75c7ba 0 3px,transparent 3px 7px);clip-path:polygon(0 46%,7% 46%,9% 15%,10% 43%,14% 40%,16% 0,18% 45%,25% 44%,36% 20%,38% 41%,60% 44%,62% 4%,65% 40%,66% 22%,70% 46%,100% 45%,100% 60%,75% 57%,65% 94%,60% 56%,37% 61%,36% 90%,31% 56%,19% 62%,15% 100%,12% 65%,0 59%);animation:signal 1s steps(5) infinite alternate}
+.wire,.citation,.annex{margin:6px 0 10px;padding:9px 12px;font-size:14px;line-height:1.6;background:#102935;color:#e4ebdd;border-left:3px solid #f4af61;animation:receive .25s steps(4)}
+.annex{margin:0;display:flex;justify-content:space-between;background:#e6bd87;color:#29282a;border:1px dashed #715847;flex-wrap:wrap;gap:3px}
+.annex b{color:inherit}
+.citation{background:#edc2ad;color:#361f21;cursor:pointer}
+.logbook{border-top:2px dashed #94865d;padding-top:15px}
+@keyframes signal{to{opacity:.5;transform:scaleY(.55)}}
+@keyframes receive{from{clip-path:inset(0 0 80% 0)}to{clip-path:inset(0)}}
+@media(prefers-reduced-motion:reduce){.intercept,.pulse,.wire,.citation,.annex{animation:none}}
+@media(max-width:700px){.wire,.annex,.citation{font-size:12px;padding:6px}.intercept button{font-size:13px}.intercept h2{font-size:20px}.intercept p{font-size:14px}}
+.tideclock{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;color:#b6cbd1;font-size:12px;margin-bottom:8px}
+.tideclock span{font:13px PortPixel;color:#ffca82}
+.tideclock meter{width:90px}
+@media(max-width:900px){.records nav{position:static}.records{padding-bottom:14px}}
+.intercept{animation-duration:.16s}

@@ -76,7 +76,7 @@ function draw(){
  epoch++;picks=[];pop.close();window.scrollTo(0,0)
  by('vol').textContent=quiet?'소리 끔':'소리 켬'
  by('home').hidden=!g
- ;({prologue,roll,office,supper,last,ending,after}[g?.view]||cover)()
+ ;({prologue,roll,office,supper,last,ending,after,interruption}[g?.view]||cover)()
 }
 function cover(){
  epoch++;pop.close();by('home').hidden=true
@@ -151,23 +151,23 @@ function resident(){
   }
   if(back[id])saying=back[id][prior.yes?0:1]+' '+saying
  }
- if(id===1&&d===5)saying=(prior.yes?'그날 네가 도장 찍어 줘서 해송호를 찾았어. ':'그날 반려돼서 창고에서 잤다. 덕분에 도둑을 막았지. ')+special[4]
+ if(id===1&&d===5)saying=(prior?.yes?'그날 네가 도장 찍어 줘서 해송호를 찾았어. ':'그날 반려돼서 창고에서 잤다. 덕분에 도둑을 막았지. ')+special[4]
  if(id===6&&d===11)saying=allowed(5)?'엄마가 건너편에 있대요. 제 머리띠를 알아보실까요?':'엄마가 못 탔다고 들었어요. 우리 둘 다 여기 있어야 하나요?'
- if(id===5&&d===15)saying=allowed(6)?'별이가 건너편에서 기다려요. 제 이름도 불러 주시면 안 될까요?':'별이가 여기 남았어요. 우선권이 없는 우리 둘은 이제 어디로 가죠?'
+ if(id===5&&d===15)saying=cleared(11,6)?'별이가 건너편에서 기다려요. 제 이름도 불러 주시면 안 될까요?':'별이가 여기 남았어요. 우선권이 없는 우리 둘은 이제 어디로 가죠?'
  if(d===1){
   if(k===0)saying='테포야, 어젯밤부터 줄을 섰어. 네 식당에 고등어만 내려놓고 돌아왔는데 그새 날짜가 바뀌었구나.'
   if(k===2)saying='어제 밤부터 여기 있었어요. 다들 그랬잖아요. 번호표도 챙겼는데요.'
   if(k===5)saying='아들이 제 번호를 옮겨 적었어요. 원본이 가방에 있을 텐데… 아이는 먼저 건너갔어요.'
  }
- return {faults,id,name:id?cast[id]:surname+given,job:id?work[id]:['부두 주민','정비공','시장 상인','북항 주민','대피 신청자'][citizen%5],pic:id? (id<16?person(id):person([72,74,76,81][id-16],true)):person(citizen,true),bad:faults[0]??-1,pool,data,saying,aside:special?.[5]}
+ return adjustCase({faults,id,name:id?cast[id]:surname+given,job:id?work[id]:['부두 주민','정비공','시장 상인','북항 주민','대피 신청자'][citizen%5],pic:id? (id<16?person(id):person([72,74,76,81][id-16],true)):person(citizen,true),bad:faults[0]??-1,pool,data,saying,aside:special?.[5]})
 }
 function head(){return '<header>'+mascot+'<strong>'+g.day+'일 차</strong><span>'+money(g.money)+'</span><span>본부 '+g.state+'　주민 '+g.town+'</span>'+btn('수첩','journal()')+'</header>'}
 function journal(){
- modal('<h2>테포의 수첩</h2><p>규정에 맞으면 승인, 어긋나면 반려. 서류 제목을 끌어 옮긴다. 의심되는 승선증 항목과 원장 또는 지침의 근거를 짚고 질문한다. 창구 통화는 사람마다 한 번이다. 반려할 때는 위반 사유 하나를 적는다.</p><p>재심 승인은 하루 한 번. 추가 증빙에 찍힌 번호가 원장 번호와 같아야 해당 위반 하나가 해소된다. 대기표는 허가 기한 안에 받은 것만 인정한다. 다른 위반이 남으면 반려한다. 일반 승인은 증빙을 반영하지 않는다. 규정을 어겨서라도 도울지는 내 선택이다.</p><p>규정대로 처리하면 건당 1,000원. 오판이나 예외 승인은 2,000원 차감, 본부 신뢰 −1, 감사 +1. 허가가 없는 사람을 태우면 주민 신뢰 +1. 하루 다섯 건 이상 올바르게 처리하면 본부 신뢰 +1.</p><p>하루에 식량과 전력 한 칸씩 필요하다. 부족할 때마다 건강 −1. 남은 약은 질병을 막는다. 건강 0이면 생활이 무너진다. 감사 8건 또는 본부 신뢰 0이면 체포된다.</p><h3>오늘의 규정</h3>'+laws.filter((_,i)=>startDays[i]<=g.day).map(x=>'<p>'+x[1]+'</p>').join('')+'<hr>감사 '+g.audit+'/8　·　건강 '+g.hp+'/5<p>'+paths()+'</p>'+g.book.slice().reverse().map(r=>'<p>'+r.day+'일　'+r.name+' · '+mark(r.yes)+'<br>'+r.note+'</p>').join(''))
+ modal('<h2>테포의 수첩</h2>'+(g.day>=5?'<p>다섯째 날부터 추가 조사에 쓸 수 있는 시간은 하루 60분. 질문과 재심은 각각 30분이며 이후 30분마다 야간 펌프 비용 1,500원을 정산한다.</p>':'')+(g.day>=9?'<p>시언의 채널　'+(band()/10).toFixed(1)+' MHz</p>':'')+'<p>규정에 맞으면 승인, 어긋나면 반려. 서류 제목을 끌어 옮긴다. 의심되는 승선증 항목과 원장 또는 지침의 근거를 짚고 질문한다. 창구 통화는 사람마다 한 번이다. 반려할 때는 위반 사유 하나를 적는다.</p><p>재심 승인은 하루 한 번. 추가 증빙에 찍힌 번호가 원장 번호와 같아야 해당 위반 하나가 해소된다. 대기표는 허가 기한 안에 받은 것만 인정한다. 다른 위반이 남으면 반려한다. 일반 승인은 증빙을 반영하지 않는다. 규정을 어겨서라도 도울지는 내 선택이다.</p><p>규정대로 처리하면 건당 1,000원. 오판이나 예외 승인은 2,000원 차감, 본부 신뢰 −1, 감사 +1. 허가가 없는 사람을 태우면 주민 신뢰 +1. 하루 다섯 건 이상 올바르게 처리하면 본부 신뢰 +1.</p><p>하루에 식량과 전력 한 칸씩 필요하다. 부족할 때마다 건강 −1. 남은 약은 질병을 막는다. 건강 0이면 생활이 무너진다. 감사 8건 또는 본부 신뢰 0이면 체포된다.</p><h3>오늘의 규정</h3>'+laws.filter((_,i)=>startDays[i]<=g.day).map(x=>'<p>'+x[1]+'</p>').join('')+'<hr>감사 '+g.audit+'/8　·　건강 '+g.hp+'/5<p>'+paths()+'</p>'+g.book.slice().reverse().map(r=>'<p>'+r.day+'일　'+r.name+' · '+mark(r.yes)+'<br>'+r.note+'</p>').join(''))
 }
 function roll(){
  const [title,story]=days[g.day-1],law=laws.filter((_,i)=>startDays[i]===g.day).map(x=>x[1]).join('<br>')
- show(card(g.day===15?'wall':g.day%2?'queue':'bus',head()+box('9월 '+g.day+'일　/　'+title,story+'<br><em>'+(law||'전일 규정 유지 · 수첩에서 전체 규정 확인')+'</em>',btn('창구 열기','go("office")'.replaceAll('"',"'"),'gold')+btn('규정 확인','journal()'),mascot)))
+ show(card(g.day===15?'wall':g.day%2?'queue':'bus',head()+box('9월 '+g.day+'일　/　'+title,story+'<br>'+dispatch()+'<br><em>'+(law||'전일 규정 유지 · 수첩에서 전체 규정 확인')+'</em>',btn('창구 열기','go("office")'.replaceAll('"',"'"),'gold')+btn('규정 확인','journal()'),mascot)))
 }
 const coats=['coat','stride'].map(src=>{const img=new Image();img.src=src+'.webp';return img})
 const frames=[[0,5,480],[0,490,845],[0,870,1340],[0,1370,1710],[1,25,414],[1,417,912],[1,922,1350]]
@@ -208,6 +208,7 @@ function port(){
  return '<div class="bay '+(g.day>=11?'blackout':'')+'"><canvas id="crowd"></canvas><small>북항　'+date(g.day)+'　　'+['주의보','호우','부두 통제','시위 발생','침수','정전','비상 개방','붕괴 임박'][Math.floor((g.day-1)/2)]+'</small></div>'
 }
 function office(){
+ if(signal()&&!g.called)return go("interruption")
  const newcomer=!g.called,token=epoch
  show('<div class="shift">'+head()+port()+'<div id="desk"><div class="enter">접수 '+(g.k+1)+' / 7　'+btn('창구 연결','connect()')+'</div></div></div>')
  if(newcomer)setTimeout(()=>{if(token===epoch&&!g.called)connect()},1150)
@@ -297,41 +298,43 @@ function commit(yes,reason,review=false){
  const c=resident()
  if(review&&(!yes||g.proof==null||g.radio===g.day))return
  const verified=review&&evidence(c,g.proof).valid
- if(review)g.radio=g.day
+ if(review){g.radio=g.day;spendTime()}
  const remaining=c.faults.filter(i=>!verified||i!==g.proof)
  const ok=yes?!remaining.length:remaining.includes(reason)
- const finding=remaining.map(i=>grounds[i]+' ('+c.data[i].join(' / ')+')').join(', ')
+ const finding=remaining.map(i=>(i===8?order().o[5]:grounds[i])+' ('+c.data[i].join(' / ')+')').join(', ')
  let note=(review?(verified?'재심 증빙 확인 · ':'증빙 번호 오류 · '):'')+
  (ok?'규정 준수 · +1,000원':(!yes?(remaining.length?'반려 사유 오류':'정상 신청 반려'):'승인 오류')+' · 감사 +1 · −2,000원')+
  (finding?' · '+finding:'')
  if(ok){g.grade++;g.money+=1000}else{g.audit++;g.state--;g.money=Math.max(0,g.money-2000);g.town+=yes?1:-1}
- if(!yes)note+=' · 기재 사유 '+grounds[reason]
+ if(!yes)note+=' · 기재 사유 '+(reason===8?order().o[5]:grounds[reason])
  if(yes&&c.id){
   const effect=(msg)=>note+=' · '+msg
   if(c.id===17){g.food+=2;effect('식권 두 장')}
-  if(c.id===19&&allowed(13)){g.flags.tape=true;effect('병상 명부 복구')}
+  if(c.id===19&&cleared(12,13)&&!g.flags.sold){g.flags.tape=true;effect('병상 명부 복구')}
   if(c.id===8&&g.day===1){g.food++;effect('쌀 +1')}
   if(c.id===2){g.med++;effect('약 +1')}
   if(c.id===9){g.power+=3;effect('전력 +3')}
   if(c.id===3&&g.day===6){g.money+=8000;g.audit++;effect('봉투 +8,000원 · 추가 감사 +1')}
   if(c.id===1&&g.day===5){g.flags.boat=true;effect('해송호 열쇠')}
+  if(c.id===7&&g.day===3)effect('시언의 채널 '+(band()/10).toFixed(1)+' MHz')
   if(c.id===7&&g.day===9){g.flags.tape=true;effect('빈 병상 녹음 확보')}
   if(c.id===12&&g.day===12){g.flags.lawyer=true;effect('오늘 밤 방문 예약')}
  }
+ if(c.id===8&&g.day===11&&yes)note+=' · 동거 장부 확보'
  if(!yes&&c.id===18){g.food++;note+=' · 급수 수리로 식량 한 칸 절약'}
- g.book.push({day:g.day,id:c.id,name:c.name,yes,note,ok,reason,review})
+ g.book.push({echo:aftermath(c,yes),day:g.day,id:c.id,name:c.name,yes,note,ok,reason,review})
  go('after')
 }
 function after(){
  const h=g.book.at(-1),serial=String(g.book.length).padStart(3,'0')
- show('<div class="shift">'+head()+port()+'<section class="result"><article class="permit ticket '+(h.yes?'allow':'deny')+'"><small>북항 이주국　/　승선 심사</small><div class="serial">NO. '+serial+'　·　2091.'+date(h.day)+'</div><h2>'+h.name+'</h2><div class="barcode"></div><strong class="imprint">'+mark(h.yes)+'</strong></article><p role="status">'+h.note+'</p>'+btn(g.k===6?'식당으로':'다음 사람','forward()','gold')+'</section></div>')
+ show('<div class="shift">'+head()+port()+'<section class="result"><article class="permit ticket '+(h.yes?'allow':'deny')+'"><small>북항 이주국　/　승선 심사</small><div class="serial">NO. '+serial+'　·　2091.'+date(h.day)+'</div><h2>'+h.name+'</h2><div class="barcode"></div><strong class="imprint">'+mark(h.yes)+'</strong></article><p role="status">'+h.note+(h.echo?'<br><br>'+h.echo:'')+'</p>'+btn(g.k===6?'식당으로':'다음 사람','forward()','gold')+'</section></div>')
  pier()
 }
 function forward(){
  if(g.audit>=8||g.state<=0){finish(6);return}
  g.called=false;delete g.statement;delete g.proof
  if(++g.k<7){go('office');return}
- g.money+=4000
+ g.pumpBill=overtime()/30*1500;g.money=Math.max(0,g.money+4000-g.pumpBill)
  if(g.grade>=5)g.state=Math.min(10,g.state+1)
  g.k=0;g.flags.gave=false
  go('supper')
@@ -346,14 +349,13 @@ const words=[
  ['압수된 도장','손목에 찬 쇠가 도장보다 차가웠다. 이주국은 임시 심사관 승선권을 회수했다. 식당에서 혼자 문을 잠글 소라에게 열쇠를 맡긴 게 다행이었다.','queue'],
  ['불이 꺼진 부엌','마지막 연료가 떨어졌다. 찬물에 불린 쌀도 더는 넘길 수 없었다. 통근차는 빈 정류장을 지나갔다.','wall']
 ]
-function paths(){
- return '가족 등록　'+(g.flags.family?'완료':'12일 밤 상담원과 주민 증언 필요')+'<br>해송호　'+(g.flags.boat?'열쇠 있음':'열쇠 없음')+' · '+(allowed(3)||allowed(15)?'항로 있음':'항로 없음')+'<br>비상 방송　'+(g.flags.air?'송출 완료':g.flags.tape?'녹음 보관':'녹음 없음')
-}
+function paths(){return dossier()}
+
 function supper(){
  const d=g.day,f=g.flags
- const note={1:allowed(1)?'동백이 보낸 쪽지　“오늘 일을 잊지 않을게.”':'문 앞에 동백의 생선 상자가 남았다. 얼음이 다 녹았다.',4:'소라가 가족 번호 칸에 연필로 작은 별을 두 개 그렸다.',5:f.boat?'서랍에 해송호 열쇠가 있다. 항로를 아는 사람이 필요하다.':'부두 쪽에서 낡은 배의 시동 소리가 난다.',7:allowed(2)?'유진이 보낸 약봉지에 소라 이름이 적혀 있다.':'소라가 열이 난다. 오늘 밤 약 한 칸이 필요하다.',9:f.tape?'시언이 건넨 녹음기에서 관리관의 목소리가 흘러나온다.':'방송국이 침묵했다.',11:'계약서 뒷장　“동반자 범위는 등록 가족으로 한정함.” 내일이 등록 마감이다.',12:f.family?'가족란에 소라의 이름이 들어갔다.':!f.lawyer?'상담원이 들어오지 못했다.':allowed(8)||g.town>=5?'복례의 장부 또는 주민 증언이 있다. 지금 등록할 수 있다.':'주민 신뢰 5 또는 복례의 증언이 필요하다.',14:f.air?'라디오가 빈자리 번호를 읽는다.':f.tape?'송출에 전력 한 칸이 필요하다.':'시언의 녹음이 없다.'}[d]||'오늘의 공기는 눅눅하고, 국에서는 아직 바다 냄새가 난다.'
- const can=d===12&&f.lawyer&&(allowed(8)||g.town>=5)&&!f.family
- show(card('kitchen night',head()+'<div class="homegrid"><aside>'+person(0)+'<h2>소라</h2><p>“'+days[d-1][2]+'”</p></aside><article><small>영업 종료　/　심사 '+g.grade+'건 적정 · 기본급 4,000원 수령</small><h2>'+days[d-1][0]+'</h2><p>'+note+'</p><div class="stock">건강 '+g.hp+'/5　식량 '+g.food+'　전력 '+g.power+'　약 '+g.med+'</div><p>밤마다 식량과 전력 각 1 소모. 부족한 만큼 건강이 줄어듭니다.'+([7,13].includes(d)?' 오늘은 약도 1 필요합니다.':'')+'</p><nav>'+['쌀 +2 · 6천','전력 +2 · 5천','약 +1 · 4천','건강 +1 · 약 1','이웃과 나눔'].map((a,i)=>btn(a,'shop('+i+')')).join('')+'</nav><p id="response" role="status"></p><nav>'+(can?btn('소라를 가족으로 등록','eventAtHome(1)','mint'):'')+(d===14&&f.tape&&!f.air?btn('명단 방송','eventAtHome(2)','rust'):'')+btn(d===15?'마지막 배로':'불 끄고 잠들기','sleepNow()','gold')+'</nav></article></div>'))
+ const note={1:allowed(1)?'동백이 보낸 쪽지　“오늘 일을 잊지 않을게.”':'문 앞에 동백의 생선 상자가 남았다. 얼음이 다 녹았다.',4:'소라가 가족 번호 칸에 연필로 작은 별을 두 개 그렸다.',5:f.boat?'서랍에 해송호 열쇠가 있다. 항로를 아는 사람이 필요하다.':'부두 쪽에서 낡은 배의 시동 소리가 난다.',7:allowed(2)?'유진이 보낸 약봉지에 소라 이름이 적혀 있다.':'소라가 열이 난다. 오늘 밤 약 한 칸이 필요하다.',9:f.tape?'시언이 건넨 녹음기에서 관리관의 목소리가 흘러나온다.':'방송국이 침묵했다.',11:'계약서 뒷장　“동반자 범위는 등록 가족으로 한정함.” 내일이 등록 마감이다.',12:f.family?'가족란에 소라의 이름이 들어갔다.':!f.lawyer?'상담원이 들어오지 못했다.':ledgerHeld()||witness()?'복례의 장부 또는 주민 증언이 있다. 지금 등록할 수 있다.':'주민 신뢰 6 또는 장부가 필요하다.',14:f.air?'라디오가 빈자리 번호를 읽는다.':f.sold?'국장이 송신기를 가져갔다.':f.tape?'송출에 전력 한 칸이 필요하다.':'시언의 녹음이 없다.'}[d]||'오늘 심사한 사람들의 이름을 소라와 함께 장부 뒤에 적었다.'
+ const can=canFile()
+ show(card('kitchen night',head()+'<div class="homegrid"><aside>'+person(0)+'<h2>소라</h2><p>“'+days[d-1][2]+'”</p></aside><article><small>영업 종료　/　심사 '+g.grade+'건 적정 · 기본급 4,000원</small>'+(g.pumpBill?'<p>야간 펌프 −'+money(g.pumpBill)+'</p>':'')+'<h2>'+days[d-1][0]+'</h2><p>'+note+'</p><div class="wire">'+(nightLog().find(r=>r.day===d)?.text||dispatch())+'<br>★ '+clue()+'</div><div class="stock">건강 '+g.hp+'/5　식량 '+g.food+'　전력 '+g.power+'　약 '+g.med+'</div><p>밤마다 식량과 전력 각 1 소모. 부족한 만큼 건강이 줄어듭니다.'+([7,13].includes(d)?' 오늘은 약도 1 필요합니다.':'')+'</p><nav>'+['쌀 +2 · 6천','전력 +2 · 5천','약 +1 · 4천','건강 +1 · 약 1','이웃과 나눔'].map((a,i)=>btn(a,'shop('+i+')')).join('')+'</nav><p id="response" role="status"></p><nav>'+(can?btn('소라를 가족으로 등록','eventAtHome(1)','mint'):'')+(d===14&&f.tape&&!f.air?btn('명단 방송','eventAtHome(2)','rust'):'')+btn(d===15?'마지막 배로':'불 끄고 잠들기','nightWarning()','gold')+'</nav></article></div>'))
 }
 function shop(i){
  const price=[6000,5000,4000,0,0][i]
@@ -370,7 +372,8 @@ function shop(i){
  document.querySelector('.stock').classList.add('filled')
 }
 function eventAtHome(i,signed=false){
- if(i===1&&!signed){pressDialog(1,'등록','테포 · 소라','보호자 동거 확인서',()=>eventAtHome(1,true));return}
+ if(g.view!=='supper'||(i===1?!canFile():g.day!==14||!g.flags.tape||g.flags.air))return
+ if(i===1&&!signed){fileFamily();return}
  if(i===1)g.flags.family=true
  else{if(!g.power){sound('error');by('response').textContent='전력이 부족합니다.';return}g.power--;g.flags.air=true}
  if(i===2)sound('bell');save();supper()
@@ -380,22 +383,22 @@ function sleepNow(){
  for(const item of ['food','power',...([7,13].includes(g.day)?['med']:[])]){if(g[item])g[item]--;else g.hp--}
  if(g.hp<=0){finish(7);return}
  if(g.day===15){go('last');return}
- g.grade=0;g.day++;go('roll')
+ g.minutes=0;g.grade=0;g.day++;go('roll')
 }
 function routes(){
  const arr=[0,4,5]
  if(g.flags.family)arr.push(1)
- if(g.flags.boat&&(allowed(3)||allowed(15)))arr.push(2)
- if(g.flags.air&&g.town>=6&&(allowed(4)||allowed(10)))arr.push(3)
+ if(g.flags.boat&&hasPilot())arr.push(2)
+ if(g.flags.air&&g.town>=6&&hasCrew())arr.push(3)
  return arr
 }
 function last(){
  const choices=['혼자 정규선에 오른다','소라와 정규선에 오른다','해송호를 탄다','주민들과 부두를 연다','식당에 남는다','소라에게 내 자리를 준다']
- show(card('wall',box('마지막 호출　·　23:58','“테포, 탑승하세요.” 소라는 내 손을 놓았다.<br>'+paths()+'<br>부두 개방에는 방송과 주민 신뢰 6, 경비나 잠수사의 도움이 필요하다.',routes().map(i=>btn(choices[i],'finish('+i+')',i===1?'gold':'')).join(''),person(0))))
+ show(card('wall',box('마지막 호출　·　23:58','“테포, 탑승하세요.” 소라는 내 손을 놓았다.<br>'+report()+'<br>'+finalBoard(),routes().map(i=>btn(choices[i],'finish('+i+')',i===1?'gold':'')).join(''),person(0))))
 }
 function finish(i){g.end=i;go('ending')}
 function ending(){
  const [n,t,b]=words[g.end]
- show(card(b,box('결말 '+(g.end+1)+' / 8　·　'+n,t+'<br><em>심사 '+g.book.length+'건　승인 '+g.book.filter(a=>a.yes).length+'명　감사 '+g.audit+'회</em>',btn('장부 펼치기','journal()')+btn('시작 화면','cover()','gold'),mascot)))
+ show(card(b,box('결말 '+(g.end+1)+' / 8　·　'+n,t+'<br>'+report()+'<br><em>심사 '+g.book.length+'건　승인 '+g.book.filter(a=>a.yes).length+'명　감사 '+g.audit+'회</em>',btn('장부 펼치기','journal()')+btn('시작 화면','cover()','gold'),mascot)))
 }
 draw()
