@@ -17,7 +17,7 @@ header b{font-size:21px}
 .board:before{left:-8px}.board:after{right:-8px}
 .desk .board h2{color:#fff0c6}.desk .board strong{border-top:2px dashed #bfa56b}.spec{font-size:19px}.spec dd,.spec dt{font-weight:400}
 .counter.desk{--ledge:clamp(184px,26svh,250px);overflow:hidden}
-.counter.desk .waitingRoom{display:block;position:relative;isolation:isolate;grid-area:1/1;margin:0;justify-self:start;align-self:end;width:143%;height:100%;max-height:none;margin-left:-11%;border-radius:0;border:0;border-right:14px solid #4f291a;background:url(street.webp) 53% center/100% 100%;box-shadow:6px 0 #28170e,10px 0 #ac683a,inset -6px 0 #c18348;overflow:hidden;z-index:-1}
+.counter.desk .waitingRoom{display:block;position:relative;isolation:isolate;grid-area:1/1;margin:0;justify-self:start;align-self:end;width:143%;height:100%;max-height:none;margin-left:-11%;border-radius:0;border:0;border-right:14px solid #4f291a;background:none;box-shadow:6px 0 #28170e,10px 0 #ac683a,inset -6px 0 #c18348;overflow:hidden;z-index:-1}
 .waitingRoom:before{inset:0;width:100%;height:100%;background:linear-gradient(#1d13256e,#38425933 72%,#412d2b25)}
 .waitingRoom i{display:block;position:absolute;height:47%;bottom:6%;left:44%;width:24%;z-index:3}
 .waitingRoom i:nth-child(2){height:38%;left:31%;bottom:14%;z-index:2}

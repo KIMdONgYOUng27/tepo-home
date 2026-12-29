@@ -1,0 +1,51 @@
+main.shopfront.lv0{--room:url(front0.webp)}
+main.shopfront.lv1{--room:url(front1.webp)}
+main.shopfront.lv2{--room:url(front2.webp)}
+main.shopfront.lv3{--room:url(front3.webp)}
+main.shopfront.lv4{--room:url(front4.webp)}
+main.shopfront.lv5{--room:url(front5.webp)}
+main.shopfront{background:#382017}
+.shopfront .counter.desk{grid-template-rows:auto 1fr var(--ledge);grid-template-columns:32% 32% 32%;column-gap:2%;background:var(--room) center top/100% calc(100% - var(--ledge)) no-repeat}
+.shopfront .counter.desk .waitingRoom{grid-area:1/1/3/2;width:100%;height:100%;margin:0;max-height:none;align-self:stretch;box-shadow:none;background:none;border:none;overflow:visible;z-index:0}
+.shopfront .waitingRoom:before{display:none}
+.shopfront .waitingRoom i:nth-child(n){width:48%;height:61%;bottom:12%;left:64%}
+.shopfront .waitingRoom i:nth-child(2){height:56%;bottom:16%;left:30%}
+.shopfront .waitingRoom i:nth-child(3){height:52%;bottom:19%;left:-2%}
+.shopfront .waitingRoom i .waiting{filter:drop-shadow(1px 2px 1px #51281552) sepia(.09) brightness(.96)}
+.shopfront .waitingRoom i:before{inset:94% 6% -4%;background:radial-gradient(ellipse,#2c1c1599,#52361a40 41%,transparent 71%)}
+.shopfront .counter.desk .portrait{grid-area:1/2/3/3;z-index:1}
+.shopfront .counter.desk .talk{grid-area:1/3;margin:16px 0 0;align-self:end;padding:12px 18px}
+.shopfront .counter.desk .board{grid-area:2/3;margin:18px 0;align-self:start;padding:15px 20px}
+.shopfront .counter.desk .talk p{font-size:clamp(16px,1.4vw,22px);margin:6px 0}
+.shopfront .desk .talk:after,.shopfront .desk .talk:before{right:auto;left:-28px;transform:scaleX(-1)}
+.shopfront .desk .talk:after{left:-21px;background:#ffebbc}
+.shopfront .counter.desk .tray,.shopfront .counter.desk button.mat,.shopfront .counter.desk .till{grid-row:3}
+.shopfront .desk .board h2{font-size:24px}.shopfront .desk .board .spec{margin:4px 0;font-size:17px;gap:1px 16px}
+.shopfront .desk .board strong{margin-top:6px;padding-top:5px}
+.arrivalStory{display:flex;align-items:end;justify-content:center;gap:3vw;flex:1;padding:6vh 5% 0;background:linear-gradient(#26130614,#21150e60),var(--room) center/cover;border-bottom:5vh solid #68361f;box-shadow:inset 0 -7px #b07843}
+.arrivalStory img{height:min(76vh,740px);width:38%;margin:0;filter:drop-shadow(6px 6px 6px #1e0f0977)}
+.arrivalStory article{align-self:center;width:min(50%,580px);margin-bottom:5vh;color:#3b2418;background:linear-gradient(105deg,#ffe7af,#fff2ce 70%);border:4px solid #552711;border-radius:21px 12px 24px 14px;box-shadow:inset 0 0 0 4px #d9a96b,0 8px #532715,0 16px 24px #160b0788;padding:clamp(20px,3vw,44px)}
+.arrivalStory small{color:#8c461d;font-weight:700}.arrivalStory h2{font:400 clamp(26px,2.5vw,42px)/1.3 var(--sign);margin:10px 0 24px}
+.arrivalStory b{background:#913f24;color:#ffe8bd;padding:5px 13px;border-radius:12px 5px}
+.arrivalStory p{font:400 clamp(19px,1.65vw,26px)/1.55 var(--sign);margin:14px 0 22px}
+.arrivalStory button{font-size:17px}.arrivalStory .gold{background:#205346;color:#fff7cd;box-shadow:0 3px #152719}
+@media(max-width:850px){
+.shopfront .counter.desk{--stage:clamp(205px,49vw,350px);grid-template-columns:42% 58%;grid-template-rows:var(--stage) 1fr var(--ledge);background:var(--room) top center/100% var(--stage) no-repeat,#42281b;align-content:start;min-height:0}
+.shopfront .counter.desk .waitingRoom{grid-area:1/1}.shopfront .counter.desk .portrait{grid-area:1/2}
+.shopfront .desk .portrait .guest{height:97%;width:100%;max-width:100%}
+.shopfront .counter.desk .talk,.shopfront .counter.desk .board{width:auto;align-self:center;justify-self:stretch;margin:10px 4px;padding:9px;rotate:0deg}
+.shopfront .counter.desk .talk{grid-area:2/1}.shopfront .counter.desk .board{grid-area:2/2;margin:12px 5px 12px 10px;padding:12px}
+.shopfront .counter.desk .talk p,.shopfront .desk .board .spec{font-size:14px}
+.shopfront .desk .board h2{font-size:18px}.shopfront .desk .talk nav{gap:4px}
+.arrivalStory{flex-direction:column;align-items:center;justify-content:center;padding:12px;gap:0;border-bottom-width:10px}
+.arrivalStory img{height:32vh;width:100%}.arrivalStory article{margin:0;width:min(100%,520px);padding:18px}.arrivalStory p{font-size:18px}.arrivalStory h2{margin:6px 0 14px}.arrivalStory button{font-size:15px}
+}
+main.shopfront[class*=lv] .counter.desk button.mat{grid-row:3}
+main[class*=lv]:not(.hall,.shopfront):has(.scene,.gazette){background:linear-gradient(#26160444,#25140e7a),var(--room) center/cover}
+main.lv0:not(.hall){--room:url(front0.webp)}main.lv1:not(.hall){--room:url(front1.webp)}main.lv2:not(.hall){--room:url(front2.webp)}main.lv3:not(.hall){--room:url(front3.webp)}main.lv4:not(.hall){--room:url(front4.webp)}main.lv5:not(.hall){--room:url(front5.webp)}
+@media(max-width:850px){
+.shopfront .counter.desk{--stage:clamp(220px,31svh,350px);background:var(--room) center top/100% var(--stage) no-repeat,var(--oak)}
+.shopfront .counter.desk:before{inset:var(--stage) 0 auto;height:12px;box-shadow:0 3px 5px #31160666;background:linear-gradient(#2e180d 25%,#e6ad6e 28%,#904923 65%,#301711 75%)}
+.shopfront .waitingRoom i:nth-child(n){width:43%;left:66%}
+.shopfront .waitingRoom i:nth-child(2){left:32%}.shopfront .waitingRoom i:nth-child(3){left:-2%}
+}

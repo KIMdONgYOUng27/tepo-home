@@ -55,7 +55,7 @@ function start(mode){
  if(g&&!confirm('이전 영업 기록을 지우고 새로 시작할까요?'))return
  const seed=[1300,850,570][mode]
  g={day:1,short:true,catalog120:true,catalog84:true,mode,cash:seed,opening:seed,stock:[],staff:[],sk:[0,0,0,0],rep:50,lv:0,files:0,done:0,visits:0,log:[],found:{},friends:{},history:[],debt:0,ad:false,stats:[0,0,0,0],hot:2,cold:11,screen:'intro',beat:0,flags:{},bank:0,news:[],repairs:0}
- const i=Object.assign(item(2,0),{c:2,fake:false,stolen:false,cost:40});identify(i);g.stock.push(i);morning(true);customer()
+ const i=Object.assign(item(2,0),{c:2,fake:false,stolen:false,cost:40});identify(i);g.stock.push(i);morning(true);g.screen='intro';render()
 }
 function morning(silent=false){
  g.screen='morning';g.visits=0;g.spent={};g.hot=rnd(20);g.cold=(g.hot+1+rnd(19))%20;delete g.crate;g.news=[];g.opening=g.cash
@@ -135,7 +135,7 @@ function deal(a){
  if(c.loan){i.due=g.day+3;i.owner=c.who}
  remember(c,i);g.stock.push(i);g.stats[0]++
  }
- g.friends[c.who]=c.rel+1;g.done++;rep(1)
+ if(g.day===1&&!g.visits)g.firstCamera=a;g.friends[c.who]=c.rel+1;g.done++;rep(1)
  result(c.sale?'판매 완료':c.loan?'사흘간 보관':'매입 완료',(c.sale?'+':'−')+won(a),c.sale?'매입 원가 대비 '+won(a-i.cost)+saleNote(c,a):c.loan?'3일 뒤 원금과 수수료를 받거나 물건이 내 재고가 됩니다.':'다음 손님에게 되팔거나 재고에서 감정·수리할 수 있어요.');fx('coin')
 }
 function leave(angry=false){
@@ -155,6 +155,7 @@ function evening(){
 }
 function sleep(){
  if(g.cash<0)return inform('적자입니다. 재고를 처분하거나 은행에서 대출을 신청하세요.')
+ if(visitAunt())return
  g.day++;morning()
 }
 function finish(id){g.end=id;g.screen='end';render()}

@@ -21,9 +21,9 @@ function manage(t){
  }
 
  if(t==='bank')body+='<p>긴급 대출은 일주일 뒤 '+won(has(7)?350:395)+' 상환. 공동 구매는 나흘 뒤 6만~16만 원을 돌려받습니다. 전단지는 다음 날 손님 두 명을 더 부릅니다.</p>'+actions(g.debt?b('D'+g.payday+' 만기 · 상환 '+won(g.debt),'bank(3)','',g.cash<g.debt):b('35만 원 대출','bank(0)'),b('10만 원 공동 구매','bank(1)','',g.cash<100||g.investDay>g.day),b('전단지 38,000원','bank(2)','',g.nextAd||g.cash<38))
- if(t==='book')body+=goals()+'<details><summary>상설 전시 · 유물과 장신구 기증</summary><p>감정을 마친 진품을 기증하면 평판 +2, 기록 +1. 한 세트를 완성하면 95만 원과 기록 +3을 추가로 받습니다.</p>'+museum()+'</details>'+medals()+'<h3>27호의 기록 '+g.files+'　/　거래 '+g.done+'건</h3><p>매입 '+g.stats[0]+'　판매 '+g.stats[1]+'　상환 '+g.stats[2]+'　경매 '+g.stats[3]+'</p>'+[7,30,120].map(n=>'최근 '+n+'일 '+won(g.history.slice(-n).reduce((s,a)=>s+a,0))).join(' / ')+'<details><summary>감정 도감 '+Object.keys(g.found).length+' / 1200</summary><div class="catalog">'+Object.keys(g.found).map(k=>'<div>'+sprite(k%120)+title({id:k%120,v:Math.floor(k/120)})+'</div>').join('')+'</div></details><details><summary>장부 사건 다시 읽기</summary>'+chapters().filter(x=>g.flags[x[0]]!=null).map(x=>'<p>'+x[0]+'일 '+x[2]+' · '+x[4+g.flags[x[0]]][3+1]+'</p>').join('')+'</details>'+g.log.map(x=>'<p>'+x+'</p>').join('')
+ if(t==='book')body+=goals()+radioMemo()+'<details><summary>상설 전시 · 유물과 장신구 기증</summary><p>감정을 마친 진품을 기증하면 평판 +2, 기록 +1. 한 세트를 완성하면 95만 원과 기록 +3을 추가로 받습니다.</p>'+museum()+'</details>'+medals()+'<h3>27호의 기록 '+g.files+'　/　거래 '+g.done+'건</h3><p>매입 '+g.stats[0]+'　판매 '+g.stats[1]+'　상환 '+g.stats[2]+'　경매 '+g.stats[3]+'</p>'+[7,30,120].map(n=>'최근 '+n+'일 '+won(g.history.slice(-n).reduce((s,a)=>s+a,0))).join(' / ')+'<details><summary>감정 도감 '+Object.keys(g.found).length+' / 1200</summary><div class="catalog">'+Object.keys(g.found).map(k=>'<div>'+sprite(k%120)+title({id:k%120,v:Math.floor(k/120)})+'</div>').join('')+'</div></details><details><summary>장부 사건 다시 읽기</summary>'+chapters().filter(x=>g.flags[x[0]]!=null).map(x=>'<p>'+x[0]+'일 '+x[2]+' · '+x[4+g.flags[x[0]]][3+1]+'</p>').join('')+'</details>'+g.log.map(x=>'<p>'+x+'</p>').join('')
  if(t==='guide')body+='<h3>먼저 손님이 부른 가격을 보세요.</h3><p>매입할 때는 시세보다 싸게, 팔 때는 원가보다 높게 부르세요. 금액판을 눌러 원하는 원화 금액을 천 원 단위로 적고 ✓를 누르면 손님도 가격을 바꿉니다. 손님의 가격과 같으면 ✓가 바로 수락합니다. ✕로 거래를 거절합니다.</p><p>물건·현금을 눌러 상세 정보를 보고 감정대에서 각인을 찾으세요. 감정사는 하루 별 개수만큼 무료이며 추가 감정은 외부 의뢰입니다. 이상을 찾으면 흠 지적으로 재협상할 수 있습니다. 근거가 없으면 평판이 떨어집니다. 직접 검사는 무료입니다. 복원·재고 분석은 재고 선반에서 물품을 선택하세요. 각인·봉인·무게·자성·연대 중 하나를 확인한 뒤 일련번호부에서 같은 번호를 찾으세요. 일치하면 도난 신고, 없으면 실물 검사 결과로 진품 또는 모조품을 선택하세요. 오판하면 평판이 1 떨어지고 감정사만 확정할 수 있습니다. 가품과 도난품은 가격이 급락합니다. 정밀 감정은 감정가의 약 6.5%에 3천 원을 더해 받습니다.</p><p>담보는 3일간 재판매가 금지됩니다. 상환되면 원금과 17%를 받고, 기한을 넘기면 가게 재고가 됩니다. 매주 정산 전까지 현금을 남기세요. 현금과 순자산이 모두 음수면 폐업합니다.</p><p>가품을 진품으로 파는 경우 손님의 안목과 제안 횟수에 따라 들킬 수 있고 판매 후에도 항의가 들어옵니다. 가품으로 판정한 뒤 첫 제안 전에 사실대로 밝히면 안전하게 복제품 값으로 거래합니다.</p><p>2일째부터 사흘마다 아침 또는 마감에 창고 물건 세 점을 한꺼번에 입찰할 수 있습니다. 장부에서 유물을 기증해 상설 전시를 완성해 보세요. 경매는 하루 한 번입니다. 신문의 경매 품목을 클릭하면 자세히 볼 수 있습니다. 재고에서 출품하거나 경매 물건을 입찰하세요. 장부에서 결말 조건을 확인할 수 있습니다.</p>'
- popup(menuNames[t],body)
+ popup(menuNames[t],t==='guide'?b('금자 이모의 장사 수첩','auntTips()','gold')+body:body)
 }
 function toggle(){muted=!muted;localStorage.setItem(local+'mute',+muted);render()}
 function landing(){
@@ -70,9 +70,10 @@ function render(){
  save();if(dlg.open)dlg.close()
  let html='',next=chapter()?b('금자 이모를 부른다','openDay()','gold'):b('다음 손님','customer()','gold')
  switch(g.screen){
- case 'intro':html=scene(0,'1998년 늦여름　/　부산 국제시장','금자 이모','“테포야, 네 할매가 남긴 열쇠다. 안에 사람이 있거든 놀라지 마라.”<br><br>문을 열자 거울 속에서 뚝배기를 쓴 내가 먼저 웃었다. 바닥에 전당표 한 장이 떨어졌다.<br><br>제27호　·　맡긴 물건　가게 열쇠',b('장부를 편다','morning()','gold'));break
+ case 'intro':html=welcome();break;
+ case 'aunt':html=auntVisit();break;
  case 'morning':html=morningPage();break
- case 'chapter':{let a=chapter();html=scene(people.indexOf(a[1]),a[1]+'　/　장부 '+g.files,a[2],followUp()+a[3],actions(...a.slice(4).map(([l,p],i)=>b(l+(p?'　'+(p>0?'+':'')+won(p):''),'choose('+i+')',i===0?'gold':'',g.cash+p<0&&p<0))));break}
+ case 'chapter':{let a=chapter();html=scene(people.indexOf(a[1]),a[1]+'　/　장부 '+g.files,a[2],followUp()+(g.day===1?(g.firstCamera?'카메라를 '+won(g.firstCamera)+'에 들였구나. ':'해진이가 카메라를 도로 가져갔네. 다행히 내가 번호는 베껴 뒀다. '):'')+a[3],actions(...a.slice(4).map(([l,p],i)=>b(l+(p?'　'+(p>0?'+':'')+won(p):''),'choose('+i+')',i===0?'gold':'',g.cash+p<0&&p<0))));break}
  case 'event':{let a=happenings[g.event];html=scene(g.host,'골목 소식　/　'+people[g.host],a[0],a[1],actions(b(a[2]+' '+won(a[3]),'choose(0)','gold',g.cash+a[3]<0||a[5]==='box'&&g.stock.length>=cap()),b('거절한다','choose(1)')));break}
  case 'reply':html=scene(-1,'전당표 뒷면','테포의 기록',g.response+goals(),b('카운터로','openDay()','gold'));break
  case 'decision':html=scene(g.c.who,'중재인 · 오늘 '+quota(12)+'회 가능',g.c.pending.reason==='agree'?'합의 '+won(g.c.pending.a):g.c.pending.reason==='caught'?'가품을 눈치챘습니다':'손님이 일어섭니다','중재인을 쓰면 이번 상담에서 한 번 더 제안할 수 있습니다.',actions(b('그대로 진행','decide(false)'),b('중재인 부르기','decide(true)','gold')));break
@@ -82,7 +83,7 @@ function render(){
  case 'auction':{if(g.lot.live){html=rostrum();break}const a=g.lot;html=scene(a.other,a.j<0?'입찰 경매':'위탁 경매 · 더 부르면 유찰 위험',title(a.i),'<div class="lot">'+sprite(a.i.id)+'</div>시세 '+quote(a.i)+'<br>현재 '+won(a.p)+' · 호가 '+won(a.step),actions(b(a.j<0?'응찰':'더 부르기','bid(false)','gold',a.j<0&&g.cash<a.p+a.step),b(a.j<0?'포기':'낙찰 확정','bid(true)')));break}
  case 'end':html=scene(-1,'결말 '+(g.end+1)+' / 6',endings[g.end][0],endings[g.end][1]+'<br><br>거래 '+g.done+'건 · 기록 '+g.files+' · 평판 '+g.rep,actions(g.end===5?'':b('무한 영업','g.endless=true;g.day++;morning()','gold'),b('처음으로','landing()')));break
  }
- root.className='lv'+g.lv+(g.screen==='auction'?' hall':'');root.innerHTML=hud()+html+(!storageOK?'<div>저장 공간이 부족합니다.</div>':'')
+ root.className='lv'+g.lv+(['intro','aunt','trade'].includes(g.screen)?' shopfront':'')+(g.screen==='auction'?' hall':'');root.innerHTML=(g.screen==='intro'?'':hud())+html+(!storageOK?'<div>저장 공간이 부족합니다.</div>':'')
  counterEffects();bulletin()
  if(g.screen==='auction'&&g.lot.live){paintLot();if(g.lot.started)strike(true)}
 }

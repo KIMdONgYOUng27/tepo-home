@@ -93,7 +93,7 @@ function profile(){
 function ask(){
  const c=g.c
  c.asked=true
- c.said=greetings[c.who]+' '+voices[c.t]+' '+(c.sale?'제 예산은 ': '제가 원하는 건 ')+won(c.price)+'입니다.'
+ c.said=(g.day===1&&!g.visits?'아버지 사진관이 내일 철거돼요. 막차 전에 필름을 찾으러 가야 해요.':voices[c.t])+' '+(c.sale?'제 예산은 ': '제가 원하는 건 ')+won(c.price)+'입니다.'
  render()
 }
 function trade(){
@@ -153,7 +153,7 @@ function lineUp(){
  if(special&&(!g.c||g.visits!==2||g.screen!=='trade'))g.line[2]=special.who
  for(let n=0;n<g.limit;n++){
   if(g.line[n]!=null)continue
-  g.line[n]=pick(people.map((_,i)=>i).filter(i=>!g.line.includes(i)))
+  g.line[n]=pick(people.map((_,i)=>i).filter(i=>i!==0&&!g.line.includes(i)))
  }
 }
 function guest(who,full=false){
@@ -162,5 +162,5 @@ function guest(who,full=false){
 function waitingRoom(){
  lineUp();save()
  const group=g.line.slice(g.visits+1,Math.min(g.limit,g.visits+4))
- return '<div class="waitingRoom" aria-label="다음 손님 순서">'+group.map(who=>'<i>'+guest(who,true)+'</i>').join('')+'<em></em></div>'
+ return '<div class="waitingRoom" aria-label="다음 손님 순서">'+group.map(who=>'<i>'+guest(who,true)+'</i>').join('')+'</div>'
 }
