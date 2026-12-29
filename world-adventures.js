@@ -6,7 +6,8 @@
   document.body.append(dialog);
   let opener=null,timers=[],frame=null,gameTimer=null,busy=false;
   const later=(fn,ms)=>{const id=setTimeout(fn,ms);timers.push(id);return id;};
-  function cleanup(){timers.forEach(clearTimeout);timers=[];clearTimeout(gameTimer);if(frame){window.TEPO_AUDIO?.stopGame(frame);try{frame.contentWindow?.TepoSiteAudio?.shutdown();frame.contentDocument?.querySelectorAll('audio,video').forEach(a=>{a.muted=true;a.pause();});}catch{}frame.src='about:blank';frame.remove();frame=null;}busy=false;}
+  let cabinetCleanup;
+  function cleanup(){cabinetCleanup?.();cabinetCleanup=null;timers.forEach(clearTimeout);timers=[];clearTimeout(gameTimer);if(frame){window.TEPO_AUDIO?.stopGame(frame);try{frame.contentWindow?.TepoSiteAudio?.shutdown();frame.contentDocument?.querySelectorAll('audio,video').forEach(a=>{a.muted=true;a.pause();});}catch{}frame.src='about:blank';frame.remove();frame=null;}busy=false;}
   function scene(html,kind='paper'){cleanup();dialog.className='world-adventure '+kind;dialog.innerHTML='<button class="adventure-close" aria-label="지도로 돌아가기">← 지도</button>'+html;dialog.querySelector('.adventure-close').onclick=leaveArcade;}
   function leaveArcade(){window.TEPO_NAVIGATION.returnToMap('arcade',{close:()=>dialog.close(),surface:dialog.querySelector('.entrance-stage')||dialog.querySelector('.arcade-room')});}
   function button(label,fn,host=dialog.querySelector('.adventure-actions')){const b=document.createElement('button');b.textContent=label;if(label==='예, 게임 시작')b.dataset.sound='none';b.onclick=fn;host.append(b);return b;}
@@ -71,44 +72,94 @@
         <div class="cab-list"><strong>게임 선택</strong>${games.map((g,i)=>`<button data-sound="none"><small>0${i+1}　${g[3]}</small>${g[1]}</button>`).join('')}</div>
       </div>
       <div class="cab-deck">
-        <button class="cab-stick" aria-label="조이스틱 위아래로 움직이기" data-sound="none"><i></i></button>
-        <div class="cab-arrows"><button aria-label="이전 게임" data-sound="none">▲</button><button aria-label="다음 게임" data-sound="none">▼</button></div>
-        <button class="cab-back" data-sound="none">뒤로</button><button class="cab-go" data-sound="none">시작</button>
+        <button class="cab-stick" aria-label="레버를 위아래로 밀어 게임 선택" data-sound="none"><i></i></button>
+        <span class="cab-print">TEPO<br>★ ARCADE ★</span>
+        <div class="cab-keys">
+          <button class="cab-info" data-sound="none">소개</button>
+          <button class="cab-zoom" data-sound="none">확대</button>
+          <button class="cab-rand" data-sound="none">랜덤</button>
+          <button class="cab-back" data-sound="none">뒤로</button>
+          <button class="cab-help" data-sound="none">조작</button>
+          <button class="cab-go" data-sound="none">시작</button>
+        </div>
       </div>
-      <div class="cab-tip">↑ ↓ 선택　 ·　 Enter 시작　 ·　 Esc 뒤로</div>
+      <div class="cab-tip">레버를 위아래로 밀어 선택　 ·　 Enter 시작　 ·　 Esc 뒤로</div>
     </section>`,'cabinet-scene');
-    const q=s=>dialog.querySelector(s),rows=[...dialog.querySelectorAll('.cab-list button')],stick=q('.cab-stick');
+    const q=s=>dialog.querySelector(s),rows=[...dialog.querySelectorAll('.cab-list button')],stick=q('.cab-stick'),cab=q('.cab');
+    const descriptions=[
+      '광안리 해변에 몰려오는 적을 피해 달리세요. 진주를 모아 무기를 진화시키고 대장에게 도전하세요.',
+      '1998년, 부산 국제시장. 물건의 가치를 읽고 손님과 흥정해 골목 전당포를 키워 보세요.',
+      '2091년, 물에 잠긴 부산항. 소라와 떠날 두 자리를 얻기 위해 마지막 식당에서 열닷새를 버티세요.'
+    ];
+    const note=document.createElement('div');
+    note.className='cab-note';note.setAttribute('aria-live','polite');
+    q('.cab-tv').append(note);
+    function display(mode=''){
+      cab.dataset.view=mode;
+      note.textContent=mode==='info'?descriptions[selected]:mode==='help'?'레버를 위아래로 밀거나 방향키로 선택하세요. 시작 또는 Enter로 실행하고, 뒤로 또는 Esc로 돌아갑니다. 랜덤은 다른 게임을 골라 줍니다.':'';
+      q('.cab-zoom').textContent=mode==='zoom'?'축소':'확대';
+    }
     function show(step){
+      if(busy)return;
+      display();
       selected=(selected+step+games.length)%games.length;
       const [id,title,sub]=games[selected];
       rows.forEach((r,i)=>r.setAttribute('aria-pressed',i===selected));
       q('.cab-tv img').src='assets/cab-'+id+'.webp';
       q('.cab-tv img').alt=title+' 미리보기';
       q('.cab-tv span').textContent=sub;
-      if(!step)return;
-      window.TEPO_AUDIO?.play('ui_click');
-      if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-        const lever=stick.firstElementChild;
-        lever.getAnimations().forEach(a=>a.cancel());
-        lever.animate([{transform:'none'},{transform:'rotate('+(-Math.sign(step)*27)+'deg) translateY('+Math.sign(step)*10+'px)',offset:.35},{transform:'none'}],{duration:230});
-      }
+      if(step)window.TEPO_AUDIO?.play('ui_click');
     }
-    function back(){window.TEPO_AUDIO?.play('ui_back');arcadeRoom();q('.sacred-machine').focus();}
+    function back(){
+      window.TEPO_AUDIO?.play('ui_back');
+      if(cab.dataset.view)return display();
+      arcadeRoom();q('.sacred-machine').focus();
+    }
     function go(){if(busy)return;busy=true;window.TEPO_AUDIO?.play('game_enter');q('.cab-go').classList.add('pressed');later(startGame,145);}
     rows.forEach((r,i)=>r.onclick=()=>show(i-selected));
     q('.cab-back').onclick=back;q('.cab-go').onclick=go;
-    q('.cab-arrows button').onclick=()=>show(-1);q('.cab-arrows button:last-child').onclick=()=>show(1);
-    let y;
-    stick.onpointerdown=e=>{y=e.clientY;stick.setPointerCapture(e.pointerId);};
-    stick.onpointermove=e=>{if(stick.hasPointerCapture(e.pointerId)&&Math.abs(e.clientY-y)>23){show(Math.sign(e.clientY-y));y=e.clientY;stick.dataset.moved='1';}};
-    stick.onpointerup=e=>{if(!stick.dataset.moved)show(e.clientY<stick.getBoundingClientRect().top+stick.offsetHeight/2?-1:1);delete stick.dataset.moved;};
-    stick.onpointercancel=()=>delete stick.dataset.moved;
-    stick.onclick=e=>{if(!e.detail)show(1);};
-    q('.cab').onkeydown=e=>{
-      const dir={ArrowUp:-1,ArrowDown:1,w:-1,s:1}[e.key];
-      if(dir){e.preventDefault();show(dir);q('.cab-go').focus();}
-      else if(e.key==='Enter'&&!e.target.matches('.cab-back')){e.preventDefault();go();}
+    for(const mode of ['info','help','zoom'])q('.cab-'+mode).onclick=()=>{
+      window.TEPO_AUDIO?.play('ui_click');
+      display(cab.dataset.view===mode?'':mode);
     };
+    q('.cab-rand').onclick=()=>show(Math.random()<.5?-1:1);
+    let pointer=null,origin=0,direction=0,repeat;
+    function release(){
+      clearTimeout(repeat);pointer=null;direction=0;
+      stick.classList.remove('held');
+      stick.style.setProperty('--push',0);
+    }
+    function push(value){
+      stick.classList.add('held');
+      stick.style.setProperty('--push',Math.max(-1,Math.min(1,value)));
+      if(Math.abs(value)<.28){direction=0;clearTimeout(repeat);return;}
+      if(Math.abs(value)<.62||direction===Math.sign(value))return;
+      direction=Math.sign(value);
+      show(direction);
+      clearTimeout(repeat);
+      repeat=setTimeout(function tick(){
+        if(!stick.isConnected||!direction||busy)return;
+        show(direction);repeat=setTimeout(tick,390);
+      },620);
+    }
+    stick.onpointerdown=e=>{
+      if(pointer!==null||e.button!==0)return;
+      release();origin=e.clientY;pointer=e.pointerId;stick.setPointerCapture(pointer);
+    };
+    stick.onpointermove=e=>{
+      if(pointer===e.pointerId)push((e.clientY-origin)/Math.max(16,stick.offsetHeight*.21));
+    };
+    stick.onlostpointercapture=stick.onpointercancel=stick.onpointerup=e=>{if(pointer===e.pointerId)release();};
+    const keyDir=e=>({ArrowUp:-1,ArrowDown:1,w:-1,s:1}[e.key]);
+    cab.onkeydown=e=>{
+      const dir=keyDir(e);
+      if(dir){e.preventDefault();if(!e.repeat&&pointer===null){q('.cab-go').focus();push(dir);}}
+      else if(e.key==='Enter'&&!e.target.closest('.cab-keys')){e.preventDefault();go();}
+    };
+    cab.onkeyup=e=>{if(keyDir(e)===direction&&pointer===null)release();};
+    cab.onfocusout=()=>{if(pointer===null)release();};
+    window.addEventListener('blur',release);
+    cabinetCleanup=()=>{release();window.removeEventListener('blur',release);};
     show(0);q('.cab-go').focus();
   }
   async function returnToPicker(){
