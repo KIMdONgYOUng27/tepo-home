@@ -37,25 +37,17 @@ function resolveEvent(n){
  }
  g.marketDay=g.day;g.screen='reply';g.response=msg;render()
 }
-function cost(i,k){return k===7?has(0)?0:Math.ceil(market(i)*.065)+3:k===6?Math.ceil(base(i)*.09/(has(1)?2:1)):k<4?1:3}
+function cost(i,k){return k===7?has(0)?0:Math.ceil(market(i)*.065)+3:k===6?Math.ceil(base(i)*.09/(has(1)?2:1)):0}
 function inspect(k,j=-1){
+ if(k<6){exam(j);return selectKit(k)}
  const i=j<0?g.c.i:g.stock[j],price=cost(i,k)
- if(i.checked.includes(k)||i.due||i.ready)return
+ if(k===7&&i.cert||i.checked.includes(k)||i.due||i.ready)return
  if(g.cash<price)return inform('비용이 부족합니다.')
  cash(-price,tools[k]);fx('tool')
  if(k===6){i.ready=g.day+1;i.cost+=price;g.repairs++;save();return manage('stock')}
  i.checked.push(k)
  if(k===7)identify(i)
  save();if(j<0)render();exam(j)
-}
-function hint(i,k){
- const a=i.fake,z=i.stolen,p=i.serial
- return [a?'각인의 끝선이 두 겹이다.':'각인 깊이가 일정하다.',a?'상표 밑에 새 접착제가 빛난다.':'접합부까지 같은 빛이 돈다.',(a?12:0)+p%5+' g 차이 · 표준 오차 5 g',cat(i)===1||cat(i)===7?(a?'강한 자성 반응':'자성 반응 없음'):'재질이 혼합되어 판독 불가',z?'분실 목록에 등록된 번호':'분실 목록에 없는 번호',a?'연식보다 새 부품이 많다.':'제작 시기와 일치한다.','수리',quote(i)][k]
-}
-function exam(j=-1){
- const i=j<0?g.c.i:g.stock[j]
- popup('감정대　·　'+title(i),'<div class="lens"><div id="glass" tabindex="0" aria-label="확대경으로 각인 찾기">'+sprite(i.id)+'<div id="ring">'+sprite(i.id)+'</div></div><span id="hall"></span></div><p>'+condition[i.c]+' / '+quote(i)+'</p><div class="grid">'+tools.map((name,k)=>k===6?'':b(name+' · '+(i.checked.includes(k)?'확인':won(cost(i,k))),'inspect('+k+','+j+')','',i.checked.includes(k)||i.cert)).join('')+'</div>'+i.checked.map(k=>'<p>'+tools[k]+'　'+hint(i,k)+'</p>').join(''))
- loupe(j)
 }
 function locked(i){return g.screen==='auction'||g.screen==='trade'&&g.c.sale&&g.c.i.uid===i.uid}
 const scrap=i=>Math.max(1,Math.round(value(i)*(.55+has(6)*.15)))
@@ -64,7 +56,8 @@ function stockAction(j,k){
  if(!i||i.ready||i.due||locked(i))return
  if(k===0)return exam(j)
  if(k===1)return inspect(6,j)
- if(k===2)i.show=!i.show
+ if(k===5&&!i.show)g.featured=g.featured===i.uid?null:i.uid
+ if(k===2){i.show=!i.show;if(g.featured===i.uid)delete g.featured}
  if(k===3){
  return popup('도매 즉시 처분','<p>도매상은 진품 시세의 '+(has(6)?70:55)+'%를 지급합니다. 가품과 도난품은 크게 감가됩니다. '+(i.cert?'예상 '+won(scrap(i)):'감정 전입니다.')+'</p>'+b('처분 확정','payWholesale('+j+')','gold'))
  }
@@ -80,7 +73,7 @@ function payWholesale(j){
  g.stock.splice(j,1);save();fx('coin');manage('stock')
 }
 function upgrade(k){
- const p=k===4?[190,460,950,1860,3400][g.lv]:75*(1+g.sk[k])
+ const p=k===4?growth()[g.lv]:75*(1+g.sk[k])
  if(g.cash<p||!p)return
  cash(-p,'증설·교육');if(k===4)g.lv++;else{g.sk[k]++;g.lesson=true}
  save();fx('coin');manage('shop')

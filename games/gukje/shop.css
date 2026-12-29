@@ -1,7 +1,6 @@
-@font-face{font-family:market;src:url(Galmuri11-Bold.woff2)}
 *{box-sizing:border-box}
 body{margin:0;background:#110e18;color:#fff2cf;font:16px/1.7 market,sans-serif;word-break:keep-all}
-main{position:relative;max-width:1660px;margin:auto;min-height:100svh;background:linear-gradient(#14122211,#16102322),url(shop.png) center/cover;isolation:isolate;image-rendering:pixelated;display:flex;flex-direction:column}
+main{position:relative;max-width:1660px;margin:auto;min-height:100svh;background:linear-gradient(#14122211,#16102322),url(market.webp) center/cover;isolation:isolate;image-rendering:auto;display:flex;flex-direction:column}
 main:before{content:'';position:absolute;inset:16% 34% 19%;z-index:-1;pointer-events:none;background:repeating-linear-gradient(101deg,transparent 0 46px,#def4ff33 47px,transparent 48px 93px);mask-image:repeating-linear-gradient(transparent 0 29px,#000 30px 41px,transparent 42px 79px);animation:rain .8s linear infinite}
 @keyframes rain{to{mask-position:0 79px}}
 header,.dh,nav,footer,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -21,12 +20,12 @@ h2{font-size:clamp(19px,2.1vw,29px);line-height:1.45}
 .scene{flex:1;display:flex;align-items:center;justify-content:center;padding:34px 4%;background:#17091528}
 .scene article{width:min(650px,91vw);z-index:1;animation:appear .24s steps(5)}
 .scene p{line-height:1.9}.scene nav{margin-top:20px}
-.icon,.face{display:inline-block;background-size:600% 600%;image-rendering:pixelated;width:96px;aspect-ratio:1;flex:none;vertical-align:middle}
+.icon,.face{display:inline-block;background-size:600% 600%;image-rendering:auto;width:96px;aspect-ratio:1;flex:none;vertical-align:middle}
 .face{background-size:500% 500%;width:256px}
 .scene>.face{margin-right:-16px;border-bottom:9px solid #422721}
 .counter{position:relative;flex:1;min-height:510px;display:flex;justify-content:space-between;align-items:start;padding:clamp(22px,6vh,90px) 3%}
 .counter>.face{position:absolute;bottom:21%;width:256px;left:calc(50% - 128px)}
-.counter:after{content:'';position:absolute;bottom:0;left:0;right:0;height:21%;background:url(shop.png) bottom center/100% 560%;border-top:4px solid #421f20}
+.counter:after{content:'';position:absolute;bottom:0;left:0;right:0;height:21%;background:url(market.webp) bottom center/100% 560%;border-top:4px solid #421f20}
 .talk,.board{position:relative;width:30%;padding:clamp(16px,2vw,30px);font-size:clamp(14px,1.35vw,18px);animation:none}
 .talk{color:#321f26;background:#ffedc1;box-shadow:0 0 0 4px #281520,0 8px #21101b88}.talk small{color:#924125}
 .board strong{display:block;font-size:1.24em;color:#a6ecd4}
@@ -35,7 +34,7 @@ h2{font-size:clamp(19px,2.1vw,29px);line-height:1.45}
 footer{border-top:4px solid #cf8653;border-bottom:0;gap:8px}
 input{background:#fff2cc;color:#392633;width:105px;text-align:right;padding:5px;cursor:text}
 label span{display:block;text-align:center;font-size:13px;color:#ffc783}
-dialog{color:inherit;width:min(720px,94vw);max-height:87svh;padding:24px;image-rendering:pixelated}
+dialog{color:inherit;width:min(720px,94vw);max-height:87svh;padding:24px;image-rendering:auto}
 dialog::backdrop{background:#110d1ad6}
 .dh{justify-content:space-between;position:sticky;top:-24px;background:#241b26;padding:6px;z-index:2}.dh h2{margin:4px 0}
 dialog p{font-size:14px;margin:10px 0}dialog nav{margin:10px 0}.row{border-top:2px dashed #87624d;padding:12px 0;flex-wrap:nowrap}.row .face{width:82px}.grid,.catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:7px}
