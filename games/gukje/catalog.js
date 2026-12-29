@@ -68,7 +68,7 @@ const replies=['막차가 와요.','그 정도론 다른 집에 가죠.','저도
 function profile(){
  const c=g.c,k=g.sk[1]
  const rows=[['기질',temp[c.t]],['안목',eye[c.eye??([4,5,9].includes(c.t)?2:[0,2,6,8].includes(c.t)?0:1)]],['가격 고집', firm(c.t)],['현재 태도',c.left<=1?'떠날 채비':c.turn?'생각 중':'경청 중']]
- popup('손님 수첩','<div class="duo">'+sprite(c.who,true)+'<div><h2>'+people[c.who]+'</h2>'+rows.map(([l,v],n)=>'<p>'+l+'　<b>'+(k>n?v:'?')+'</b></p>').join('')+'<small>통찰 '+k+'단계 · 교육할 때마다 한 항목씩 보입니다.</small></div></div>')
+ popup('손님 수첩','<div class="duo">'+guest(c.who)+'<div><h2>'+people[c.who]+'</h2>'+rows.map(([l,v],n)=>'<p>'+l+'　<b>'+(k>n?v:'?')+'</b></p>').join('')+'<small>통찰 '+k+'단계 · 교육할 때마다 한 항목씩 보입니다.</small></div></div>')
 }
 function ask(){
  const c=g.c
@@ -83,20 +83,64 @@ function trade(){
  const kind=c.sale?'구매자':c.loan?'담보 의뢰':'판매자'
  const intro=g.day===1&&!g.visits&&!i.cert&&!c.skip
  const cashTier=c.price<60?0:c.price<200?1:c.price<600?2:3
- return '<section class="counter desk"><div class="talk"><small>'+kind+'　·　'+people[c.who]+'</small><p>'+talk+'</p>'+
+ return '<section class="counter desk">'+waitingRoom()+'<div class="talk"><small>'+kind+'　·　'+people[c.who]+'</small><p>'+talk+'</p>'+
  (c.memory?'<small>'+promiseText(c)+'</small>':'')+actions(!c.asked?b('사정 묻기','ask()'):'',b('손님 수첩','profile()'),c.copy&&i.cert&&!c.turn&&!c.openCopy?b('모조품 고지','disclose()'):'',i.mark&&!c.sale&&!c.used&&!(i.cert&&i.stolen)?b('흠 지적','leverage()'):'')+'</div>'+
- '<button class="portrait" aria-label="손님 정보" onclick="profile()">'+sprite(c.who,true)+'</button>'+
+ '<button class="portrait" aria-label="손님 정보" onclick="profile()">'+guest(c.who)+'</button>'+
  '<div class="board"><small>'+stamp(i)+'</small><h2>'+names[i.id]+'</h2>'+infoLines(i)+'<div>'+(i.cert?'감정가':'추정가')+'　'+(i.cert?won(value(i)):quote(i))+'</div>'+(c.sale?'<div>원가　'+won(i.cost)+'</div>':'')+'<strong>'+(c.sale?'받을 돈 ':c.loan?'대출액 ':'희망가 ')+won(c.price)+'</strong></div>'+
- '<button class="mat" onclick="detail()">'+(c.sale?'<i class="bills tier'+cashTier+'"></i>':sprite(i.id))+'<span>'+(c.sale?'현금 · 거래 물품 보기':'물품 확대')+'</span></button></section>'+
- '<footer class="dealbar">'+(intro?'카메라 각인을 확인해 보세요. '+b('감정대 열기 · 무료','exam()','gold')+b('검사 없이 흥정','g.c.skip=true;render()'):
- b('감정대','exam()')+b('−','adjust(-1)')+'<label><input type="text" inputmode="numeric" id="offer" aria-label="제안 금액 원" value="'+c.bid*1000+'" onfocus="this.select()" oninput="updateBid()" onkeydown="if(event.key===\'Enter\')offered()"> 원<span id="amount">'+won(c.bid)+'</span></label>'+b('+','adjust(1)')+b('가격 제안','offered()','gold')+b('그대로 수락','bargain(g.c.price)','mint')+b('거절','leave()','red'))+'</footer>'
+ '<button class="mat" onclick="detail()">'+(c.sale?'<i class="bills tier'+cashTier+'"></i>':sprite(i.id))+'<span>'+(c.sale?'현금 · 거래 물품 보기':'물품 확대')+'</span></button>'+
+ '<div class="tray">'+b(intro?'감정대 열기 · 무료':'감정대','exam()','gold')+(intro?'<small>카메라 각인을 살펴보세요</small>':b('상대 가격','g.c.bid=g.c.price;render()'))+'</div>'+till()+'</section>'
 }
-function adjust(n){get('offer').value=Math.max(1000,(g.c.bid+n)*1000);updateBid()}
+function till(){
+ const c=g.c
+ return '<form class="till" onsubmit="event.preventDefault();offered()">'+
+ '<label class="priceplate"><span>₩</span><input id="offer" type="text" inputmode="numeric" enterkeyhint="send" autocomplete="off" aria-label="제안 금액 원" aria-describedby="amount" value="'+(c.bid*1000).toLocaleString('ko-KR')+'" onfocus="this.select()" oninput="updateBid()" onblur="formatOffer()"></label>'+
+ '<div id="amount" role="status"></div><div class="paddle">'+
+ '<button type="submit" id="check" class="accept"><svg viewBox="0 0 60 40" aria-hidden="true"><path d="M8 20L24 34 52 5"/></svg><span>'+(c.bid===c.price?'수락':'제안')+'</span></button>'+
+ '<button type="button" class="reject" onclick="leave()" aria-label="거래 거절"><svg viewBox="0 0 60 40" aria-hidden="true"><path d="M12 5L48 35M48 5L12 35"/></svg><span>거절</span></button></div>'+
+ '<div class="rocker"><button type="button" aria-label="천 원 올리기" onclick="adjust(1)">▲</button><button type="button" aria-label="천 원 내리기" onclick="adjust(-1)">▼</button></div></form>'
+}
+function adjust(n){
+ const field=get('offer')
+ field.value=Math.min(999999,Math.max(1,g.c.bid+n))*1000
+ updateBid();formatOffer()
+}
 function updateBid(){
- const raw=get('offer').value.replaceAll(',','').trim(),v=Number(raw)/1000
- const valid=/^\d+$/.test(raw)&&Number.isInteger(v)&&v>=1&&v<=999999
- get('amount').textContent=valid?won(v):'1,000원 단위로 입력'
+ const field=get('offer'),raw=field.value.trim(),v=Number(raw.replaceAll(',',''))/1000
+ const valid=/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(raw)&&Number.isInteger(v)&&v>=1&&v<=999999
+ get('amount').textContent=valid?'':'1,000원 단위로 입력'
+ field.setAttribute('aria-invalid',String(!valid))
+ get('check').querySelector('span').textContent=valid&&v===g.c.price?'수락':'제안'
  if(valid){g.c.bid=v;save()}
  return valid
 }
-function offered(){if(updateBid())bargain(g.c.bid);else get('offer').focus()}
+function formatOffer(){
+ const field=get('offer')
+ if(field&&field.getAttribute('aria-invalid')!=='true')field.value=(g.c.bid*1000).toLocaleString('ko-KR')
+}
+function offered(){
+ if(g.screen!=='trade'||g.c.witness||dlg.open)return
+ if(!updateBid())return get('offer').focus()
+ bargain(g.c.bid)
+}
+function lineUp(){
+ if(g.lineDay!==g.day){
+  g.lineDay=g.day;g.line=[]
+ }
+ if(g.screen==='trade'&&g.c)g.line[g.visits]=g.c.who
+ const special=specialLot(2)
+ if(g.day===1)g.line[0]=1
+ else if(g.short&&!g.endless&&evidence[g.day])g.line[0]=evidence[g.day][0]
+ if(special&&(!g.c||g.visits!==2||g.screen!=='trade'))g.line[2]=special.who
+ for(let n=0;n<g.limit;n++){
+  if(g.line[n]!=null)continue
+  g.line[n]=pick(people.map((_,i)=>i).filter(i=>!g.line.includes(i)))
+ }
+}
+function guest(who,full=false){
+ return '<img alt="'+people[who]+'" class="'+(full?'waiting':'guest')+'" src="cast/'+(full?'line':'desk')+who+'.webp">'
+}
+function waitingRoom(){
+ lineUp();save()
+ const group=g.line.slice(g.visits+1,Math.min(g.limit,g.visits+4))
+ return group.length?'<div class="waitingRoom" aria-label="다음 손님 순서">'+group.map(who=>guest(who,true)).join('')+'</div>':''
+}

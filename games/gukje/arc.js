@@ -87,7 +87,7 @@ function witness(){
 }
 function witnessScene(){
  const c=g.c,i=c.i
- return '<section class="counter">'+sprite(c.who,true)+'<div class="talk"><small>27호 증언 · 거래 없음</small><h2>'+people[c.who]+'</h2><p>'+c.said+'</p></div><div class="board"><small>증거 '+((g.proofs||[]).length+1)+' · 기록 +2</small><h2>'+names[i.id]+'</h2><p>'+(i.cert?quote(i):'실물과 신고부를 확인한 뒤 판정하세요. 매입비가 들지 않습니다.')+'</p></div><button class="mat" onclick="exam()">'+sprite(i.id)+'<span>증거 검사</span></button></section><footer>'+b(i.cert?'장부에 증거 첨부':'감정대 열기',i.cert?'archiveProof(true)':'exam()','gold')+b('기록하지 않고 반환','archiveProof(false)')+'</footer>'
+ return '<section class="counter desk testimony">'+waitingRoom()+'<div class="portrait">'+guest(c.who)+'</div>'+'<div class="talk"><small>27호 증언 · 거래 없음</small><h2>'+people[c.who]+'</h2><p>'+c.said+'</p></div><div class="board"><small>증거 '+((g.proofs||[]).length+1)+' · 기록 +2</small><h2>'+names[i.id]+'</h2><p>'+(i.cert?quote(i):'실물과 신고부를 확인한 뒤 판정하세요. 매입비가 들지 않습니다.')+'</p></div><button class="mat" onclick="exam()">'+sprite(i.id)+'<span>증거 검사</span></button></section><footer>'+b(i.cert?'장부에 증거 첨부':'감정대 열기',i.cert?'archiveProof(true)':'exam()','gold')+b('기록하지 않고 반환','archiveProof(false)')+'</footer>'
 }
 function archiveProof(ok){
  if(!g.c.witness||g.screen!=='trade'||ok&&!g.c.i.cert)return

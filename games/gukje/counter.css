@@ -1,0 +1,75 @@
+/* Shop floor above, bidding controls on the wood counter below. */
+.counter.desk{
+ --ledge:clamp(170px,25svh,218px);
+ grid-template-columns:30% 34% 30%;grid-template-rows:1fr var(--ledge);
+ gap:0 3%;padding:0 3%;min-height:625px;align-content:stretch;isolation:isolate;
+}
+.counter.desk:after{height:var(--ledge);box-sizing:border-box;z-index:-1;background:repeating-linear-gradient(1deg,#371a1421 0 1px,transparent 2px 8px),linear-gradient(#bb7541,#70371e);border-top:6px solid #432514;box-shadow:inset 0 4px #edb375,inset 0 -12px #351d12}
+.counter.desk:before{content:'';display:block;position:absolute;inset:auto 0 var(--ledge);height:12%;background:linear-gradient(transparent,#381d15a1);pointer-events:none;z-index:-2}
+.counter.desk .portrait{display:flex;align-items:end;justify-content:center;align-self:stretch;position:relative;max-width:none;width:100%;min-height:0;cursor:pointer;padding:0}
+.guest{display:block;object-fit:contain;object-position:center bottom;max-width:100%;height:min(54vh,470px);margin:auto}
+.desk .portrait .guest{position:absolute;bottom:0;height:97%;width:122%;max-width:122%;filter:drop-shadow(2px 3px 2px #2e150d66);pointer-events:none}
+.desk .portrait:hover{outline:none;filter:brightness(1.045)}
+.desk .portrait:focus-visible{outline:2px solid #ffe39a}
+.counter.desk .talk{margin:20px 0 0;align-self:start;padding:clamp(12px,1.4vw,21px);z-index:2}
+.counter.desk .talk p{font-size:clamp(16px,1.45vw,23px);margin:8px 0 10px}
+.counter.desk .board{align-self:center;padding:clamp(12px,1.5vw,26px);z-index:1}
+.waitingRoom{grid-area:1/1;align-self:end;justify-self:center;display:flex;justify-content:center;align-items:end;width:100%;height:clamp(144px,26vh,260px);margin:0 0 8px;pointer-events:none;z-index:-1}
+.waiting{display:block;object-fit:contain;object-position:center bottom;max-width:34%;height:100%;filter:drop-shadow(2px 5px 3px #210b0780) brightness(.88)}
+.waiting:nth-child(2){height:93%;margin-bottom:4px}.waiting:nth-child(3){height:85%;margin-bottom:9px}
+.desk .tray{grid-area:2/1;justify-self:center;display:grid;gap:9px;text-align:center;background:#38261a;border:3px solid #23150f;border-radius:14px;padding:10px;box-shadow:0 6px #21120e,inset 0 2px #805138}
+.tray small{font-size:13px;color:#ffedbe}
+main .counter.desk button.mat,main.lv5 .counter.desk button.mat{grid-area:2/2;align-self:center;width:97%;height:70%;margin-bottom:4px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.counter.desk button.mat .icon,.counter.desk button.mat .bills{flex:none;width:min(20vw,calc(var(--ledge)*.8));height:auto;max-width:92%}
+.desk button.mat span{font-size:13px;margin:2px 0}
+.till{position:relative;grid-area:2/3;width:min(100%,385px);justify-self:center;display:grid;grid-template-columns:1fr 17%;grid-template-rows:58px 65px;gap:16px 10px;z-index:2;align-self:center}
+.priceplate,.till button{color:#352218;background:linear-gradient(#ffd7a6 0 6%,#db9c6b 7%,#c48154 93%,#ad6842 94%);border:3px solid #321c14;border-radius:13px;box-shadow:0 5px 0 #75452d,0 8px 0 #311b12,inset 0 0 0 2px #f1b988}
+.priceplate{display:flex;align-items:center;gap:3px;background:#ffe2b6;padding:4px 8px;cursor:text;min-width:0;box-shadow:inset 0 3px 2px #8858327a,0 4px #79482f,0 7px #382117}
+.priceplate:focus-within{outline:3px solid #ffe26e}
+.priceplate>span{font-weight:900;font-size:22px;color:#80442b}
+.priceplate #offer{min-width:0;width:100%;background:none;border:0;outline:none;box-shadow:none;font:800 clamp(19px,2.05vw,32px)/1.2 Georgia,serif;padding:2px;text-align:center;color:#301d16;cursor:text}
+.till .paddle{grid-area:2/1;display:flex;gap:14px;justify-content:center}
+.till button{display:flex;align-items:center;justify-content:center;padding:4px;min-width:0;font-size:14px;gap:3px;flex:1}
+.till button:active{translate:0 5px;box-shadow:0 2px #301b0f}
+.till svg{width:min(52%,56px);fill:none;stroke-width:8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px #412718)}
+.accept svg{stroke:#20734c}.reject svg{stroke:#ad3025}
+.till .rocker{grid-area:1/2/3/3;display:flex;flex-direction:column;gap:16px}
+.till .rocker button{font-size:21px;color:#452b1e}
+.till #amount:not(:empty){position:absolute;bottom:calc(100% + 6px);background:#8f281f;color:#fff3dd;padding:3px 9px;border-radius:7px;font-size:13px}
+@media(min-width:851px){
+ .counter.desk:has(.waitingRoom) .talk{margin-bottom:calc(clamp(144px,26vh,260px) + 16px)}
+ .scene>.guest{width:min(34vw,430px);margin:0}
+}
+@media(max-width:850px){
+ .counter.desk{--ledge:165px;grid-template-columns:42% 58%;gap:0;grid-template-rows:auto 1fr var(--ledge);padding:0 10px;min-height:570px}
+ .counter.desk .portrait{grid-area:1/1/3/2}
+ .desk .portrait .guest{width:104%;max-width:104%;height:65%}
+ .counter.desk .talk,.counter.desk .board{margin:8px 0 0 5px;grid-column:2;align-self:center;padding:10px}
+ .counter.desk .talk p{font-size:14px;margin:4px 0}
+ .counter.desk .board{margin-bottom:8px}
+ .waitingRoom{grid-area:1/1/3/2;height:31%;align-self:start;margin:10px 0 0;max-height:200px}
+ .desk .tray{grid-area:3/1;width:94%;padding:0;background:none;border:0;box-shadow:none;display:flex;justify-content:center;align-self:end;margin-bottom:12px}
+ .tray small{display:none}.tray button{font-size:12px;padding:6px}
+ main .counter.desk button.mat,main.lv5 .counter.desk button.mat{grid-area:3/1;width:92%;height:53%;margin-bottom:32px}
+ .counter.desk button.mat .icon,.counter.desk button.mat .bills{width:84px}
+ .counter.desk button.mat span{font-size:10px}
+ .desk .till{grid-area:3/2;grid-template-rows:50px 52px;gap:14px 5px}
+ .till .paddle{gap:6px}.till .rocker button{font-size:13px}
+ .priceplate{padding:1px 3px}.priceplate>span{font-size:15px}.priceplate #offer{font-size:clamp(16px,4vw,23px)}
+ .till button{font-size:11px;border-width:2px;gap:1px;padding:2px}
+ .till .paddle button{flex-direction:column}.till button svg{height:22px}
+ .scene>.guest,.duo>.guest{height:220px}
+}
+main .counter.desk button.mat,main.lv5 .counter.desk button.mat{overflow:hidden;padding:5px;justify-content:center}
+.counter.desk button.mat .icon,.counter.desk button.mat .bills{height:calc(100% - 22px);width:auto;aspect-ratio:1}
+.counter.desk button.mat span{line-height:16px}
+.waitingRoom{position:relative}
+.waitingRoom:before{content:'';position:absolute;bottom:-5px;width:105%;height:15%;background:radial-gradient(ellipse,#140e08ac,transparent 72%);z-index:-1}
+@media(max-width:850px){
+ .counter.desk button.mat span{line-height:12px}
+ .counter.desk button.mat .icon,.counter.desk button.mat .bills{height:calc(100% - 14px)}
+ .waitingRoom{border-bottom:3px solid #61412f;background:linear-gradient(transparent 55%,#a0795477 85%,#806149d6);border-radius:8px}
+ .desk .till{width:96%}
+ .counter.desk.testimony{--ledge:120px}
+ .counter.desk.testimony button.mat{height:82%;margin-bottom:0}
+}

@@ -88,12 +88,12 @@ function choose(n){
 }
 function customer(){
  if(g.visits>=g.limit)return evening()
- if(witness())return
+ lineUp();if(witness())return
  const stock=g.stock.filter(i=>!i.due&&!i.ready&&!i.show&&!i.keep)
  const first=g.day===1&&g.visits===0
  const memory=specialLot();const sale=stock.length&&(!memory||g.stock.length>=cap())&&!first&&(g.cash<130||g.stock.length>=cap()||g.visits===1||rnd(100)<42)
  const i=memory&&!sale?item(memory.id):first?Object.assign(item(1,0),{fake:false,stolen:false,c:2,r:1,err:0}):sale?(stock.find(x=>x.uid===g.featured)||pick(stock)):item()
- const who=memory&&!sale?memory.who:first?1:rnd(50),t=first?0:(who*7+Math.floor(who/4))%12
+ const who=g.line[g.visits],t=first?0:(who*7+Math.floor(who/4))%12
  const loan=!sale&&!first&&(memory?memory.type===0:rnd(5)===0)
  const fair=market(i),real=value(i),rel=g.friends[who]||0
  const wiggle=g.sk[2]*.018+clamp(rel,-4,5)*.012+(1-g.mode)*.05
@@ -110,7 +110,7 @@ function customer(){
 
 function bargain(a){
  const c=g.c,i=c.i
- if(!c.sale&&a>c.price||c.sale&&a<c.price)return inform('이미 손님이 더 유리한 가격을 제안했습니다. 그대로 수락하거나 가격을 조정하세요.')
+ if(!c.sale&&a>c.price||c.sale&&a<c.price)return inform('이미 손님이 더 유리한 가격을 제안했습니다. 상대 가격으로 돌리거나 금액판을 수정하세요.')
  if(!c.sale&&(g.cash<a||g.stock.length>=cap()))return inform(g.cash<a?'현금이 부족합니다.':'진열장이 가득 찼습니다. 재고를 먼저 정리하세요.')
  if(a!==c.price&&(c.sale&&a>=c.price&&c.last!=null&&a>=c.last||!c.sale&&a<=c.price&&c.last!=null&&a<=c.last))return inform('같은 조건입니다. 한 발 양보하거나 손님의 제안을 받으세요.')
  c.last=a;c.turn++;if(detect(c,a))return
