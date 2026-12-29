@@ -51,3 +51,16 @@ main.lv0:not(.hall){--room:url(front0.webp)}main.lv1:not(.hall){--room:url(front
 }
 
 @media(max-width:850px){.shopfront .desk .tray{gap:3px;width:100%;margin-bottom:14px}.shopfront .tray button{white-space:nowrap;font-size:clamp(11px,3vw,13px);padding:6px 3px}}
+
+.bills.tier0{background:url(pieces/cash0.webp) center/contain no-repeat}
+.bills.tier1{background:url(pieces/cash1.webp) center/contain no-repeat}
+.bills.tier2{background:url(pieces/cash2.webp) center/contain no-repeat}
+.bills.tier3{background:url(pieces/cash3.webp) center/contain no-repeat}
+.ledgerPic.stock{background:url(pieces/menu0.webp) center/contain no-repeat}
+.ledgerPic.shop{background:url(pieces/menu1.webp) center/contain no-repeat}
+.ledgerPic.staff{background:url(pieces/menu2.webp) center/contain no-repeat}
+.ledgerPic.bank{background:url(pieces/menu3.webp) center/contain no-repeat}
+.ledgerPic.book{background:url(pieces/menu4.webp) center/contain no-repeat}
+.ledgerPic.guide{background:url(pieces/menu5.webp) center/contain no-repeat}
+.ledgerPic.stats{background:url(pieces/menu6.webp) center/contain no-repeat}
+.ledgerPic.news{background:url(pieces/menu7.webp) center/contain no-repeat}

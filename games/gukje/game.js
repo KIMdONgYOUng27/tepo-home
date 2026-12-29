@@ -29,7 +29,10 @@ function fx(kind){
  o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.83,t+.06);v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.04,t+.004);v.gain.exponentialRampToValueAtTime(.0001,t+(kind==='tap'?.05:.21));o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+.23)})
 }
 const b=(label,action,cls='',disable=false)=>'<button '+(disable?'disabled':'')+' class="'+cls+'" onclick="'+action+'">'+label+'</button>'
-const sprite=(id,face=false)=>{if(!face&&id>=84)return '<i class="icon import" style="background-position:'+((id-84)%6)*20+'% '+Math.floor((id-84)/6)*20+'%"></i>';if(!face&&id>=72)return '<i class="icon antique" style="background-position:'+(id%4)*100/3+'% '+Math.floor((id-72)/4)*50+'%"></i>';if(!face&&id===1)return '<i aria-hidden="true" class="icon camera"></i>';if(!face&&(id===46||id===47))id=93-id;const n=face?5:6,k=id%(n*n);return '<i aria-hidden="true" class="'+(face?'face':'icon')+'" style="background-image:url('+(face?'clients':'objects')+(id>=n*n?'2':'')+'.webp'+');background-position:'+k%n*100/(n-1)+'% '+Math.floor(k/n)*100/(n-1)+'%"></i>'}
+const sprite=(id,face=false)=>{
+ const url=face?'cast/desk'+id+'.webp':id===1?'camera.webp':'pieces/'+id+'.webp'
+ return '<i aria-hidden="true" class="'+(face?'face':'icon')+'" style="background:url('+url+') center/contain no-repeat"></i>'
+}
 const tepo='<img class="tepo" src="mascot.webp" alt="테포">'
 const has=i=>g.staff.includes(i),cap=()=>8+g.lv*3+4*has(5),visits=()=>4+(g.short?Math.floor(g.lv/2):g.lv)+has(4)+(g.ad?2:0),fee=()=>45+g.lv*28+(g.wages||0)+g.staff.reduce((s,i)=>s+team[i][1],0)*(g.screen==='evening'||g.screen==='auction'?((7-g.day%7)%7):7-(g.day-1)%7)
 function log(msg){g.log.unshift('D'+g.day+'　'+msg);g.log.length=Math.min(150,g.log.length)}
