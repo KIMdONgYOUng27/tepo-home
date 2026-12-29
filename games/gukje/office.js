@@ -12,11 +12,11 @@ function crew(k=0){
  popup('인력 사무소 · '+g.staff.length+' / '+(1+g.lv),'<div class="duo"><div class="shelf crew">'+team.map(([t],n)=>b(sprite(n+25,true)+'<span>'+t+(has(n)?' ✓':'')+'</span>','crew('+n+')',n===k?'chosen':'')).join('')+'</div><div>'+sprite(k+25,true)+'<h2>'+workers[k]+' · '+name+'</h2><p class="stars">'+'★'.repeat(stars(k))+'☆'.repeat(3-stars(k))+'　경험 '+(g.xp?.[k]||0)+'</p><p>'+skill+'</p><p>일급 '+won(wage)+' · 7일 급여 '+won(wage*7)+'<br>계약금 '+won(wage*2)+'</p>'+b(on?'계약 해지':'고용하기','hire('+k+')','gold',on?g.joined?.[k]===g.day||k===5&&g.stock.length>cap()-4:g.staff.length>g.lv||g.cash<wage*2)+'<p>영업일마다 경험 +1 · 4점마다 승급. 당일 해지 불가.</p></div></div>')
 }
 function hub(){
- popup(shops[g.lv]+' · 운영 수첩','<div class="tiles">'+Object.entries(menuNames).map(([k,t])=>b(ledgerIcon(k)+t+'<small>'+({stock:g.stock.length+' / '+cap(),staff:g.staff.length+' / '+(g.lv+1),bank:won(g.cash),shop:shops[g.lv],book:'기록 '+g.files,stats:'일 · 주 · 월',news:g.day+'일자',guide:'이용 안내'})[k]+'</small>',"manage('"+k+"')")).join('')+'</div>')
+ popup(shops[g.lv]+' · 운영 수첩','<div class="tiles">'+Object.entries(menuNames).map(([k,t])=>b('<i class="ledgerPic '+k+'"></i>'+t+'<small>'+({stock:g.stock.length+' / '+cap(),staff:g.staff.length+' / '+(g.lv+1),bank:won(g.cash),shop:shops[g.lv],book:'기록 '+g.files,stats:'일 · 주 · 월',news:g.day+'일자',guide:'이용 안내'})[k]+'</small>',"manage('"+k+"')")).join('')+'</div>')
 }
 function hud(){
  if(g.screen==='auction'&&g.lot.live)return '<header>부산항 경매장　·　보유 '+won(g.cash)+'</header>'
- return '<header>'+tepo+'<strong>'+shops[g.lv]+'</strong>'+b('운영 수첩','hub()')+b('재고 '+g.stock.length+'/'+cap(),"manage('stock')")+b('신문','paper()')+'<span>평판 '+g.rep+'</span><b>'+won(g.cash)+'</b><span>'+g.day+(g.endless?'':' / '+days())+'일</span>'+b(muted?'음소거':'소리','toggle()')+'</header>'
+ return '<header>'+tepo+'<strong>'+shops[g.lv]+'</strong>'+b('운영 수첩','hub()')+b('재고 '+g.stock.length+'/'+cap(),"manage('stock')")+b('신문','paper()')+'<span>평판 '+g.rep+'</span><b>'+won(g.cash)+'</b><span>'+g.day+'일 차</span>'+b(muted?'음소거':'소리','toggle()')+'</header>'
 }
 function post(delta,reason){
  const kind=/대출|상환|공동 구매/.test(reason)&&!reason.includes('담보')?'은행':/담보|도매|매입|판매|낙찰|반환|가족 회수/.test(reason)?'거래':/복원|감정|수리|분석|위조/.test(reason)?'작업':/증설|계약금|임대료|급여|전단지|교육/.test(reason)?'운영':'사건'

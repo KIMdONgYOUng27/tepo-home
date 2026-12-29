@@ -4,9 +4,38 @@ const chapters=()=>g.short?story.map((a,n)=>[n+1,...a.slice(1)]):story
 const rentGoal=()=>g.short?900:1500
 const soloGoal=()=>g.short?2200:4000
 const growth=()=>g.short?[140,270,440,680,950]:[190,460,950,1860,3400]
+function contractState(){
+ const net=g.cash-g.debt, proofs=new Set(g.proofs||[]).size
+ const common=(!g.short||proofs>=4)&&g.files>=15&&g.rep>=65&&net>=rentGoal()
+ const solo=g.lv>=5&&net>=soloGoal()
+ return {common,solo,net,proofs}
+}
 function goals(){
- const cashLeft=g.cash-g.debt
- return '<div class="goal"><b>27호 계약까지 '+Math.max(0,days()-g.day)+'일 · '+(g.day<6?'사라진 물건':g.day<12?'두 개의 직인':g.day<18?'누가 팔았나':'열쇠의 주인')+'</b><br>공동 임차　기록 '+g.files+'/15 · 평판 '+g.rep+'/65 · 순현금 '+won(cashLeft)+' / '+won(rentGoal())+'<br>단독 계약　점포 '+g.lv+'/5 · 순현금 목표 '+won(soloGoal())+'</div>'
+ if(g.endless)return '<div class="goal">계약 완료 · 자유 영업 중</div>'
+ const {common,solo,net,proofs}=contractState()
+ const tick=(v,n)=>'<span class="'+(v>=n?'good':'')+'">'+(v>=n?'✓ ':'')+v+' / '+n+'</span>'
+ return '<div class="goal"><b>27호 계약 · '+(common||solo?'오늘 결산에서 서명 가능':'기한 없음 · 둘 중 한 가지 달성')+'</b><br>순현금 '+won(net)+' (보유금 − 대출)<br>공동 임차　'+(g.short?'증거 '+tick(proofs,4)+' · ':'')+'기록 '+tick(g.files,15)+' · 평판 '+tick(g.rep,65)+' · '+won(rentGoal())+' 이상<br>단독 계약　점포 '+tick(g.lv+1,6)+' · '+won(soloGoal())+' 이상</div>'
+}
+function contracts(){
+ if(g.endless||g.screen!=='evening')return
+ const {common,solo}=contractState()
+ popup('27호 계약서',goals()+'<p>공동 임차는 주인을 잃은 물건을 골목 상인들과 함께 보관합니다. 단독 계약은 테포의 이름으로 가게를 인수합니다.</p>'+actions(b('공동 임차 서명','signLease(0)','gold',!common),b('단독 계약 서명','signLease(1)','gold',!solo),b('나중에 결정','closeDlg()'))+'<p>서명하면 결말을 봅니다. 이후에도 영업을 이어갈 수 있습니다.</p>'+(!common&&!solo&&g.day>=days()?b('계약 포기…','retireShop()','red'):''))
+}
+function signLease(n){
+ const {common,solo}=contractState()
+ if(g.endless||g.screen!=='evening'||!(n===0?common:n===1&&solo))return
+ dlg.close();finish(n)
+}
+function retireShop(){
+ if(g.screen!=='evening'||g.day<days()||g.endless)return
+ popup('계약 포기','<p>27호를 떠나 지금까지의 행적으로 결말을 볼까요?</p>'+actions(b('가게를 떠난다','dlg.close();finish(g.rep>=65?2:worth()>4000?3:4)','red'),b('계속 준비한다','closeDlg()')))
+}
+function proofDay(){
+ if(!g.short||g.endless)return
+ if(evidence[g.day])return g.day
+ if(g.day<=days())return
+ const missing=Object.keys(evidence).map(Number).filter(d=>!g.proofs?.includes(d))
+ return missing[(g.day-days()-1)%missing.length]
 }
 const eye=['처음 사는 손님','시세를 아는 손님','감별에 능한 손님']
 function prepareBuyer(c){
@@ -79,10 +108,10 @@ const evidence={
  20:[1,43,'할머니가 맡긴 가게 열쇠예요. 지금 자물쇠와 맞을까요?', '열쇠가 돌아갔다. 서랍 가득 원래 주인들의 서명이 있었다.',0]
 }
 function witness(){
- if(!g.short||g.endless||g.visits!==0||!evidence[g.day])return false
- const [who,id,said,note,type]=evidence[g.day]
+ if(!g.short||g.endless||g.visits!==0||!proofDay())return false
+ const [who,id,said,note,type]=evidence[proofDay()]
  const i=Object.assign(item(id,0),{fake:type===1,stolen:type===2,c:2})
- g.c={who,i,said,note,t:9,left:1,witness:true}
+ g.c={who,i,said,note,proofId:proofDay(),t:9,left:1,witness:true}
  g.screen='trade';fx('bell');render();return true
 }
 function witnessScene(){
@@ -91,12 +120,12 @@ function witnessScene(){
 }
 function archiveProof(ok){
  if(!g.c.witness||g.screen!=='trade'||ok&&!g.c.i.cert)return
- if(ok){(g.proofs??=[]).push(g.day);g.files+=2;rep(2)}
+ if(ok){(g.proofs??=[]).push(g.c.proofId||g.day);g.files+=2;rep(2)}
  result(ok?'증거 봉인':'증언 보류',ok?'기록 +2 · 평판 +2':'',ok?g.c.note:'증거를 남기지 못했다. 물건은 주인에게 돌아갔다.')
 }
 function followUp(){
  if(!g.short||g.endless)return ''
  if(g.day===22)return '확보한 증거 '+(g.proofs||[]).length+'/6 · '+((g.proofs||[]).length>=4?'네 건 이상의 증거로 상인회가 공동 보증금 30만 원을 지원합니다.':'공동 보증금 지원에는 증거 네 건이 필요합니다.')+'<br>'
- if(evidence[g.day-1])return (g.proofs?.includes(g.day-1)?'어제의 증거 · '+evidence[g.day-1][3]:'어제 증언은 기록에 남지 않았다. 증인 없이 협상해야 한다.')+'<br>'
+ if(evidence[g.day-1])return (g.proofs?.includes(g.day-1)?'어제의 증거 · '+evidence[g.day-1][3]:'어제 증언은 기록에 남지 않았다. 마지막 이야기 뒤에 다시 신청할 수 있다.')+'<br>'
  return ''
 }

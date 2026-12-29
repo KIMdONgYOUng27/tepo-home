@@ -73,7 +73,7 @@ function morning(silent=false){
  if(g.day%7===1&&g.day>1&&has(9))g.files++
  if(!silent)render()
 }
-const chapter=()=>chapters().find(e=>e[0]===g.day&&g.storyDay!==g.day)
+const chapter=()=>(!g.endless||g.screen==='chapter')&&chapters().find(e=>e[0]===g.day&&g.storyDay!==g.day)
 function openDay(){
  if(chapter()){g.screen='chapter';return render()}
  if(g.day%3===0&&g.marketDay!==g.day){g.screen='event';g.host=rnd(50);g.event=marketEvent();return render()}
@@ -155,10 +155,6 @@ function evening(){
 }
 function sleep(){
  if(g.cash<0)return inform('적자입니다. 재고를 처분하거나 은행에서 대출을 신청하세요.')
- if(g.day===days()&&!g.endless){
- const teamEnd=g.flags[days()]===0
- return finish(teamEnd&&g.rep>=65&&g.files>=15&&g.cash-g.debt>=rentGoal()?0:!teamEnd&&g.lv===5&&g.cash-g.debt>=soloGoal()?1:g.rep>=65?2:worth()>4000?3:4)
- }
  g.day++;morning()
 }
 function finish(id){g.end=id;g.screen='end';render()}

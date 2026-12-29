@@ -149,7 +149,7 @@ function lineUp(){
  if(g.screen==='trade'&&g.c)g.line[g.visits]=g.c.who
  const special=specialLot(2)
  if(g.day===1)g.line[0]=1
- else if(g.short&&!g.endless&&evidence[g.day])g.line[0]=evidence[g.day][0]
+ else if(proofDay())g.line[0]=evidence[proofDay()][0]
  if(special&&(!g.c||g.visits!==2||g.screen!=='trade'))g.line[2]=special.who
  for(let n=0;n<g.limit;n++){
   if(g.line[n]!=null)continue
@@ -162,5 +162,5 @@ function guest(who,full=false){
 function waitingRoom(){
  lineUp();save()
  const group=g.line.slice(g.visits+1,Math.min(g.limit,g.visits+4))
- return group.length?'<div class="waitingRoom" aria-label="다음 손님 순서">'+group.map(who=>guest(who,true)).join('')+'</div>':''
+ return '<div class="waitingRoom" aria-label="다음 손님 순서">'+group.map(who=>'<i>'+guest(who,true)+'</i>').join('')+'<em></em></div>'
 }

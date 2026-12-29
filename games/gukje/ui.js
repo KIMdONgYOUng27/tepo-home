@@ -28,7 +28,7 @@ function manage(t){
 function toggle(){muted=!muted;localStorage.setItem(local+'mute',+muted);render()}
 function landing(){
  root.className='front'
- root.innerHTML='<section class="start"><div>'+tepo+'<small>1998　 부산 중구 · 국제시장</small><h1><span>테포의</span>국제전당포</h1><p>할머니의 가게를 물려받은 첫날.<br>계약 만료까지 22일. 사라진 물건의 주인을 찾아라.</p>'+actions(g?b(g.day+'일 차 이어하기','render()','gold'):'',b(g?'새로 시작':'가게 문 열기','start(1)',g?'':'gold'),b('난이도 선택','levels()'))+'</div></section>'
+ root.innerHTML='<section class="start"><div>'+tepo+'<small>1998　 부산 중구 · 국제시장</small><h1><span>테포의</span>국제전당포</h1><p>할머니의 가게를 물려받은 첫날.<br>사라진 물건의 주인을 찾거나, 가게를 키워 27호를 인수하세요.</p>'+actions(g?b(g.day+'일 차 이어하기','render()','gold'):'',b(g?'새로 시작':'가게 문 열기','start(1)',g?'':'gold'),b('난이도 선택','levels()'))+'</div></section>'
 }
 function levels(){popup('첫 영업 준비','<p>초기 현금과 위조품 빈도, 협상 난도가 달라집니다.</p>'+actions(...['여유 · 130만','보통 · 85만','고수 · 57만'].map((t,i)=>b(t,'dlg.close();start('+i+')',i===1?'gold':''))))}
 function scene(who,kicker,name,text,buttons,side=''){
@@ -78,7 +78,7 @@ function render(){
  case 'decision':html=scene(g.c.who,'중재인 · 오늘 '+quota(12)+'회 가능',g.c.pending.reason==='agree'?'합의 '+won(g.c.pending.a):g.c.pending.reason==='caught'?'가품을 눈치챘습니다':'손님이 일어섭니다','중재인을 쓰면 이번 상담에서 한 번 더 제안할 수 있습니다.',actions(b('그대로 진행','decide(false)'),b('중재인 부르기','decide(true)','gold')));break
  case 'trade':html=trade();break
  case 'result':html=scene(g.c.who,title(g.c.i),g.receipt[0]+'　'+g.receipt[1],g.receipt[2],g.visits>=g.limit?b('정산하기','customer()','gold'):next);break
- case 'evening':html=scene(-1,'저녁 결산　/　'+g.day+'일','오늘의 현금 흐름',won(g.cash-g.opening)+'<br>재고 '+g.stock.length+'칸 · 보유 현금 '+won(g.cash)+'<br>장부 기록 '+g.files+' · 거래 누적 '+g.done+'건<br>'+(g.day%7===0?'임대료와 급여를 정산했습니다.':'다음 정산까지 '+(7-g.day%7)+'일')+'<br>'+(g.cash<0?'자금 부족 · 재고 또는 은행을 확인하세요.':''),actions(b('경매 도록','saleRoom()','',g.auctioned),b('통계','report()'),b('재고 · 출품',"manage('stock')"),b(g.day===days()?'계약 결과':'다음 날','sleep()','gold'),g.cash<0?b('폐업','finish(5)','red'):''));break
+ case 'evening':html=scene(-1,'저녁 결산　/　'+g.day+'일','오늘의 현금 흐름',won(g.cash-g.opening)+'<br>재고 '+g.stock.length+'칸 · 보유 현금 '+won(g.cash)+'<br>장부 기록 '+g.files+' · 거래 누적 '+g.done+'건<br>'+(g.day%7===0?'임대료와 급여를 정산했습니다.':'다음 정산까지 '+(7-g.day%7)+'일')+'<br>'+(g.cash<0?'자금 부족 · 재고 또는 은행을 확인하세요.':'')+goals(),actions(b('경매 도록','saleRoom()','',g.auctioned),b('통계','report()'),b('재고 · 출품',"manage('stock')"),g.endless?'':b(contractState().common||contractState().solo?'계약 가능 · 결말 보기':'계약 조건','contracts()','gold'),b('다음 날','sleep()','gold'),g.cash<0?b('폐업','finish(5)','red'):''));break
  case 'auction':{if(g.lot.live){html=rostrum();break}const a=g.lot;html=scene(a.other,a.j<0?'입찰 경매':'위탁 경매 · 더 부르면 유찰 위험',title(a.i),'<div class="lot">'+sprite(a.i.id)+'</div>시세 '+quote(a.i)+'<br>현재 '+won(a.p)+' · 호가 '+won(a.step),actions(b(a.j<0?'응찰':'더 부르기','bid(false)','gold',a.j<0&&g.cash<a.p+a.step),b(a.j<0?'포기':'낙찰 확정','bid(true)')));break}
  case 'end':html=scene(-1,'결말 '+(g.end+1)+' / 6',endings[g.end][0],endings[g.end][1]+'<br><br>거래 '+g.done+'건 · 기록 '+g.files+' · 평판 '+g.rep,actions(g.end===5?'':b('무한 영업','g.endless=true;g.day++;morning()','gold'),b('처음으로','landing()')));break
  }

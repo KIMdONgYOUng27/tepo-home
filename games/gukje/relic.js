@@ -75,11 +75,11 @@ const memories=[
 ]
 memories.push('향로 뚜껑 사이에 우리 집 상호가 있어요.','옥룡을 반으로 갈라 갖기로 했죠.','바닷물에 비치면 뒷무늬가 보여요.','잠수부가 올린 투구예요.','말발굽 안에 도공의 이름이 있어요.','찻집에 있던 마지막 주자였어요.','유리 상자에 있던 금관 장식입니다.','소리가 멎자 공방도 문을 닫았어요.','혼례를 미루고 이걸 맡기러 왔어요.','한 짝을 다시 찾느라 10년이 걸렸어요.','이 나비를 달고 어머니는 배를 타셨어요.','실 한 올씩 언니가 직접 꼬았어요.')
 function specialLot(visit=g.visits){
- if(g.short&&!g.endless&&visit===2){
+ if(g.short&&!g.endless&&g.day<=days()&&visit===2){
  const id=g.day%2?72+Math.floor(g.day/2):(g.day*7)%72
  return {id,who:(id*17+4)%50,type:g.day>=20?3:(g.day+1)%4}
  }
- if(g.endless||g.day>120||visit!==2||g.day%5===1||g.day%5===3)return
+ if(g.short||g.endless||g.day>120||visit!==2||g.day%5===1||g.day%5===3)return
  const id=3*Math.floor((g.day-1)/5)+[2,-1,0,-1,1][g.day%5]
  return {id,who:(id*17+4)%50,type:id%4}
 }
