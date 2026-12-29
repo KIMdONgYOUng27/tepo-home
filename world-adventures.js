@@ -55,29 +55,107 @@
   }
   function arcadeRoom(){
     scene('<section class="arcade-room"><img class="arcade-interior" src="assets/arcade-interior-paper-v27.png" alt="먹선과 수채화로 그린 밝은 오락실. 청록색 창틀과 테라코타 바닥, 중앙의 특별한 오락기 한 대"><header class="arcade-heading"><h2 id="adventure-title">테포 오락실</h2></header><button class="sacred-machine" aria-label="빛나는 오락기 살펴보기"><span>불빛에 다가가기</span></button></section>','room-scene-view');
-    dialog.querySelector('.sacred-machine').onclick=()=>{
-      const card=document.createElement('section');card.className='game-invitation';card.setAttribute('aria-label','게임 시작 확인');
-      card.innerHTML='<p class="chapter-label">테포의 작은 오락실</p><h3>테포 · 파도를 지켜라</h3><p>게임을 하시겠습니까?</p><small>시작을 누르면 게임 파일을 불러와요.</small><div class="adventure-actions"></div>';
-      dialog.querySelector('.sacred-machine').disabled=true;dialog.append(card);
-      button('예, 게임 시작',()=>{if(busy)return;busy=true;window.TEPO_AUDIO?.play('game_enter');card.remove();dialog.querySelector('.arcade-room').classList.add('entering-machine');later(startGame,650);},card.querySelector('.adventure-actions'));
-      button('아니요',()=>{card.remove();dialog.querySelector('.sacred-machine').disabled=false;dialog.querySelector('.sacred-machine').focus();},card.querySelector('.adventure-actions'));
-      card.querySelector('button').focus();
+    dialog.querySelector('.sacred-machine').onclick=picker;
+  }
+  const games=[
+    ['shorekeeper','테포 서바이벌','파도를 지켜라','액션 생존','from=arcade&v=18&audio=38'],
+    ['gukje','국제전당포','1998년 부산 국제시장','협상 경영','v=12'],
+    ['two-seats','두 자리','테포의 마지막 식당','아포칼립스','from=arcade']
+  ];
+  let selected=0;
+  function picker(){
+    scene(`<section class="cab">
+      <div class="cab-sign" id="adventure-title">테포 오락실</div>
+      <div class="cab-glass">
+        <div class="cab-tv"><img alt=""><span></span></div>
+        <div class="cab-list"><strong>게임 선택</strong>${games.map((g,i)=>`<button data-sound="none"><small>0${i+1}　${g[3]}</small>${g[1]}</button>`).join('')}</div>
+      </div>
+      <div class="cab-deck">
+        <button class="cab-stick" aria-label="조이스틱 위아래로 움직이기" data-sound="none"><i></i></button>
+        <div class="cab-arrows"><button aria-label="이전 게임" data-sound="none">▲</button><button aria-label="다음 게임" data-sound="none">▼</button></div>
+        <button class="cab-back" data-sound="none">뒤로</button><button class="cab-go" data-sound="none">시작</button>
+      </div>
+      <div class="cab-tip">↑ ↓ 선택　 ·　 Enter 시작　 ·　 Esc 뒤로</div>
+    </section>`,'cabinet-scene');
+    const q=s=>dialog.querySelector(s),rows=[...dialog.querySelectorAll('.cab-list button')],stick=q('.cab-stick');
+    function show(step){
+      selected=(selected+step+games.length)%games.length;
+      const [id,title,sub]=games[selected];
+      rows.forEach((r,i)=>r.setAttribute('aria-pressed',i===selected));
+      q('.cab-tv img').src='assets/cab-'+id+'.webp';
+      q('.cab-tv img').alt=title+' 미리보기';
+      q('.cab-tv span').textContent=sub;
+      if(!step)return;
+      window.TEPO_AUDIO?.play('ui_click');
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+        const lever=stick.firstElementChild;
+        lever.getAnimations().forEach(a=>a.cancel());
+        lever.animate([{transform:'none'},{transform:'rotate('+(-Math.sign(step)*27)+'deg) translateY('+Math.sign(step)*10+'px)',offset:.35},{transform:'none'}],{duration:230});
+      }
+    }
+    function back(){window.TEPO_AUDIO?.play('ui_back');arcadeRoom();q('.sacred-machine').focus();}
+    function go(){if(busy)return;busy=true;window.TEPO_AUDIO?.play('game_enter');q('.cab-go').classList.add('pressed');later(startGame,145);}
+    rows.forEach((r,i)=>r.onclick=()=>show(i-selected));
+    q('.cab-back').onclick=back;q('.cab-go').onclick=go;
+    q('.cab-arrows button').onclick=()=>show(-1);q('.cab-arrows button:last-child').onclick=()=>show(1);
+    let y;
+    stick.onpointerdown=e=>{y=e.clientY;stick.setPointerCapture(e.pointerId);};
+    stick.onpointermove=e=>{if(stick.hasPointerCapture(e.pointerId)&&Math.abs(e.clientY-y)>23){show(Math.sign(e.clientY-y));y=e.clientY;stick.dataset.moved='1';}};
+    stick.onpointerup=e=>{if(!stick.dataset.moved)show(e.clientY<stick.getBoundingClientRect().top+stick.offsetHeight/2?-1:1);delete stick.dataset.moved;};
+    stick.onpointercancel=()=>delete stick.dataset.moved;
+    stick.onclick=e=>{if(!e.detail)show(1);};
+    q('.cab').onkeydown=e=>{
+      const dir={ArrowUp:-1,ArrowDown:1,w:-1,s:1}[e.key];
+      if(dir){e.preventDefault();show(dir);q('.cab-go').focus();}
+      else if(e.key==='Enter'&&!e.target.matches('.cab-back')){e.preventDefault();go();}
     };
+    show(0);q('.cab-go').focus();
+  }
+  async function returnToPicker(){
+    if(document.fullscreenElement)try{await document.exitFullscreen();}catch{}
+    if(dialog.open&&frame)picker();
   }
   function startGame(){
-    scene('<section class="game-player"><header><h2 id="adventure-title">테포 · 파도를 지켜라</h2><div><button class="game-fullscreen">전체화면</button><button class="game-exit">종료하고 오락실로</button></div></header><div class="game-stage"><div class="game-loading" role="status"><span class="game-loader"></span><p>오락기에 불을 켜는 중…</p><progress max="100"></progress><button class="game-retry" hidden>다시 시도</button></div></div></section>','game-scene');
+    const [id,title,,,query]=games[selected];
+    scene(`<section class="game-player"><div class="game-stage"><div class="game-loading" role="status"><span class="game-loader"></span><p>오락기에 불을 켜는 중…</p><progress max="100"></progress><button class="game-retry" hidden>다시 시도</button></div></div>
+      <div class="cab-tools"><button aria-label="오락기 메뉴" aria-expanded="false">☰</button>
+      <div hidden><strong id="adventure-title">${title}</strong><button class="game-fullscreen">전체화면</button><button class="game-exit">오락실로</button><button data-tool=".world-bag-toggle">가방</button><button data-tool=".radio-toggle">무전</button><button data-tool=".world-audio-toggle">소리 설정</button></div></div></section>`,'game-scene');
     dialog.querySelector('.adventure-close').hidden=true;
-    const stage=dialog.querySelector('.game-stage'),loading=dialog.querySelector('.game-loading');
-    const fail=message=>{window.TEPO_AUDIO?.play('error');loading.hidden=false;loading.querySelector('p').textContent=message;loading.querySelector('.game-loader').hidden=true;loading.querySelector('progress').hidden=true;loading.querySelector('.game-retry').hidden=false;};
-    frame=document.createElement('iframe');frame.title='테포 · 파도를 지켜라 게임';frame.allow='autoplay; fullscreen; gamepad';frame.allowFullscreen=true;frame.src='games/shorekeeper/index.html?from=arcade&v=18&audio=38';stage.prepend(frame);
-    frame.addEventListener('load',()=>frame?.contentWindow.postMessage({type:'tepo-game-status-request'},location.origin));
-    frame.addEventListener('error',()=>fail('게임을 불러오지 못했어. 다시 시도해 줘.'));
-    gameTimer=setTimeout(()=>fail('로딩이 오래 걸리고 있어. 조금 더 기다리거나 다시 시도해 줘.'),90000);
-    dialog.querySelector('.game-retry').onclick=startGame;
-    dialog.querySelector('.game-exit').onclick=async()=>{if(document.fullscreenElement)try{await document.exitFullscreen();}catch{}arcadeRoom();};
-    dialog.querySelector('.game-fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await dialog.querySelector('.game-player').requestFullscreen();}catch{dialog.querySelector('.game-fullscreen').textContent='브라우저 전체화면을 이용해 줘';}frame?.focus();};
-    stage.onclick=()=>frame?.focus();
+    const q=s=>dialog.querySelector(s),stage=q('.game-stage'),loading=q('.game-loading'),toggle=q('.cab-tools button'),panel=q('.cab-tools div'),full=q('.game-fullscreen');
+    function menu(open){
+      panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'×':'☰';
+      if(open){
+        if(id==='shorekeeper')frame.contentDocument?.querySelector('#pause:not([hidden])')?.click();
+        panel.querySelectorAll('[data-tool]').forEach(b=>b.hidden=!q(b.dataset.tool));
+        full.textContent=document.fullscreenElement?'전체화면 종료':'전체화면';
+      }else frame?.focus();
+    }
+    toggle.onclick=()=>menu(panel.hidden);
+    panel.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{menu(false);q(b.dataset.tool)?.click();});
+    q('.game-exit').onclick=returnToPicker;
+    full.onclick=async()=>{try{
+      if(document.fullscreenElement)await document.exitFullscreen();
+      else await q('.game-player').requestFullscreen();
+      menu(false);
+    }catch{full.textContent='전체화면 미지원';}};
+    const current=frame=document.createElement('iframe');
+    function fail(){
+      if(current!==frame)return;
+      clearTimeout(gameTimer);loading.hidden=false;loading.querySelector('p').textContent='게임을 불러오지 못했어요.';
+      loading.querySelector('.game-loader').hidden=true;loading.querySelector('progress').hidden=true;q('.game-retry').hidden=false;
+    }
+    current.title=title;current.allow='autoplay; fullscreen; gamepad';
+    current.onload=()=>{
+      if(frame!==current)return;
+      if(id==='shorekeeper')current.contentWindow.postMessage({type:'tepo-game-status-request'},location.origin);
+      else if(current.contentDocument?.body?.children.length){clearTimeout(gameTimer);loading.hidden=true;current.focus();}
+      else fail();
+    };
+    current.onerror=fail;current.src='games/'+id+'/index.html?'+query;
+    gameTimer=setTimeout(fail,90000);q('.game-retry').onclick=startGame;
+    stage.prepend(current);
   }
+
   addEventListener('message',event=>{
     if(!frame||event.origin!==location.origin||event.source!==frame.contentWindow)return;
     const data=event.data;if(!data||data.type!=='tepo-game')return;
@@ -85,8 +163,13 @@
     if(data.status==='ready'){clearTimeout(gameTimer);loading.hidden=true;frame.focus();}
     if(data.status==='progress'){loading.querySelector('p').textContent='파도를 불러오는 중… '+(data.percent||0)+'%';loading.querySelector('progress').value=data.percent||0;}
     if(data.status==='error'){clearTimeout(gameTimer);loading.querySelector('p').textContent='게임을 불러오지 못했어. 다시 시도해 줘.';loading.querySelector('.game-loader').hidden=true;loading.querySelector('progress').hidden=true;loading.querySelector('.game-retry').hidden=false;}
-    if(data.status==='exit')arcadeRoom();
+    if(data.status==='exit')returnToPicker();
   });
-  dialog.addEventListener('cancel',event=>{if(frame){event.preventDefault();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});arcadeRoom();}else{event.preventDefault();leaveArcade();}});dialog.addEventListener('close',()=>{cleanup();dialog.replaceChildren();opener?.focus({preventScroll:true});});
+  dialog.addEventListener('cancel',event=>{
+    event.preventDefault();
+    if(frame)dialog.querySelector('.cab-tools button').click();
+    else if(dialog.querySelector('.cab'))dialog.querySelector('.cab-back').click();
+    else leaveArcade();
+  });dialog.addEventListener('close',()=>{cleanup();dialog.replaceChildren();opener?.focus({preventScroll:true});});
   window.TEPO_WORLD={open(place,from){opener=from;arcade();if(!dialog.open)dialog.showModal();dialog.querySelector('button:not([hidden])')?.focus();}};
 })();

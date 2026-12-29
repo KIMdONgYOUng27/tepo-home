@@ -1,0 +1,61 @@
+@font-face{font-family:CabJua;src:url(games/gukje/fonts/Jua-Regular.ttf)}
+dialog.world-adventure:is(.cabinet-scene,.game-scene)[open]{
+ position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;display:grid;place-items:center;background:#081619;font:normal 18px CabJua,sans-serif
+}
+dialog.world-adventure:is(.cabinet-scene,.game-scene) :is(.adventure-close,.world-bag-toggle,.radio-toggle,.world-audio-toggle,[hidden]){display:none!important}
+dialog.world-adventure.cabinet-scene[open]{background:linear-gradient(#16242f9c,#091c21d9),url(assets/arcade-interior-paper-v27.png) center/cover}
+.cab,.cab *,.cab-tools *{box-sizing:border-box}
+.cab{
+ width:min(94vw,124dvh,1050px);container-type:inline-size;color:#ffeccd;padding:clamp(6px,1.3vmin,14px);
+ border:4px solid #10232a;border-radius:24px 24px 12px 12px;
+ background:linear-gradient(100deg,#236770,#399592 40%,#145560);box-shadow:0 12px #12282d,0 22px 68px #0009,inset 0 3px #9ae1cb,inset 0 -6px #123b42;
+}
+.cab-sign,.cab-deck,.cab-tip,.cab-list,.cab-arrows{display:flex;align-items:center;justify-content:center}
+.cab-sign{border:solid .45cqw #422a21;border-radius:12px;background:linear-gradient(#ffe998,#ffd273);color:#b13f27;box-shadow:inset 0 0 12px #d87927,0 4px #103c40;text-shadow:0 2px #fff2c0;gap:4cqw;font-size:4.3cqw;line-height:1.5;letter-spacing:.1em}
+.cab-sign:before,.cab-sign:after{content:"";background:repeating-linear-gradient(-60deg,#c74930 0 1cqw,transparent 1cqw 1.6cqw);width:14cqw;height:2.6cqw}
+.cab-glass{display:grid;grid-template-columns:1.75fr 1fr;align-items:center;gap:2.3cqw;padding:2.4cqw;margin:1.5cqw 0;border:1cqw solid #27343c;border-radius:3cqw;background:radial-gradient(at top left,#164653,#081c2a 75%);box-shadow:inset 0 4px 15px black,0 3px #75bfb2,0 -3px #0b282e}
+.cab-tv{text-align:center;position:relative;font-size:2.2cqw;color:#ffdf89}
+.cab-tv img{width:100%;aspect-ratio:16/9;display:block;border-radius:2cqw;box-shadow:0 0 0 4px #07131c,0 0 18px #4bd6d533;margin:0 0 1.4cqw}
+.cab-tv:after{content:"";position:absolute;inset:0 0 5cqw;background:repeating-linear-gradient(transparent 0 3px,#06162222 3px 4px);pointer-events:none}
+.cab-list,.cab-arrows{flex-direction:column;gap:1cqw}
+.cab-list strong{color:#79dfca;letter-spacing:.22em;font-size:2cqw;font-weight:400}
+.cab button,.cab-tools button{font:inherit;cursor:pointer;touch-action:manipulation;color:inherit;border:0;padding:0;margin:0;min-width:0;min-height:0}
+.cab button:focus-visible,.cab-tools button:focus-visible{outline:3px dashed white;outline-offset:3px}
+.cab-list button{position:relative;background:#18394a;color:#d2eeee;width:100%;border-radius:1cqw;text-align:left;padding:1cqw 1cqw 1cqw 5cqw;font-size:3cqw;line-height:1.15;box-shadow:0 .5cqw #030f17}
+.cab-list small{display:block;font-size:1.75cqw;opacity:.82}
+.cab-list button[aria-pressed=true]{color:#392417;background:#ffcf61;box-shadow:0 .5cqw #b4642e,inset 0 .33cqw #fff1af}
+.cab-list button[aria-pressed=true]:before{content:"▶";position:absolute;left:1.5cqw;top:32%;font-size:2.5cqw;color:#a43c22}
+.cab-deck{background:linear-gradient(#327b80,#174450);border-top:3px solid #82cac1;border-bottom:4px solid #092c39;border-radius:10px;gap:2cqw;padding:1cqw 6cqw 2cqw}
+.cab-deck button:not(.cab-stick){background:linear-gradient(150deg,#fff3c4,#f0bb69);border:.4cqw solid #15232b;box-shadow:inset 0 .4cqw #fff7,.1cqw .65cqw #8a512e,0 1cqw #10222b;color:#312222;border-radius:50%;width:9cqw;height:8.4cqw;font-size:2.3cqw}
+.cab-deck .cab-arrows button{width:8cqw;height:4.6cqw;border-radius:1.5cqw}
+.cab-deck .cab-back{margin-left:auto}
+.cab-deck button.cab-go{background:linear-gradient(145deg,#ff7352,#ce362c);color:white;width:12cqw;height:11cqw;font-size:3.2cqw;box-shadow:inset 0 .4cqw #fff5,0 .7cqw #812325,0 1.1cqw #122531}
+.cab-deck button:not(.cab-stick):is(:active,.pressed){transform:translateY(.6cqw);box-shadow:0 .4cqw #122531}
+.cab-deck .cab-stick{width:16cqw;height:12cqw;position:relative;touch-action:none;background:radial-gradient(ellipse 50% 24% at 50% 79%,#07121d 42%,#425462 46% 63%,#0f2028 66% 80%,transparent 83%);user-select:none}
+.cab-stick i{position:absolute;bottom:20%;left:43%;width:14%;height:60%;background:linear-gradient(90deg,#16232b,#fafbf4,#83949d,#1d2734);border-radius:20%;transform-origin:bottom center}
+.cab-stick i:after{content:"";position:absolute;left:50%;top:0;transform:translate(-50%,-50%);width:7cqw;aspect-ratio:1;border-radius:50%;border:.36cqw solid #331922;background:radial-gradient(circle at 32% 22%,#fff6cc 4%,#ff8f68 10%,#ed3823 34%,#9d1920 70%,#540f19)}
+.cab-tip{padding:.9cqw 0 .4cqw;font-size:1.7cqw}
+@media(max-aspect-ratio:4/5){
+ .cab{width:min(95vw,60dvh)}
+ .cab-sign{font-size:7cqw}
+ .cab-glass{grid-template-columns:1fr;gap:1cqw;padding:3cqw}
+ .cab-tv,.cab-list strong,.cab-list small{font-size:4cqw}
+ .cab-list{gap:1.5cqw}
+ .cab-list button{font-size:5.3cqw;padding:2.4cqw 4cqw 2.4cqw 9cqw}
+ .cab-list small{float:right;line-height:1.5}
+ .cab-list button[aria-pressed=true]:before{font-size:4cqw;left:3cqw}
+ .cab-deck{padding:2cqw 4cqw 4cqw;gap:4cqw}
+ .cab-deck button:not(.cab-stick){width:16cqw;height:15cqw;font-size:5cqw}
+ .cab-deck button.cab-go{width:20cqw;height:19cqw}
+ .cab-deck .cab-arrows button{height:10cqw}
+ .cab-deck .cab-stick{width:22cqw;height:24cqw}
+ .cab-stick i:after{width:13cqw}
+ .cab-tip{display:none}
+}
+.game-scene .game-player,.game-scene .game-stage,.game-scene .game-stage iframe{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0}
+.cab-tools{position:absolute;z-index:50;right:env(safe-area-inset-right,0);top:50%;transform:translateY(-50%);display:flex;align-items:center;flex-direction:row-reverse;color:#ffefcd}
+.cab-tools>button{background:#102c3dd9;border:1px solid #ffefcd99;border-radius:12px 0 0 12px;width:35px;height:47px;font-size:21px}
+.cab-tools div{display:grid;text-align:center;gap:6px;background:#12323f;padding:12px;border-radius:12px;box-shadow:0 6px 20px #0006;max-height:94dvh;overflow:auto}
+.cab-tools div button{background:#285562;border-radius:7px;padding:8px 18px}
+.cab-tools div button.game-exit{color:#352425;background:#ffcf61}
+.cab-tools button:hover,.cab button:hover{filter:brightness(1.14)}
