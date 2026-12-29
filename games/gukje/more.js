@@ -10,7 +10,7 @@ function leverage(){
  delete c.last;render()
 }
 function medals(){
- const sets=[['첫 거래부터 천 건까지',g.done,[1,5,10,25,50,100,200,300,500,750,1000]],['감정 도감',Object.keys(g.found).length,[2,5,10,25,50,100,200,350,500,840]],['시장에 남은 기록',g.files,[1,3,5,10,15,20,25,30]],['환매 성공',g.stats[2],[1,3,5,10,20,30,50]],['경매 참가',g.stats[3],[1,3,5,10,20,35,60,90]],['점포 확장',g.lv,[1,2,3,4,5]],['장인',g.rep,[80,100]]]
+ const sets=[['첫 거래부터 천 건까지',g.done,[1,5,10,25,50,100,200,300,500,750,1000]],['감정 도감',Object.keys(g.found).length,[2,5,10,25,50,100,200,350,500,1200]],['시장에 남은 기록',g.files,[1,3,5,10,15,20,25,30]],['환매 성공',g.stats[2],[1,3,5,10,20,30,50]],['경매 참가',g.stats[3],[1,3,5,10,20,35,60,90]],['점포 확장',g.lv,[1,2,3,4,5]],['장인',g.rep,[80,100]]]
  let flags=g.medals??={}
  for(let [label,count,targets] of sets)for(let n of targets)if(count>=n)flags[label+n]=true
  return '<details><summary>수집 배지 '+Object.keys(flags).length+' / 51</summary>'+sets.map(([label,count,targets])=>'<p>'+label+' · 현재 '+count+'<br>'+targets.map(n=>'<span class="'+(flags[label+n]?'badge':'dim')+'">'+n+'</span>').join(' ')+'</p>').join('')+'</details>'

@@ -17,6 +17,8 @@ try{g=JSON.parse(localStorage.getItem(local))
  g.found=Object.fromEntries(Object.keys(g.found).map(k=>[Math.floor(k/72)*84+k%72,true]));g.catalog84=true
  }
 }catch{}
+if(g&&!g.catalog120){g.found=Object.fromEntries(Object.keys(g.found).map(k=>[Math.floor(k/84)*120+k%84,true]));g.catalog120=true}
+if(g?.c?.sale&&['trade','decision'].includes(g.screen))g.c.i=g.stock.find(x=>x.uid===g.c.i.uid)||g.c.i
 const save=()=>{try{localStorage.setItem(local,JSON.stringify(g))}catch{storageOK=false}}
 function fx(kind){
  if(muted||!window.AudioContext)return
@@ -27,21 +29,21 @@ function fx(kind){
  o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.83,t+.06);v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.04,t+.004);v.gain.exponentialRampToValueAtTime(.0001,t+(kind==='tap'?.05:.21));o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+.23)})
 }
 const b=(label,action,cls='',disable=false)=>'<button '+(disable?'disabled':'')+' class="'+cls+'" onclick="'+action+'">'+label+'</button>'
-const sprite=(id,face=false)=>{if(!face&&id>=72)return '<i class="icon antique" style="background-position:'+(id%4)*100/3+'% '+Math.floor((id-72)/4)*50+'%"></i>';if(!face&&id===1)return '<i aria-hidden="true" class="icon camera"></i>';if(!face&&(id===46||id===47))id=93-id;const n=face?5:6,k=id%(n*n);return '<i aria-hidden="true" class="'+(face?'face':'icon')+'" style="background-image:url('+(face?'clients':'objects')+(id>=n*n?'2':'')+'.webp'+');background-position:'+k%n*100/(n-1)+'% '+Math.floor(k/n)*100/(n-1)+'%"></i>'}
+const sprite=(id,face=false)=>{if(!face&&id>=84)return '<i class="icon import" style="background-position:'+((id-84)%6)*20+'% '+Math.floor((id-84)/6)*20+'%"></i>';if(!face&&id>=72)return '<i class="icon antique" style="background-position:'+(id%4)*100/3+'% '+Math.floor((id-72)/4)*50+'%"></i>';if(!face&&id===1)return '<i aria-hidden="true" class="icon camera"></i>';if(!face&&(id===46||id===47))id=93-id;const n=face?5:6,k=id%(n*n);return '<i aria-hidden="true" class="'+(face?'face':'icon')+'" style="background-image:url('+(face?'clients':'objects')+(id>=n*n?'2':'')+'.webp'+');background-position:'+k%n*100/(n-1)+'% '+Math.floor(k/n)*100/(n-1)+'%"></i>'}
 const tepo='<img class="tepo" src="mascot.webp" alt="테포">'
 const has=i=>g.staff.includes(i),cap=()=>8+g.lv*3+4*has(5),visits=()=>4+(g.short?Math.floor(g.lv/2):g.lv)+has(4)+(g.ad?2:0),fee=()=>45+g.lv*28+(g.wages||0)+g.staff.reduce((s,i)=>s+team[i][1],0)*(g.screen==='evening'||g.screen==='auction'?((7-g.day%7)%7):7-(g.day-1)%7)
 function log(msg){g.log.unshift('D'+g.day+'　'+msg);g.log.length=Math.min(150,g.log.length)}
-function cash(delta,why){g.cash+=delta;log(why+' '+(delta>0?'+':'')+won(delta))}
+function cash(delta,why){post(delta,why);g.cash+=delta;log(why+' '+(delta>0?'+':'')+won(delta))}
 function rep(n){g.rep=clamp(g.rep+n,0,100)}
 const title=i=>series[i.v]+' '+names[i.id]+' · '+(i.v+1)+'호'
-const code=i=>i.v*84+i.id,cat=i=>Math.floor(i.id/6)
-const base=i=>Math.round((52+(i.id*37%140))*(1+i.v*.43)*(1+i.r*.68)*[.38,.64,.88,1.05,1.28][i.c])
+const code=i=>i.v*120+i.id,cat=i=>Math.floor(i.id/6)
+const base=i=>Math.round((52+(i.id*37%140))*(1+i.v*.43)*[1,1.4,2,2.9,4.3,6][i.r]*(i.id>=84&&i.id<=87?4:1)*[.38,.64,.88,1.05,1.28][i.c])
 const market=i=>Math.round(base(i)*(g.hot===cat(i)?1.3:g.cold===cat(i)?.78:1))
 const value=i=>Math.max(1,Math.round(market(i)*(i.fake?.12:i.stolen?.03:1)))
 const worth=()=>g.cash+g.stock.reduce((a,i)=>a+(i.due?i.cost:value(i)),0)-g.debt
-function item(id=rnd(84),v=rnd(Math.min(10,3+g.lv+Math.floor(g.day/(g.short?4:20))))){
- const r=(id+v*13)%17
- return {uid:g.uid=(g.uid||0)+1,id,v,c:rnd(5),r:r<9?0:r<14?1:r<16?2:3,fake:rnd(100)<[8,16,23][g.mode],stolen:rnd(100)<6,err:rnd(41)-20,serial:rnd(8900)+1100,checked:[],cost:0}
+function item(id=rnd(120),v=rnd(Math.min(10,3+g.lv+Math.floor(g.day/(g.short?4:20))))){
+ const r=rnd(100)
+ return {uid:g.uid=(g.uid||0)+1,id,v,c:rnd(5),r:r<45?0:r<72?1:r<88?2:r<96?3:r<99?4:5,fake:rnd(100)<[8,16,23][g.mode],stolen:rnd(100)<6,err:rnd(41)-20,serial:rnd(8900)+1100,checked:[],cost:0}
 }
 function identify(i){i.cert=true;g.found[code(i)]=true}
 function quote(i){
@@ -52,17 +54,17 @@ function quote(i){
 function start(mode){
  if(g&&!confirm('이전 영업 기록을 지우고 새로 시작할까요?'))return
  const seed=[1300,850,570][mode]
- g={day:1,short:true,catalog84:true,mode,cash:seed,opening:seed,stock:[],staff:[],sk:[0,0,0,0],rep:50,lv:0,files:0,done:0,visits:0,log:[],found:{},friends:{},history:[],debt:0,ad:false,stats:[0,0,0,0],hot:2,cold:11,screen:'intro',beat:0,flags:{},bank:0,news:[],repairs:0}
+ g={day:1,short:true,catalog120:true,catalog84:true,mode,cash:seed,opening:seed,stock:[],staff:[],sk:[0,0,0,0],rep:50,lv:0,files:0,done:0,visits:0,log:[],found:{},friends:{},history:[],debt:0,ad:false,stats:[0,0,0,0],hot:2,cold:11,screen:'intro',beat:0,flags:{},bank:0,news:[],repairs:0}
  const i=Object.assign(item(2,0),{c:2,fake:false,stolen:false,cost:40});identify(i);g.stock.push(i);morning(true);customer()
 }
 function morning(silent=false){
- g.screen='morning';g.visits=0;g.hot=rnd(14);g.cold=(g.hot+1+rnd(13))%14;delete g.crate;g.news=[];g.opening=g.cash
+ g.screen='morning';g.visits=0;g.spent={};g.hot=rnd(20);g.cold=(g.hot+1+rnd(19))%20;delete g.crate;g.news=[];g.opening=g.cash
  for(const i of [...g.stock]){
   if(i.due===g.day){
    if(i.redeem){const amount=Math.ceil(i.cost*1.17);cash(amount,'담보 상환');g.stock.splice(g.stock.indexOf(i),1);g.news.push(people[i.owner]+'의 '+names[i.id]+' 반환 · +'+won(amount));rep(1);g.stats[2]++;if(i.story===1)rep(2)}
-   else{delete i.due;g.news.push(names[i.id]+' 만기 경과 · 판매 가능')}
+   else{delete i.due;delete i.story;g.news.push('전당표 만료 · '+people[i.owner]+' 님이 '+title(i)+' 대출금을 상환하지 않았습니다. 이제 가게 소유이며 판매할 수 있습니다.')}
   }
-  if(i.ready===g.day){delete i.ready;i.c++;g.news.push(names[i.id]+' 수리 완료')}
+  if(i.ready===g.day)complete(i)
  }
  complaints();returnsToday();if(g.payday===g.day){cash(-g.debt,'대출 상환');g.debt=0;g.news.push('대출 자동 상환')}
  if(g.investDay===g.day){let a=pick([60,105,130,160]);cash(a,'공동 구매 정산');g.news.push('공동 구매 회수 '+won(a))}
@@ -87,7 +89,7 @@ function choose(n){
 function customer(){
  if(g.visits>=g.limit)return evening()
  if(witness())return
- const stock=g.stock.filter(i=>!i.due&&!i.ready&&!i.show)
+ const stock=g.stock.filter(i=>!i.due&&!i.ready&&!i.show&&!i.keep)
  const first=g.day===1&&g.visits===0
  const memory=specialLot();const sale=stock.length&&(!memory||g.stock.length>=cap())&&!first&&(g.cash<130||g.stock.length>=cap()||g.visits===1||rnd(100)<42)
  const i=memory&&!sale?item(memory.id):first?Object.assign(item(1,0),{fake:false,stolen:false,c:2,r:1,err:0}):sale?(stock.find(x=>x.uid===g.featured)||pick(stock)):item()
@@ -105,7 +107,7 @@ function customer(){
  if(sale&&i.uid===g.featured)delete g.featured;prepareBuyer(g.c);if(first)g.c.said='아버지가 여기서 사신 카메라예요. 몸체에 새긴 번호가 남아 있을 텐데… 얼마에 사 주실래요?'
  g.screen='trade';fx('bell');render()
 }
-function offered(){const a=Number(get('offer').value);if(!Number.isInteger(a)||a<1||a>999999)return inform('천 원 단위로 1~999999 사이의 정수를 입력하세요.');bargain(a)}
+
 function bargain(a){
  const c=g.c,i=c.i
  if(!c.sale&&a>c.price||c.sale&&a<c.price)return inform('이미 손님이 더 유리한 가격을 제안했습니다. 그대로 수락하거나 가격을 조정하세요.')
@@ -113,11 +115,11 @@ function bargain(a){
  if(a!==c.price&&(c.sale&&a>=c.price&&c.last!=null&&a>=c.last||!c.sale&&a<=c.price&&c.last!=null&&a<=c.last))return inform('같은 조건입니다. 한 발 양보하거나 손님의 제안을 받으세요.')
  c.last=a;c.turn++;if(detect(c,a))return
  const diff=c.sale?a-c.walk:c.walk-a
- if(diff<=0||a===c.price)return deal(a)
+ if(diff<=0||a===c.price){if(!mediate('agree',a))deal(a);return}
  c.left-=1+(diff>c.walk*.45?1:0)
  if(c.left<=0||diff>c.walk*(c.t===3?.42:1.1))return leave(true)
- c.price=Math.round(c.price+(c.walk-c.price)*(.25+rnd(35)/100));c.bid=c.price
- c.said=(c.left===1?'이게 정말 마지막입니다.':diff/c.walk>.32?'시장 한 바퀴 더 도는 게 낫겠는데요.':pick(['조금만 더 양보하죠.','그 가격이면 제가 손해예요.','가운데서 만납시다.']))+' '+won(c.price)+' 어때요?'
+ c.price=Math.round(c.price+(c.walk-c.price)*((firm(c.t)==='강함'?.14:firm(c.t)==='유연'?.38:.26)+rnd(24)/100));c.bid=c.price
+ c.said=(c.left<=1?'이번이 마지막이에요. ':replies[c.t]+' ')+won(c.price)+' 어때요?'
  fx('bid');render()
 }
 function deal(a){
@@ -136,12 +138,13 @@ function deal(a){
  result(c.sale?'판매 완료':c.loan?'사흘간 보관':'매입 완료',(c.sale?'+':'−')+won(a),c.sale?'매입 원가 대비 '+won(a-i.cost)+saleNote(c,a):c.loan?'3일 뒤 원금과 수수료를 받거나 물건이 내 재고가 됩니다.':'다음 손님에게 되팔거나 재고에서 감정·수리할 수 있어요.');fx('coin')
 }
 function leave(angry=false){
+ if(angry&&mediate('walk'))return
  if(angry){rep(-2);g.friends[g.c.who]=g.c.rel-1;fx('fail')}
  result(angry?'협상 결렬':'거래 보류','',angry?'“이렇게까지 할 줄은 몰랐네요.”':'다음 손님을 기다립니다.')
 }
 function result(head,amount,note){g.visits++;g.receipt=[head,amount,note];g.screen='result';render()}
 function evening(){
- g.wages=(g.wages||0)+g.staff.reduce((n,i)=>n+team[i][1],0)
+ g.staff.forEach(earn);g.wages=(g.wages||0)+g.staff.reduce((n,i)=>n+team[i][1],0)
  const cost=g.day%7===0?45+g.lv*28+g.wages:0
  if(cost)g.wages=0
  if(cost&&g.sk[3])cash(g.sk[3]*35,'단골 보너스');if(cost)cash(-cost,'주간 임대료·급여')

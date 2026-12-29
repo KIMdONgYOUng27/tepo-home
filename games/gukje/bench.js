@@ -31,7 +31,7 @@ function labFooter(){
  get('notes').innerHTML='<small>검사 기록　·　직접 검사 무료</small><div>'+done.map((v,k)=>v?'<span>'+tools[k]+'　'+v+'</span>':'').join('')+'</div>'
  const ready=done[4]&&done.some((v,k)=>k!==4&&v)
  get('submit').innerHTML=i.cert?'<b>'+(i.selfAppraised?'직접 판정 · ':i.checked.includes(7)?'전문가 확인 · ':'')+quote(i)+'</b>'+(i.stolen&&j<0&&!g.c.sale&&!g.c.witness?b('신고품 돌려보내기','dlg.close();leave()','red'):b(j<0?g.c.witness?'증거 제출로':'가격 협상으로':'돌아가기','closeDlg()','mint')):
- (i.missed?'<b>오판 · 재감정은 의뢰만 가능</b>':ready?b('③ 직접 판정','judgeItem()','gold'):done.some((v,k)=>k!==4&&v)?b('② 분실 기록 대조하기','selectKit(4)','gold'):b('① 각인 찾기','selectKit(0)','gold'))+b('감정사 의뢰 '+won(cost(i,7)),'expertConfirm()')+
+ (i.missed?'<b>오판 · 재감정은 의뢰만 가능</b>':ready?b('③ 직접 판정','judgeItem()','gold'):done.some((v,k)=>k!==4&&v)?b('② 분실 기록 대조하기','selectKit(4)','gold'):b('① 각인 찾기','selectKit(0)','gold'))+b('빠른 감정 '+won(cost(i,7)),'expertConfirm()')+
  '<small>'+(ready?'실물과 분실 기록을 종합해 판정하세요.':done[4]?'실물 검사 한 가지를 마치세요.':'실물 검사 1가지 + 일련번호부 대조 후 직접 판정')+'</small>'
 }
 function record(k,text){
@@ -93,7 +93,8 @@ function scan(stage,i,k){
  },12,82)
 }
 function weigh(stage,i){
- const baseWeight=[420,25,680,1500,800,340,2100,35,1300,410,260,520,740,36][cat(i)]+(i.id*13+i.v*17)%83
+ if(cat(i)===14){stage.innerHTML=pad('차량 검사',sprite(i.id),'차량은 접시저울에 올릴 수 없습니다. 차대 각인 또는 연대를 검사하세요.');return}
+ const baseWeight=[420,25,680,1500,800,340,2100,35,1300,410,260,520,740,36,2400,760,860,370,1950,370][cat(i)]+(i.id*13+i.v*17)%83
  const mass=baseWeight+(i.fake?12:0)+i.serial%5
  let on=false,weight=baseWeight-20
  stage.innerHTML=pad('물건을 왼쪽 접시에 올리고 추를 움직여 수평을 맞추세요.',
@@ -144,7 +145,7 @@ function compareNumber(n){
  record(4,text);get('reading').textContent='내 기록　·　'+text
 }
 function dateScan(stage,i){
- const year=(cat(i)===12?1280:cat(i)===6?1980:1950)+i.serial%(cat(i)===6?12:38),stamp=year+(i.fake?6:0)
+ const year=yearOf(i),stamp=year+(i.fake?(year<=1992?6:-6):0)
  stage.innerHTML=pad('다이얼을 돌려 판독창의 두 눈금을 포개세요.',
  '<div class="dial">'+sprite(i.id)+'<i></i><b>????</b></div><input type="range" aria-label="초점 조절" min="0" max="100" value="0">',
  '제작 장부　'+year+'년　·　같은 해에 찍힌 생산인이어야 합니다.')
@@ -175,5 +176,5 @@ function fileVerdict(v){
 function expertConfirm(){
  const {i,j}=bench
  if(i.cert)return
- get('submit').innerHTML='<small>감정사에게 맡기면 진위와 가치를 바로 확정합니다. 보유 '+won(g.cash)+'</small>'+b(won(cost(i,7))+' 의뢰 확정','inspect(7,'+j+')','gold',g.cash<cost(i,7))+b('취소','labFooter()')
+ get('submit').innerHTML='<small>무료 감정 잔여 '+quota(0)+'회 · 소진 시 외부 의뢰비가 듭니다. 보유 '+won(g.cash)+'</small>'+b(won(cost(i,7))+' 의뢰 확정','inspect(7,'+j+')','gold',g.cash<cost(i,7))+b('취소','labFooter()')
 }

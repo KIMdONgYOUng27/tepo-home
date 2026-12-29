@@ -32,6 +32,7 @@ function detect(c,a){
  if(!c.copy||c.openCopy)return false
  const chance=Math.min(96,c.risk+Math.max(0,c.turn-1)*9+(a>market(c.i)*1.15?15:0))
  if(c.roll>=chance)return false
+ if(mediate('caught',a))return true
  identify(c.i);rep(-6);g.friends[c.who]=c.rel-2;fx('fail')
  result('가품 적발','평판 −6','“잠깐만요. 이건 복제품이잖아요.” 손님이 돌아섰다. 물건은 재고에 남았다.')
  return true
@@ -50,50 +51,24 @@ function complaints(){
  }
  g.claims=(g.claims||[]).filter(n=>n.day>g.day)
 }
-function buyerNote(c){
- if(!c.sale||c.eye==null)return ''
- return '<p>'+eye[c.eye]+(c.copy&&c.i.cert&&!c.openCopy?' · 진품으로 생각 중<br>기본 적발 위험 '+c.risk+'% · 고가·재협상 시 상승<br>'+b('모조품이라고 밝히기','disclose()','',!!c.turn):'')+'</p>'
-}
 // Three themed sets with a choice of sponsor and an opportunity cost.
 const sets27=['부산항 해저 유물','옛 공방의 보물','혼례 장신구']
 function museum(){
  return sets27.map((name,n)=>'<div class="exhibit"><h3>'+name+'</h3>'+Array.from({length:4},(_,k)=>{
  const id=72+n*4+k
- const j=g.stock.findIndex(i=>i.id===id&&i.cert&&!i.fake&&!i.stolen&&!locked(i)&&!i.due&&!i.ready&&!i.story&&!i.show)
+ const j=g.stock.findIndex(i=>i.id===id&&!i.keep&&i.cert&&!i.fake&&!i.stolen&&!locked(i)&&!i.due&&!i.ready&&!i.story&&!i.show)
  return '<div>'+sprite(id)+names[id]+(g.gifts?.includes(id)?' ✓':b('기증','donate('+j+')','',j<0))+'</div>'
  }).join('')+'</div>').join('')
 }
 function donate(j){
  const i=g.stock[j]
- if(!i||i.id<72||!i.cert||i.fake||i.stolen||locked(i)||i.due||i.ready||i.story||i.show||g.gifts?.includes(i.id))return
+ if(!i||i.id<72||i.id>=84||i.keep||!i.cert||i.fake||i.stolen||locked(i)||i.due||i.ready||i.story||i.show||g.gifts?.includes(i.id))return
  if(!confirm(title(i)+'을 영구 기증할까요? 재고에서 빠집니다.'))return
  g.stock.splice(j,1);(g.gifts??=[]).push(i.id);g.files++;rep(2)
  const full=g.gifts.filter(k=>Math.floor(k/4)===Math.floor(i.id/4)).length===4
  if(full){cash(950,'상설 전시 후원');g.files+=3}
  save();manage('book');inform(full?'전시 완성 · 후원금 95만 원, 기록 +4':'기증 완료 · 기록 +1, 평판 +2')
 }
-function warehouse(){
- if(g.screen!=='evening'||g.auctioned||g.stock.length+3>cap())return
- if(!g.crate){
- const items=[item(72+(g.day*5)%12,1),item(undefined,0),item(undefined,1)]
- const estimate=items.reduce((n,i)=>n+market(i),0)
- g.crate={items,min:Math.ceil(estimate*.22),rival:Math.ceil(estimate*(.26+rnd(36)/100))}
- save()
- }
- const {items,min}=g.crate
- popup('부산항 · 창고 봉인 입찰','<p>세 점을 한꺼번에 삽니다. 안쪽 한 점은 낙찰 후에만 보입니다. 가품 위험이 있고, 지면 오늘의 경매 기회만 사라집니다.</p>'+items.slice(0,2).map(i=>'<div class="row">'+sprite(i.id)+'<div>'+title(i)+' · '+condition[i.c]+'<br>진품 추정 '+quote(i)+'</div></div>').join('')+'<p>봉인 상자 × 1　·　시작가 '+won(min)+'　·　보유 '+won(g.cash)+'</p><input id="sealed" type="number" min="'+min+'" value="'+min+'"> 천 원 '+b('한 번만 입찰','resolveBox()','gold'))
-}
-function resolveBox(){
- const a=+get('sealed').value,{items,min,rival}=g.crate
- if(!Number.isSafeInteger(a)||a<min||a>g.cash)return inform('시작가 이상, 보유 현금 안에서 입력하세요.')
- g.auctioned=true;g.stats[3]++
- if(a>rival){
- cash(-a,'부산항 일괄 낙찰')
- items.forEach((i,n)=>{i.cost=Math.floor(a/3)+(n<a%3?1:0);g.stock.push(i)})
- }
- render();inform('상대 입찰가 '+won(rival)+' · '+(a>rival?'낙찰! 봉인 상자에는 '+title(items[2])+'이 있었습니다. 재고에서 확인하세요.':'패찰 · 지출 없음'))
-}
-
 // Evidence brought to the counter can be archived without buying the object.
 const evidence={
  2:[1,1,'아버지 사진 속 카메라와 같은 번호예요. 분실 신고가 남아 있을까요?', '해진 아버지가 남긴 접수 기록에서 27호의 옛 주소를 찾았다.',2],

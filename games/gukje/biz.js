@@ -37,19 +37,20 @@ function resolveEvent(n){
  }
  g.marketDay=g.day;g.screen='reply';g.response=msg;render()
 }
-function cost(i,k){return k===7?has(0)?0:Math.ceil(market(i)*.065)+3:k===6?Math.ceil(base(i)*.09/(has(1)?2:1)):0}
+function cost(i,k){return k===7?quota(0)?0:Math.ceil(market(i)*.065)+3:k===6?Math.ceil(base(i)*.09/(has(1)?2:1)):0}
 function inspect(k,j=-1){
+ if(k===6)return job(j,6,true)
  if(k<6){exam(j);return selectKit(k)}
  const i=j<0?g.c.i:g.stock[j],price=cost(i,k)
  if(k===7&&i.cert||i.checked.includes(k)||i.due||i.ready)return
  if(g.cash<price)return inform('비용이 부족합니다.')
  cash(-price,tools[k]);fx('tool')
- if(k===6){i.ready=g.day+1;i.cost+=price;g.repairs++;save();return manage('stock')}
+
  i.checked.push(k)
- if(k===7)identify(i)
+ if(k===7){if(!price)consume(0);identify(i)}
  save();if(j<0)render();exam(j)
 }
-function locked(i){return g.screen==='auction'||g.screen==='trade'&&g.c.sale&&g.c.i.uid===i.uid}
+function locked(i){return g.screen==='auction'||['decision','trade'].includes(g.screen)&&g.c.sale&&g.c.i.uid===i.uid}
 const scrap=i=>Math.max(1,Math.round(value(i)*(.55+has(6)*.15)))
 function stockAction(j,k){
  const i=g.stock[j]
@@ -61,12 +62,12 @@ function stockAction(j,k){
  if(k===3){
  return popup('도매 즉시 처분','<p>도매상은 진품 시세의 '+(has(6)?70:55)+'%를 지급합니다. 가품과 도난품은 크게 감가됩니다. '+(i.cert?'예상 '+won(scrap(i)):'감정 전입니다.')+'</p>'+b('처분 확정','payWholesale('+j+')','gold'))
  }
- if(k===4)return auction(j)
- save();manage('stock')
+ if(k===4)return startLot(-1,j)
+ save();shelve(j)
 }
 function payWholesale(j){
  const i=g.stock[j]
- if(!i||locked(i)||i.due||i.ready)return
+ if(!i||i.keep||i.show||locked(i)||i.due||i.ready)return
  let p=scrap(i)
  if(i.stolen&&(has(2)||g.shield)){p=i.cost;g.shield=false}
  cash(p,'도매 정산 '+title(i));if(i.stolen)rep(-3)
@@ -75,14 +76,14 @@ function payWholesale(j){
 function upgrade(k){
  const p=k===4?growth()[g.lv]:75*(1+g.sk[k])
  if(g.cash<p||!p)return
- cash(-p,'증설·교육');if(k===4)g.lv++;else{g.sk[k]++;g.lesson=true}
- save();fx('coin');manage('shop')
+ cash(-p,k===4?'점포 증설':'기술 교육');if(k===4)g.lv++;else{g.sk[k]++;g.lesson=true}
+ save();fx('coin');if(k===4){render();popup(shops[g.lv]+' 개점','<p>재고 '+cap()+'칸 · 직원 '+(1+g.lv)+'명</p>')}else manage('shop')
 }
 function hire(i){
  if(has(i)){if(g.joined?.[i]===g.day)return inform('계약 당일은 해지가 불가능합니다.');g.staff=g.staff.filter(x=>x!==i)}
  else{if(g.staff.length>=g.lv+1||g.cash<team[i][1]*2)return
  cash(-team[i][1]*2,'계약금');g.staff.push(i);(g.joined??={})[i]=g.day}
- save();manage('staff')
+ save();crew(i)
 }
 function bank(k){
  if(k===0&&!g.debt){cash(350,'긴급 대출');g.debt=has(7)?350:395;g.payday=g.day+7}
@@ -90,12 +91,6 @@ function bank(k){
  if(k===2&&g.cash>=38&&!g.nextAd){cash(-38,'전단지');g.nextAd=true}
  if(k===3&&g.cash>=g.debt&&g.debt){cash(-g.debt,'조기 상환');g.debt=0;g.payday=0}
  save();render();manage('bank')
-}
-function auction(j=-1){
- if(g.auctioned||g.screen!=='evening')return
- const i=j<0?item():g.stock[j],m=market(i)
- g.lot={i,j,p:Math.ceil(m*.42),step:Math.max(1,Math.ceil(m*.085)),max:Math.ceil(value(i)*(.64+rnd(76)/100)),other:rnd(50)}
- g.auctioned=true;g.screen='auction';dlg.close();render()
 }
 function bid(pass){
  const a=g.lot
