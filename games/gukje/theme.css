@@ -1,0 +1,61 @@
+@font-face{font-family:MarketSans;src:url(fonts/PretendardVariable.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:MarketSign;src:url(fonts/BlackHanSans-Regular.ttf) format("truetype");font-weight:400;font-display:swap}
+:root{--type:MarketSans,"Malgun Gothic",sans-serif;--ink:#132925;--brass:#efc483;--ivory:#fff4de;--rule:#e1bd7c47;--paper:#fff0ce;--shade:0 10px 30px #140b0580}
+body,button,input,select,textarea,h1,h2,h3,.stamp,.priceplate #offer,.dial b,.dial i,.register,.plate b,#reading,table,.spec{font-family:var(--type);font-variant-numeric:tabular-nums;letter-spacing:-.018em}
+body{font-size:17px;font-weight:500;line-height:1.55;color:var(--ivory);background:#100f0d}
+b,strong,h2,h3{font-weight:780}h2,h3{letter-spacing:-.035em;line-height:1.3}
+.start h1,.paper h1{font-family:MarketSign,var(--type);font-weight:400;letter-spacing:-.035em;line-height:1.1}
+.start h1{margin:18px 0;color:var(--ivory);font-size:clamp(48px,6vw,88px)}
+.start h1 span{display:block;color:var(--brass);font:800 .52em/1.4 var(--type);letter-spacing:-.035em}
+.start small{font-size:16px;font-weight:700;letter-spacing:.08em}.start p,.scene p{font-weight:530;line-height:1.65;color:#fff0d9}
+.start nav button{padding:12px 20px;font-size:17px}
+header,.lv4 header,.lv5 header,footer{background:linear-gradient(180deg,#213a33,#112620);border-color:#b99861;box-shadow:0 3px 12px #160c0640;color:var(--ivory)}
+header strong{font-size:19px;letter-spacing:-.035em}header span{font-size:15px;color:#e6dcc7}header b{font-weight:820;letter-spacing:0}
+button,input{font-weight:700;line-height:1.35}
+button{background:#29463e;border:1px solid #c5dcc337;color:var(--ivory);border-radius:9px;box-shadow:0 2px 0 #06181466;transition:background-color .12s,filter .12s}
+button.gold{background:linear-gradient(#ffdb94,#e9b767);color:#35220d;border-color:#ffdc99}
+button.mint{background:#236455}button.red{background:#803e31}
+button:enabled:hover{filter:brightness(1.1);outline:1px solid #edc37eaa;outline-offset:1px}button:focus-visible,input:focus-visible{outline:3px solid #ffce7e;outline-offset:2px}
+button:disabled{opacity:.58;filter:none;outline:0}
+header button{background:#ffffff0c;border-color:var(--rule);font-size:15px;min-height:36px}
+.counter.desk .talk{background:linear-gradient(120deg,#fff6df,#ffeac0);color:#352317;border:2px solid #9b693d;box-shadow:0 3px 0 #5b321c,var(--shade);border-radius:16px}
+.counter.desk .talk p{font-weight:650;line-height:1.48;letter-spacing:-.022em}
+.desk .talk small{color:#8a431e;font-weight:800}.desk .talk button{color:#59361a;background:#fffaf0;border-color:#caa16a;box-shadow:0 2px 0 #80512736}
+.counter.desk .board,.scene article,.gazette aside,.call,dialog{background:linear-gradient(135deg,#203e36,#112723 77%);border:1px solid #bf985f;box-shadow:inset 0 0 0 4px #12251f,inset 0 0 0 5px #e9bf7630,var(--shade);outline:0;border-radius:16px}
+.spec dt{color:#dddbc8;opacity:1;font-weight:550}.spec dd{font-weight:750}
+.desk .board strong,.desk .board h2{letter-spacing:-.025em}.priceplate #offer{font-weight:830;letter-spacing:.015em}
+dialog{color:var(--ivory);width:min(790px,95vw);scrollbar-color:#a89061 #132822;scrollbar-width:thin;padding:20px 26px 26px}
+dialog::backdrop{background:#0c100ecc;backdrop-filter:blur(4px)}
+.dh{top:-20px;z-index:6;background:#1a342e;padding:12px 0 14px;margin:0 0 18px;border-bottom:1px solid var(--rule);flex-wrap:nowrap;gap:8px}
+.dh h2{font-size:23px;margin:0 auto 0 0;color:var(--ivory);max-width:none}.dh button{font-size:14px;white-space:nowrap;padding:8px 12px}
+.dh .backHome{color:var(--brass);border-color:var(--rule);background:none}
+dialog p,.duo p,.paper p{font-size:16px;line-height:1.6}
+dialog h3,.gazette aside h3{color:var(--brass);font-size:19px;margin:16px 0 8px}
+dialog small{font-size:14px}.row,details{border-color:var(--rule)}
+dialog .tiles{gap:12px;padding:0}
+dialog .tiles button:nth-child(n){background:linear-gradient(150deg,#305248,#203a34);border:1px solid #efd19a47;box-shadow:inset 0 1px #ffffff10,0 3px 6px #0002;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;min-height:146px;border-radius:13px}
+.tiles svg,.emptyRack svg{height:38px;width:38px;display:block;color:var(--brass);margin-bottom:10px}
+.tiles button small{color:#c8d7ca;margin-top:4px;font-weight:550}
+.emptyRack{display:grid;justify-items:center;text-align:center;padding:32px 0}.emptyRack p{color:#cfdbd0}
+.shelf.crew{background:#0e211d}.shelf button.chosen{border-color:var(--brass)}
+.shelf button span{line-height:1.2}.shelf.crew button{background-color:#1c342e}
+.readBook{background:radial-gradient(ellipse at 20% 55%,#466454,transparent 51%),#122822}
+.paper{background:linear-gradient(115deg,#fff4d7,#efdfb6);border-color:#765033;border-radius:6px;color:#392c20}.paper h1{letter-spacing:.09em;padding:14px 0 6px}
+.paper h3{color:#72431f}.paper button{background:#24443c;color:var(--ivory);padding:8px 12px}
+table{font-size:16px}.lesson{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--rule);padding:12px 0}.lesson p{margin:0}.lesson button{flex:none}.lesson b{display:block;color:var(--brass)}
+@media(max-width:850px){
+body{font-size:15px}header strong{font-size:15px}header span,header button{font-size:13px}header button{min-height:32px;padding:6px 8px}
+dialog{padding:14px}.dh{top:-14px;margin-bottom:12px;padding:8px 0 10px;gap:5px}.dh h2{font-size:17px}.dh button{font-size:13px;padding:7px}
+dialog p,.duo p,.paper p,dialog small,dialog button{font-size:14px}table{font-size:13px}th,td{padding:6px 3px}
+dialog .tiles{gap:8px}dialog .tiles button:nth-child(n){min-height:107px;font-size:16px}.tiles svg{height:28px;width:28px;margin-bottom:6px}.tiles button small{font-size:13px}
+.desk .talk button,.desk .talk small,.desk .board div,.desk .stamp{font-size:13px}
+.start h1{font-size:50px}.start nav button{padding:10px;font-size:15px}
+.lesson button{font-size:13px}.lesson{gap:6px}.paper button{padding:7px}
+}
+nav:has(>.tool){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;align-items:stretch}
+nav:has(>.tool)>button{min-width:0;padding:8px 0;font-size:14px}
+.tool svg{margin:0 auto 5px;width:21px;height:21px}.tool br{display:none}
+.paper button:has(.icon){display:inline-flex;gap:9px;align-items:center}
+dialog table+h2,.duo .face+h2{margin-top:14px}
+#head strong:not(:empty){font-family:var(--type)}
+@media(max-width:360px){nav:has(>.tool)>button{font-size:12px}.duo nav{gap:4px}}

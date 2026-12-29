@@ -1,6 +1,7 @@
 const actions=(...a)=>'<nav>'+a.join('')+'</nav>'
 function popup(name,body){
  dlg.innerHTML='<div class="dh"><h2>'+name+'</h2>'+b('닫기 ×','closeDlg()')+'</div>'+body+'<p id="warning"></p>'
+ if(Object.values(menuNames).includes(name)||/^(인력 사무소|재고 ·|현금 흐름|오늘의 소식|진열장$)/.test(name))dlg.querySelector('.dh').insertAdjacentHTML('afterbegin',b('‹ 수첩','hub()','backHome'))
  if(!dlg.open)dlg.showModal();dlg.scrollTop=0
 }
 function closeDlg(){if(g?.screen==='morning'&&g.news.length)g.seenDay=g.day;dlg.close();render()}
@@ -16,18 +17,18 @@ function manage(t){
 
  if(t==='shop'){
  const price=growth()[g.lv]
- body+='<p>점포 '+(g.lv+1)+'/6　·　재고 '+cap()+'칸　·　직원 '+(g.lv+1)+'명　·　주간 고정비 '+won(fee())+'</p>'+(price?b(shops[g.lv+1]+' 확장 '+won(price),'upgrade(4)','gold',price>g.cash):'최종 매장 달성')+'<h3>하루 한 과목 · 최대 4단계</h3>'+skills.map((v,k)=>'<p>'+v+' '+g.sk[k]+'　'+['추정 오차 축소','손님 특성 공개 확률 상승 및 단계당 가품 간파 15%','거래 허용 범위 확대','주간 단골 보너스'][k]+'</p>'+b('교육 '+won(75*(1+g.sk[k])),'upgrade('+k+')','',g.lesson||g.sk[k]>=4||g.cash<75*(1+g.sk[k]))).join('')
+ body+='<p>점포 '+(g.lv+1)+'/6　·　재고 '+cap()+'칸　·　직원 '+(g.lv+1)+'명　·　주간 고정비 '+won(fee())+'</p>'+(price?b(shops[g.lv+1]+' 확장 '+won(price),'upgrade(4)','gold',price>g.cash):'최종 매장 달성')+'<h3>하루 한 과목 · 최대 4단계</h3>'+skills.map((v,k)=>'<div class="lesson"><p><b>'+v+' '+g.sk[k]+' / 4</b>'+['추정 오차 축소','손님 특성 공개 확률 상승 및 단계당 가품 간파 15%','거래 허용 범위 확대','주간 단골 보너스'][k]+'</p>'+b('교육 '+won(75*(1+g.sk[k])),'upgrade('+k+')','',g.lesson||g.sk[k]>=4||g.cash<75*(1+g.sk[k]))+'</div>').join('')
  }
 
  if(t==='bank')body+='<p>긴급 대출은 일주일 뒤 '+won(has(7)?350:395)+' 상환. 공동 구매는 나흘 뒤 6만~16만 원을 돌려받습니다. 전단지는 다음 날 손님 두 명을 더 부릅니다.</p>'+actions(g.debt?b('D'+g.payday+' 만기 · 상환 '+won(g.debt),'bank(3)','',g.cash<g.debt):b('35만 원 대출','bank(0)'),b('10만 원 공동 구매','bank(1)','',g.cash<100||g.investDay>g.day),b('전단지 38,000원','bank(2)','',g.nextAd||g.cash<38))
  if(t==='book')body+=goals()+'<details><summary>상설 전시 · 유물과 장신구 기증</summary><p>감정을 마친 진품을 기증하면 평판 +2, 기록 +1. 한 세트를 완성하면 95만 원과 기록 +3을 추가로 받습니다.</p>'+museum()+'</details>'+medals()+'<h3>27호의 기록 '+g.files+'　/　거래 '+g.done+'건</h3><p>매입 '+g.stats[0]+'　판매 '+g.stats[1]+'　상환 '+g.stats[2]+'　경매 '+g.stats[3]+'</p>'+[7,30,120].map(n=>'최근 '+n+'일 '+won(g.history.slice(-n).reduce((s,a)=>s+a,0))).join(' / ')+'<details><summary>감정 도감 '+Object.keys(g.found).length+' / 1200</summary><div class="catalog">'+Object.keys(g.found).map(k=>'<div>'+sprite(k%120)+title({id:k%120,v:Math.floor(k/120)})+'</div>').join('')+'</div></details><details><summary>장부 사건 다시 읽기</summary>'+chapters().filter(x=>g.flags[x[0]]!=null).map(x=>'<p>'+x[0]+'일 '+x[2]+' · '+x[4+g.flags[x[0]]][3+1]+'</p>').join('')+'</details>'+g.log.map(x=>'<p>'+x+'</p>').join('')
  if(t==='guide')body+='<h3>먼저 손님이 부른 가격을 보세요.</h3><p>매입할 때는 시세보다 싸게, 팔 때는 원가보다 높게 부르세요. 금액판을 눌러 원하는 원화 금액을 천 원 단위로 적고 ✓를 누르면 손님도 가격을 바꿉니다. 손님의 가격과 같으면 ✓가 바로 수락합니다. ✕로 거래를 거절합니다.</p><p>물건·현금을 눌러 상세 정보를 보고 감정대에서 각인을 찾으세요. 감정사는 하루 별 개수만큼 무료이며 추가 감정은 외부 의뢰입니다. 이상을 찾으면 흠 지적으로 재협상할 수 있습니다. 근거가 없으면 평판이 떨어집니다. 직접 검사는 무료입니다. 복원·재고 분석은 재고 선반에서 물품을 선택하세요. 각인·봉인·무게·자성·연대 중 하나를 확인한 뒤 일련번호부에서 같은 번호를 찾으세요. 일치하면 도난 신고, 없으면 실물 검사 결과로 진품 또는 모조품을 선택하세요. 오판하면 평판이 1 떨어지고 감정사만 확정할 수 있습니다. 가품과 도난품은 가격이 급락합니다. 정밀 감정은 감정가의 약 6.5%에 3천 원을 더해 받습니다.</p><p>담보는 3일간 재판매가 금지됩니다. 상환되면 원금과 17%를 받고, 기한을 넘기면 가게 재고가 됩니다. 매주 정산 전까지 현금을 남기세요. 현금과 순자산이 모두 음수면 폐업합니다.</p><p>가품을 진품으로 파는 경우 손님의 안목과 제안 횟수에 따라 들킬 수 있고 판매 후에도 항의가 들어옵니다. 가품으로 판정한 뒤 첫 제안 전에 사실대로 밝히면 안전하게 복제품 값으로 거래합니다.</p><p>2일째부터 사흘마다 아침 또는 마감에 창고 물건 세 점을 한꺼번에 입찰할 수 있습니다. 장부에서 유물을 기증해 상설 전시를 완성해 보세요. 경매는 하루 한 번입니다. 신문의 경매 품목을 클릭하면 자세히 볼 수 있습니다. 재고에서 출품하거나 경매 물건을 입찰하세요. 장부에서 결말 조건을 확인할 수 있습니다.</p>'
- popup(menuNames[t],actions(...Object.keys(menuNames).map(k=>b(menuNames[k],"manage('"+k+"')",k===t?'gold':'')))+body)
+ popup(menuNames[t],body)
 }
 function toggle(){muted=!muted;localStorage.setItem(local+'mute',+muted);render()}
 function landing(){
  root.className='front'
- root.innerHTML='<section class="start"><div>'+tepo+'<small>1998　 부산 중구 · 국제시장</small><h1>테포의<br>국제전당포</h1><p>할머니의 가게를 물려받은 첫날.<br>계약 만료까지 22일. 사라진 물건의 주인을 찾아라.</p>'+actions(g?b(g.day+'일 차 이어하기','render()','gold'):'',b(g?'새로 시작':'가게 문 열기','start(1)',g?'':'gold'),b('난이도 선택','levels()'))+'</div></section>'
+ root.innerHTML='<section class="start"><div>'+tepo+'<small>1998　 부산 중구 · 국제시장</small><h1><span>테포의</span>국제전당포</h1><p>할머니의 가게를 물려받은 첫날.<br>계약 만료까지 22일. 사라진 물건의 주인을 찾아라.</p>'+actions(g?b(g.day+'일 차 이어하기','render()','gold'):'',b(g?'새로 시작':'가게 문 열기','start(1)',g?'':'gold'),b('난이도 선택','levels()'))+'</div></section>'
 }
 function levels(){popup('첫 영업 준비','<p>초기 현금과 위조품 빈도, 협상 난도가 달라집니다.</p>'+actions(...['여유 · 130만','보통 · 85만','고수 · 57만'].map((t,i)=>b(t,'dlg.close();start('+i+')',i===1?'gold':''))))}
 function scene(who,kicker,name,text,buttons,side=''){

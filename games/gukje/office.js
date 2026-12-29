@@ -12,7 +12,7 @@ function crew(k=0){
  popup('인력 사무소 · '+g.staff.length+' / '+(1+g.lv),'<div class="duo"><div class="shelf crew">'+team.map(([t],n)=>b(sprite(n+25,true)+'<span>'+t+(has(n)?' ✓':'')+'</span>','crew('+n+')',n===k?'chosen':'')).join('')+'</div><div>'+sprite(k+25,true)+'<h2>'+workers[k]+' · '+name+'</h2><p class="stars">'+'★'.repeat(stars(k))+'☆'.repeat(3-stars(k))+'　경험 '+(g.xp?.[k]||0)+'</p><p>'+skill+'</p><p>일급 '+won(wage)+' · 7일 급여 '+won(wage*7)+'<br>계약금 '+won(wage*2)+'</p>'+b(on?'계약 해지':'고용하기','hire('+k+')','gold',on?g.joined?.[k]===g.day||k===5&&g.stock.length>cap()-4:g.staff.length>g.lv||g.cash<wage*2)+'<p>영업일마다 경험 +1 · 4점마다 승급. 당일 해지 불가.</p></div></div>')
 }
 function hub(){
- popup(shops[g.lv]+' · 운영 수첩','<div class="tiles">'+Object.entries(menuNames).map(([k,t])=>b(t+'<small>'+({stock:g.stock.length+' / '+cap(),staff:g.staff.length+' / '+(g.lv+1),bank:won(g.cash),shop:shops[g.lv],book:'기록 '+g.files,stats:'일 · 주 · 월',news:g.day+'일자',guide:'이용 안내'})[k]+'</small>',"manage('"+k+"')")).join('')+'</div>')
+ popup(shops[g.lv]+' · 운영 수첩','<div class="tiles">'+Object.entries(menuNames).map(([k,t])=>b(ledgerIcon(k)+t+'<small>'+({stock:g.stock.length+' / '+cap(),staff:g.staff.length+' / '+(g.lv+1),bank:won(g.cash),shop:shops[g.lv],book:'기록 '+g.files,stats:'일 · 주 · 월',news:g.day+'일자',guide:'이용 안내'})[k]+'</small>',"manage('"+k+"')")).join('')+'</div>')
 }
 function hud(){
  if(g.screen==='auction'&&g.lot.live)return '<header>부산항 경매장　·　보유 '+won(g.cash)+'</header>'
@@ -39,7 +39,7 @@ function stateOf(i){
  return i.due?'담보 D'+i.due:i.ready?'작업 D'+i.ready:i.keep?'잠금':i.show?'전시':g.featured===i.uid?'우선 판매':i.cert?i.fake?'모조품':i.stolen?'신고품':'진품':'미감정'
 }
 function shelve(j=0){
- if(!g.stock.length)return popup('진열장','재고가 없습니다.')
+ if(!g.stock.length)return popup('진열장','<div class="emptyRack">'+ledgerIcon('stock')+'<b>진열장이 비어 있습니다</b><p>매입하거나 낙찰받은 물건이 이곳에 놓입니다.</p></div>')
  j=clamp(j,0,g.stock.length-1)
  const i=g.stock[j],busy=locked(i)||i.ready||i.due,guard=busy||i.keep||i.show
  const op=(label,k,no)=>b(label,'stockAction('+j+','+k+')','',no)
@@ -105,4 +105,16 @@ function decide(again){
 function symbol98(k){
  const paths=['M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3','M16 16l6 6 M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0','M20 3l-4 4-3-3 3-3a6 6 0 0 0-7 8L2 17l4 4 8-8a6 6 0 0 0 6-10Z','M2 5q10 4 20 0v7q-2 10-10 5-8 5-10-5z M6 11l3 1 M18 11l-3 1','M6 3h12v4q0 8-6 8T6 7z M6 5H2q0 7 6 7 M18 5h4q0 7-6 7 M12 15v6 M7 21h10']
  return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[k]+'"/></svg>'
+}
+function ledgerIcon(key){
+ const d={
+ stock:'M3 7 12 3 21 7 12 11Z M3 7V17L12 21 21 17V7M12 11V21M8 5L16 9V13',
+ shop:'M3 10 5 4H19L21 10Q19 14 15 11Q12 14 9 11Q5 14 3 10ZM5 13V21H19V13M9 21V15H14V21M10 4 9 10M14 4 15 10',
+ staff:'M16 21V19Q16 14 9 14T2 19V21ZM13 7A4 4 0 1 1 5 7A4 4 0 1 1 13 7M16 4Q22 7 16 11M18 14Q22 15 22 20',
+ bank:'M2 9 12 3 22 9ZM5 12V18M10 12V18M14 12V18M19 12V18M2 21H22',
+ book:'M6 3H20V21H6Q3 21 3 18V6Q3 3 6 3ZM3 18Q3 16 6 16H20M9 3V12L12 10L15 12V3',
+ guide:'M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M9 9C9 5 16 5 16 9C16 12 12 11 12 14M12 17V17.4',
+ stats:'M3 3V21H22M7 17V13M13 17V9M19 17V5',
+ news:'M3 4H18V18Q18 21 20 21H6Q3 21 3 18ZM18 8H22V18Q22 21 20 21M6 8H15M6 12H10V17H6ZM13 12H15M13 16H15'}
+ return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="'+d[key]+'"/></svg>'
 }
