@@ -1,12 +1,12 @@
-team[0][2]='하루 별 개수만큼 무료 현장 감정 · 재고 정밀 분석'
+team[0][2]='현장 감정 1·2·3성 기준 하루 1·2·3회, 확정률 55·80·100%. 재고 정밀 분석은 다음 날 확정.'
 team[1][0]='복원사';team[1][2]='복원비 절반 · 숙련도에 따라 상태 추가 개선'
 team.push(['협상 중재인',23,'거래 결렬·가품 적발·합의 시 재협상'],['위조꾼',20,'가짜 내력을 붙여 호가 상승 · 적발 위험'])
 const workers='윤수경 박동수 민태준 오혜란 이태광 최영식 김정호 서은채 하민준 조희연 강동철 이예나 오정길 구태식'.split(' ')
 const stars=k=>Math.min(3,1+Math.floor((g.xp?.[k]||0)/4))
 function earn(k){if(has(k)){g.xp??={};g.xp[k]=(g.xp[k]||0)+1}}
-function quota(k){return has(k)?Math.max(0,stars(k)-(g.spent?.[k]||0)):0}
+function quota(k){return has(k)?Math.max(0,(k===0?fieldRank():stars(k))-(g.spent?.[k]||0)):0}
 function consume(k){g.spent??={};g.spent[k]=(g.spent[k]||0)+1;earn(k)}
-function quickButton(){return b('빠른 감정 '+(quota(0)?'무료 '+quota(0)+'회':won(cost(g.c.i,7))),'exam();expertConfirm()')}
+
 function crew(k=0){
  const [name,wage,skill]=team[k],on=has(k)
  popup('인력 사무소 · '+g.staff.length+' / '+(1+g.lv),'<div class="duo"><div class="shelf crew">'+team.map(([t],n)=>b(sprite(n+25,true)+'<span>'+t+(has(n)?' ✓':'')+'</span>','crew('+n+')',n===k?'chosen':'')).join('')+'</div><div>'+sprite(k+25,true)+'<h2>'+workers[k]+' · '+name+'</h2><p class="stars">'+'★'.repeat(stars(k))+'☆'.repeat(3-stars(k))+'　경험 '+(g.xp?.[k]||0)+'</p><p>'+skill+'</p><p>일급 '+won(wage)+' · 7일 급여 '+won(wage*7)+'<br>계약금 '+won(wage*2)+'</p>'+b(on?'계약 해지':'고용하기','hire('+k+')','gold',on?g.joined?.[k]===g.day||k===5&&g.stock.length>cap()-4:g.staff.length>g.lv||g.cash<wage*2)+'<p>영업일마다 경험 +1 · 4점마다 승급. 당일 해지 불가.</p></div></div>')
@@ -36,7 +36,7 @@ function report(n=1){
  popup('현금 흐름 · '+from+'~'+g.day+'일',actions(...[1,7,30,0].map((v,j)=>b(['일간','주간','월간','전체'][j],'report('+v+')',n===v?'gold':'')))+'<table><tr><th>항목</th><th>수입</th><th>지출</th></tr>'+rows.join('')+'<tr><th>합계</th><td>'+won(income)+'</td><td>'+won(out)+'</td></tr></table><h2>순증감 '+won(income-out)+'</h2><p>누적 거래 '+g.done+'건 · 상환 '+g.stats[2]+'건 · 경매 '+g.stats[3]+'건 · 복원 '+g.repairs+'건</p><small>최근 영업일 기준 · 이전 버전의 세부 내역은 제외</small>')
 }
 function stateOf(i){
- return i.due?'담보 D'+i.due:i.ready?'작업 D'+i.ready:i.keep?'잠금':i.show?'전시':g.featured===i.uid?'우선 판매':i.cert?i.fake?'모조품':i.stolen?'신고품':'진품':'미감정'
+ return i.due?'담보 D'+i.due:i.ready?'작업 D'+i.ready:i.keep?'잠금':i.show?'전시':g.featured===i.uid?'우선 판매':i.cert?i.stolen?'신고품':i.fake?'모조품':'진품':'미감정'
 }
 function shelve(j=0){
  if(!g.stock.length)return popup('진열장','<div class="emptyRack">'+ledgerIcon('stock')+'<b>진열장이 비어 있습니다</b><p>매입하거나 낙찰받은 물건이 이곳에 놓입니다.</p></div>')
@@ -51,10 +51,10 @@ function shelve(j=0){
 }
 function stockZoom(j){popup('확대 보기',attention(g.stock[j])+facts(g.stock[j])+b('진열장','shelve('+j+')'))}
 function stockHelp(){
- popup('진열장 사용법','<p>잠금 · 판매와 출품을 막습니다.<br>돋보기 · 직접 검사 또는 직원에게 하루 분석을 맡깁니다. 이미 확인한 물품은 비활성입니다.<br>공구 · 보존 특급 미만만 복원합니다.<br>가면 공방 · 위조꾼이 확인된 진품에 거짓 내력을 붙여 모조품으로 바꿉니다. 평판 손실 위험이 있습니다.<br>전시 · 가게에 남겨 두고 전시 의뢰를 수행합니다. 장부에서 영구 기증도 가능합니다.<br>우선 판매 · 다음 구매자에게 보여 줍니다.</p>'+b('진열장','shelve()'))
+ popup('진열장 사용법','<p>잠금 · 판매와 출품을 막습니다.<br>돋보기 · 감정사에게 정밀 분석을 맡깁니다. 희귀 유물은 직접 검사할 수 있습니다. 이미 확인한 물품은 비활성입니다.<br>공구 · 보존 특급 미만만 복원합니다.<br>가면 공방 · 위조꾼이 확인된 진품에 거짓 내력을 붙여 모조품으로 바꿉니다. 평판 손실 위험이 있습니다.<br>전시 · 가게에 남겨 두고 전시 의뢰를 수행합니다. 장부에서 영구 기증도 가능합니다.<br>우선 판매 · 다음 구매자에게 보여 줍니다.</p>'+b('진열장','shelve()'))
 }
 function keepItem(j){const i=g.stock[j];i.keep=!i.keep;if(g.featured===i.uid)delete g.featured;save();shelve(j)}
-function study(j){popup('감정 방식',facts(g.stock[j])+actions(b('직접 검사','exam('+j+')'),b(has(0)?'감정사 분석 · 내일 완료':'분석은 감정사 필요','job('+j+',8)','gold',!has(0)),b('뒤로','shelve('+j+')')))}
+function study(j){popup('감정 방식',facts(g.stock[j])+'<p>정밀 분석은 현장 감정 횟수를 쓰지 않습니다. 분석 중인 물건은 내일까지 판매할 수 없습니다.</p>'+actions(canExamine(g.stock[j],j)&&!g.stock[j].missed?b('직접 검사','exam('+j+')'):'',!has(0)?b('감정사 고용','crew(0)'):'',b(has(0)?'감정사 분석 · 내일 완료':'분석은 감정사 필요','job('+j+',8)','gold',!has(0)),b('뒤로','shelve('+j+')')))}
 function job(j,k,confirm=false){
  const i=g.stock[j]
  if(!i||locked(i)||i.due||i.ready)return
@@ -72,8 +72,8 @@ function job(j,k,confirm=false){
 function complete(i){
  delete i.ready
  const a=value(i)
- if(i.job===8){identify(i);g.news.push('감정사 '+workers[0]+'의 분석 완료 · '+title(i)+' · '+quote(i))}
- else if(i.job===9){i.fake=true;i.r=Math.min(5,i.r+2);i.forged=true;i.readings=[];g.news.push('위조 완료 · '+title(i)+' · 진품 호가 '+won(market(i))+' · 모조품으로 취급')}
+ if(i.job===8){identify(i);i.source='정밀 분석';g.news.push('감정사 '+workers[0]+'의 분석 완료 · '+title(i)+' · '+quote(i))}
+ else if(i.job===9){i.fake=true;i.r=Math.min(5,i.r+2);i.forged=true;i.source='위조';i.readings=[];g.news.push('위조 완료 · '+title(i)+' · 진품 호가 '+won(market(i))+' · 모조품으로 취급')}
  else{i.c=i.target??Math.min(4,i.c+1);g.repairs++;g.news.push((i.artisan||'외부 공방')+' 복원 완료 · '+title(i)+' · '+condition[i.c]+' · '+won(a)+' → '+won(value(i))+' (+'+won(value(i)-a)+')')}
  delete i.job;delete i.target
 }

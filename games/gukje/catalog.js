@@ -50,7 +50,7 @@ function infoLines(i){
  return '<dl class="spec"><dt>희소성</dt><dd class="rank'+i.r+'">'+rare[i.r]+'</dd><dt>상태</dt><dd class="grade'+i.c+'">'+condition[i.c]+'</dd><dt>분류</dt><dd>'+categories[cat(i)]+'</dd></dl>'
 }
 function stamp(i){
- return '<span class="stamp '+(i.cert?(i.stolen||i.fake?'bad':'good'):'')+'">'+(i.cert?i.stolen?'분실 신고':i.fake?'모조품':'진품 확인':'미감정')+'</span>'
+ return '<span class="stamp '+(i.cert?(i.stolen||i.fake?'bad':'good'):'')+'">'+(i.cert&&i.source?i.source+' · ':'')+(i.cert?i.stolen?'분실 신고':i.fake?'모조품':'진품 확인':g.c?.i===i&&g.c.inconclusive?'판정 보류':'미감정')+'</span>'
 }
 function facts(i){
  return '<small>'+series[i.v]+' 입고 · '+yearOf(i)+'년 제작 추정 · № '+i.serial+'</small><h2>'+names[i.id]+' '+stamp(i)+'</h2><p>'+memories[i.id]+'</p>'+infoLines(i)+'<p>'+(i.cert?'감정가':'진품 추정 범위')+'　<b>'+quote(i)+'</b>'+(i.cost?'<br>지출액　'+won(i.cost):'')+'</p>'
@@ -60,7 +60,7 @@ function attention(i){
 }
 function detail(){
  const {i,sale,price}=g.c
- popup(sale?'구매자의 지불 제안':'물품 상세','<div class="duo">'+attention(i)+'<div>'+facts(i)+'<p>'+(sale?'받을 돈':g.c.loan?'담보 대출':'매입 요청')+'　'+won(price)+'</p>'+actions(b('직접 검사','exam()','gold'),!i.cert?quickButton():'',b('흥정으로','closeDlg()'))+'</div></div>')
+ popup(sale?'구매자의 지불 제안':'물품 상세','<div class="duo">'+attention(i)+'<div>'+facts(i)+'<p>'+(sale?'받을 돈':g.c.loan?'담보 대출':'매입 요청')+'　'+won(price)+'</p>'+actions(counterTools(),b('흥정으로','closeDlg()'))+'</div></div>')
 }
 const greetings='서두르지 마라. 천천히 보래이.|버스 끊기기 전에 끝낼까요?|항구에서 바로 왔소.|옆집 말도 듣고 왔어요.|배 떠날 시간부터 봅시다.|계약서는 깔끔하게 씁시다.|기계라면 내가 좀 알지.|친구가 여기로 가 보랬어요.|시장에서 소문 많이 들었데이.|선원들 기다리니 짧게 하지.|계산이 맞아야 해요.|내 발품도 생각해 줘요.|오래 두고 봐야 정이 들지.|한판 시원하게 갑시다.|폼 나는 걸 좋아하거든요.|백화점 가격은 아시죠?|이 동네 시세는 훤해.|수첩에 다 적어 놨어요.|막걸리 값은 빼 줘야지.|단골 대접 좀 받아 볼까요?|예전엔 이런 게 드물었지.|오늘은 기분이 참 좋아요.|영수증은 두 장 부탁해요.|내 눈썰미 못 속여요.|연대부터 확인해야겠네.|이런 스타일 다시 온다니까요.|잠깐, 계산기 좀요.|빛에 비춰 보세요.|엔진 식기 전에 가야 돼.|운동 끝내고 달려왔어요.|경매장도 가 봤지.|출처는 확실해야 합니다.|큰 건으로 한 번 가죠.|저… 처음 와 봐요.|세공이 중요하죠.|오늘 운이 좋을 것 같아.|부산 물건 참 좋네요.|내 영화에 딱 맞는데.|선수끼리 길게 가지 맙시다.|우리 가게 손님도 여기 온대요.|결정은 빠른 편이에요.|음악 들으면서 기다릴게요.|잔돈은 됐네.|안목 있으시네요.|옛 제자가 소개했네.|손해 보는 장사는 싫어요.|조금만 더 얘기해요.|통 크게 갑시다!|물때가 다 돼 간다.|눈에 딱 들어오네요.'.split('|')
 const firm=t=>[1,3,1,3,3,2,1,3,1,3,3,2][t]===3?'강함':t===5?'보통':'유연'
@@ -101,14 +101,14 @@ function trade(){
  if(c.witness)return witnessScene()
  const talk=c.said||(c.memory?memories[i.id]:(c.rel>0?'또 왔어요. ':c.rel<0?'이번엔 잘 부탁합니다. ':'')+greetings[c.who]+' '+(c.sale?names[i.id]+', 제가 살게요.':c.loan?'사흘만 맡길게요. 얼마까지 되죠?':pickLine(i)))
  const kind=c.sale?'구매자':c.loan?'담보 의뢰':'판매자'
- const intro=g.day===1&&!g.visits&&!i.cert&&!c.skip
+
  const cashTier=c.price<60?0:c.price<200?1:c.price<600?2:3
  return '<section class="counter desk">'+waitingRoom()+'<div class="talk"><small>'+kind+'　·　'+people[c.who]+'</small><p>'+talk+'</p>'+
  (c.memory?'<small>'+promiseText(c)+'</small>':'')+actions(!c.asked?b('사정 묻기','ask()'):'',b('손님 수첩','profile()'),c.copy&&i.cert&&!c.turn&&!c.openCopy?b('모조품 고지','disclose()'):'',i.mark&&!c.sale&&!c.used&&!(i.cert&&i.stolen)?b('흠 지적','leverage()'):'')+'</div>'+
  '<button class="portrait" aria-label="손님 정보" onclick="profile()">'+guest(c.who)+'</button>'+
- '<div class="board"><small>'+stamp(i)+'</small><h2>'+names[i.id]+'</h2>'+infoLines(i)+'<div>'+(i.cert?'감정가':'추정가')+'　'+(i.cert?won(value(i)):quote(i))+'</div>'+(c.sale?'<div>원가　'+won(i.cost)+'</div>':'')+'<strong>'+(c.sale?'받을 돈 ':c.loan?'대출액 ':'희망가 ')+won(c.price)+'</strong></div>'+
+ '<div class="board"><small>'+stamp(i)+'</small><h2>'+names[i.id]+'</h2>'+infoLines(i)+'<div>'+(i.cert?'감정가':'진품 추정')+'　'+(i.cert?won(value(i)):quote(i))+'</div>'+(c.sale?'<div>원가　'+won(i.cost)+'</div>':'')+'<strong>'+(c.sale?'받을 돈 ':c.loan?'대출액 ':'희망가 ')+won(c.price)+'</strong></div>'+
  '<button class="mat" onclick="detail()">'+(c.sale?'<i class="bills tier'+cashTier+'"></i>':sprite(i.id))+'<span>'+(c.sale?'현금 · 거래 물품 보기':'물품 확대')+'</span></button>'+
- '<div class="tray">'+b(intro?'감정대 열기 · 무료':'감정대','exam()','gold')+(intro?'<small>카메라 각인을 살펴보세요</small>':b('상대 가격','g.c.bid=g.c.price;render()'))+'</div>'+till()+'</section>'
+ '<div class="tray">'+(canExamine(i)&&!i.cert?b('감정대','exam()','gold'):quickButton())+b('상대 가격','g.c.bid=g.c.price;render()')+'</div>'+till()+'</section>'
 }
 function till(){
  const c=g.c

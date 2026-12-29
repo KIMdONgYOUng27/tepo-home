@@ -49,3 +49,5 @@ main.lv0:not(.hall){--room:url(front0.webp)}main.lv1:not(.hall){--room:url(front
 .shopfront .waitingRoom i:nth-child(n){width:43%;left:66%}
 .shopfront .waitingRoom i:nth-child(2){left:32%}.shopfront .waitingRoom i:nth-child(3){left:-2%}
 }
+
+@media(max-width:850px){.shopfront .desk .tray{gap:3px;width:100%;margin-bottom:14px}.shopfront .tray button{white-space:nowrap;font-size:clamp(11px,3vw,13px);padding:6px 3px}}

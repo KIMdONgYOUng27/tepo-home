@@ -37,26 +37,15 @@ function resolveEvent(n){
  }
  g.marketDay=g.day;g.screen='reply';g.response=msg;render()
 }
-function cost(i,k){return k===7?quota(0)?0:Math.ceil(market(i)*.065)+3:k===6?Math.ceil(base(i)*.09/(has(1)?2:1)):0}
-function inspect(k,j=-1){
- if(k===6)return job(j,6,true)
- if(k<6){exam(j);return selectKit(k)}
- const i=j<0?g.c.i:g.stock[j],price=cost(i,k)
- if(k===7&&i.cert||i.checked.includes(k)||i.due||i.ready)return
- if(g.cash<price)return inform('비용이 부족합니다.')
- cash(-price,tools[k]);fx('tool')
+function cost(i,k){return k===6?Math.ceil(base(i)*.09/(has(1)?2:1)):0}
 
- i.checked.push(k)
- if(k===7){if(!price)consume(0);identify(i)}
- save();if(j<0)render();exam(j)
-}
 function locked(i){return g.screen==='auction'||['decision','trade'].includes(g.screen)&&g.c.sale&&g.c.i.uid===i.uid}
 const scrap=i=>Math.max(1,Math.round(value(i)*(.55+has(6)*.15)))
 function stockAction(j,k){
  const i=g.stock[j]
  if(!i||i.ready||i.due||locked(i))return
- if(k===0)return exam(j)
- if(k===1)return inspect(6,j)
+ if(k===0)return study(j)
+ if(k===1)return job(j,6,true)
  if(k===5&&!i.show)g.featured=g.featured===i.uid?null:i.uid
  if(k===2){i.show=!i.show;if(g.featured===i.uid)delete g.featured}
  if(k===3){

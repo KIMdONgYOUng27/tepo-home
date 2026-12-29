@@ -3,7 +3,7 @@ let bench
 function exam(j=-1){
  if(j<0&&g.c.sale)g.c.i=g.stock.find(x=>x.uid===g.c.i.uid)||g.c.i
  const i=j<0?g.c.i:g.stock[j]
- if(!i)return
+ if(!i||!canExamine(i,j)||i.ready||i.due||j>=0&&locked(i))return
  bench={i,j,k:-1}
  if(!i.readings)i.readings=[]
  popup('감정대 · '+title(i),
@@ -31,7 +31,7 @@ function labFooter(){
  get('notes').innerHTML='<small>검사 기록　·　직접 검사 무료</small><div>'+done.map((v,k)=>v?'<span>'+tools[k]+'　'+v+'</span>':'').join('')+'</div>'
  const ready=done[4]&&done.some((v,k)=>k!==4&&v)
  get('submit').innerHTML=i.cert?'<b>'+(i.selfAppraised?'직접 판정 · ':i.checked.includes(7)?'전문가 확인 · ':'')+quote(i)+'</b>'+(i.stolen&&j<0&&!g.c.sale&&!g.c.witness?b('신고품 돌려보내기','dlg.close();leave()','red'):b(j<0?g.c.witness?'증거 제출로':'가격 협상으로':'돌아가기','closeDlg()','mint')):
- (i.missed?'<b>오판 · 재감정은 의뢰만 가능</b>':ready?b('③ 직접 판정','judgeItem()','gold'):done.some((v,k)=>k!==4&&v)?b('② 분실 기록 대조하기','selectKit(4)','gold'):b('① 각인 찾기','selectKit(0)','gold'))+b('빠른 감정 '+won(cost(i,7)),'expertConfirm()')+
+ (i.missed?'<b>오판 · 재감정은 의뢰만 가능</b>':ready?b('③ 직접 판정','judgeItem()','gold'):done.some((v,k)=>k!==4&&v)?b('② 분실 기록 대조하기','selectKit(4)','gold'):b('① 각인 찾기','selectKit(0)','gold'))+(j<0?quickButton():b('재고 분석','study('+j+')'))+
  '<small>'+(ready?'실물과 분실 기록을 종합해 판정하세요.':done[4]?'실물 검사 한 가지를 마치세요.':'실물 검사 1가지 + 일련번호부 대조 후 직접 판정')+'</small>'
 }
 function record(k,text){
@@ -162,19 +162,14 @@ function dateScan(stage,i){
 }
 function judgeItem(){
  const {i}=bench
- if(i.missed||i.cert||!i.readings[4]||!i.readings.some((v,k)=>k!==4&&v))return
+ if(!canExamine(i,bench.j)||i.missed||i.cert||!i.readings[4]||!i.readings.some((v,k)=>k!==4&&v))return
  get('submit').innerHTML='<small>분실 신고를 우선합니다. 오판 시 평판 −1, 해당 물건은 이후 전문가만 확정할 수 있습니다.</small>'+['진품','모조품','도난 신고'].map((x,k)=>b(x,'fileVerdict('+k+')','gold')).join('')+b('재검사','labFooter()')
 }
 function fileVerdict(v){
  const {i}=bench
- if(i.cert||i.missed||!i.readings[4]||!i.readings.some((v,k)=>k!==4&&v))return
+ if(!canExamine(i,bench.j)||i.cert||i.missed||!i.readings[4]||!i.readings.some((v,k)=>k!==4&&v))return
  if(v===(i.stolen?2:i.fake?1:0)){
   identify(i);i.selfAppraised=true;fx('coin');get('reading').textContent='판정 일치 · 도감에 등록했습니다.'
  }else{rep(-1);i.missed=true;fx('fail');get('reading').textContent='판정 오류 · 평판 −1. 재판정은 감정사에게 맡기세요.'}
  save();labFooter()
-}
-function expertConfirm(){
- const {i,j}=bench
- if(i.cert)return
- get('submit').innerHTML='<small>무료 감정 잔여 '+quota(0)+'회 · 소진 시 외부 의뢰비가 듭니다. 보유 '+won(g.cash)+'</small>'+b(won(cost(i,7))+' 의뢰 확정','inspect(7,'+j+')','gold',g.cash<cost(i,7))+b('취소','labFooter()')
 }

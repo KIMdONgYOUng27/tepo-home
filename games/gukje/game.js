@@ -6,7 +6,7 @@ const condition=['파손','사용감','양호','최상','미개봉'],rare=['일�
 const people='금자 이모,해진,도일,미순,석주,박 실장,동수,나리,경자,조 선장,정희,기철,옥분,상훈,태양,민영,오 반장,희진,대수,박 여사,윤 영감,순자,강 부장,영순,정 교수,연지,진우,김 작가,현호,수경,봉수,경위 서,마 대표,지은,보석상 민,명희,조엘,유 감독,철민,명자,은선,민혁,최 사장,영화,구 선생,하준,혜령,준석,태식,수빈'.split(',')
 const temp=['다급함','흥정꾼','소심함','자존심','시세통','수집가','낙천적','냉정함','수다쟁이','의심 많음','단호함','큰손']
 const voices=['버스 오기 전에 끝냅시다.','몇 군데 더 돌아볼 수도 있어요.','제 값은 받겠죠?','싸구려 취급은 사절입니다.','어제 경매 가격은 보고 왔어요.','이 물건은 사연이 중요해요.','서로 기분 좋게 갑시다.','숫자부터 봅시다.','내 얘기 좀 들어 볼래요?','영수증은 꼭 써 주세요.','빈말은 안 합니다.','마음에 들면 돈이야 뭐.']
-const team=[['감정사',14,'정밀 감정 무료'],['수리공',10,'수리비 절반'],['변호사',12,'도난품 손실 보상'],['상담사',9,'협상 기회 +1'],['홍보원',12,'방문객 +1'],['창고지기',6,'재고 한도 +4'],['중개인',11,'도매 처분가 +15%p'],['은행원',9,'긴급 대출 이자 면제'],['경매사',13,'위탁 경매 수수료 면제'],['기록원',8,'매주 기록 +1'],['보안원',7,'도난 이력 즉시 확인'],['판매원',12,'구매자 예산 +12%']]
+const team=[['감정사',14,'현장 감정 및 재고 분석'],['수리공',10,'수리비 절반'],['변호사',12,'도난품 손실 보상'],['상담사',9,'협상 기회 +1'],['홍보원',12,'방문객 +1'],['창고지기',6,'재고 한도 +4'],['중개인',11,'도매 처분가 +15%p'],['은행원',9,'긴급 대출 이자 면제'],['경매사',13,'위탁 경매 수수료 면제'],['기록원',8,'매주 기록 +1'],['보안원',7,'도난 이력 즉시 확인'],['판매원',12,'구매자 예산 +12%']]
 const skills=['감정','통찰','설득','명성'],shops=['골목 단칸방','시장 안쪽','모퉁이 가게','아케이드 본점','수집가 살롱','국제 경매관']
 const tools=['돋보기','자외선등','저울','자석','일련번호부','연대 검사','수리대','정밀 감정']
 const local='tepo.gukje.1',root=document.querySelector('main'),dlg=document.querySelector('dialog')
@@ -58,7 +58,7 @@ function start(mode){
  const i=Object.assign(item(2,0),{c:2,fake:false,stolen:false,cost:40});identify(i);g.stock.push(i);morning(true);g.screen='intro';render()
 }
 function morning(silent=false){
- g.screen='morning';g.visits=0;g.spent={};g.hot=rnd(20);g.cold=(g.hot+1+rnd(19))%20;delete g.crate;g.news=[];g.opening=g.cash
+ g.screen='morning';g.visits=0;g.spent={};delete g.fieldRank;g.hot=rnd(20);g.cold=(g.hot+1+rnd(19))%20;delete g.crate;g.news=[];g.opening=g.cash
  for(const i of [...g.stock]){
   if(i.due===g.day){
    if(i.redeem){const amount=Math.ceil(i.cost*1.17);cash(amount,'담보 상환');g.stock.splice(g.stock.indexOf(i),1);g.news.push(people[i.owner]+'의 '+names[i.id]+' 반환 · +'+won(amount));rep(1);g.stats[2]++;if(i.story===1)rep(2)}
@@ -101,8 +101,7 @@ function customer(){
  const walk=Math.max(1,Math.round(sale?real*(1.03+rnd(23)/100+wiggle+(t===5?.25:0)+.12*has(11)+g.rep/850):fair*(rate-wiggle)*(loan?.64:1)))
  const price=Math.max(1,Math.round(walk*(sale?.62+rnd(18)/100:1.19+rnd(30)/100)))
  if(loan)i.redeem=!!memory||!i.fake&&!i.stolen&&rnd(10)<7
- if(has(10)&&i.stolen)identify(i)
- if(!sale&&i.fake&&rnd(100)<g.sk[1]*15){identify(i);i.mark=true}
+ if(!sale)readSeller(i)
  g.c={memory:sale?null:memory,who,t,i,sale:!!sale,loan:!!loan,walk,price,turn:0,left:2+rnd(3)+has(3)+(t===8?2:0)+(g.mode===0?1:0),seen:false,said:'',rel,bid:price}
  g.c.patience=g.c.left;g.c.readings=Array.from({length:4},()=>rnd(100))
  if(sale&&i.uid===g.featured)delete g.featured;prepareBuyer(g.c);if(first)g.c.said='아버지가 여기서 사신 카메라예요. 몸체에 새긴 번호가 남아 있을 텐데… 얼마에 사 주실래요?'
