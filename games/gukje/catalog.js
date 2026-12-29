@@ -65,10 +65,30 @@ function detail(){
 const greetings='서두르지 마라. 천천히 보래이.|버스 끊기기 전에 끝낼까요?|항구에서 바로 왔소.|옆집 말도 듣고 왔어요.|배 떠날 시간부터 봅시다.|계약서는 깔끔하게 씁시다.|기계라면 내가 좀 알지.|친구가 여기로 가 보랬어요.|시장에서 소문 많이 들었데이.|선원들 기다리니 짧게 하지.|계산이 맞아야 해요.|내 발품도 생각해 줘요.|오래 두고 봐야 정이 들지.|한판 시원하게 갑시다.|폼 나는 걸 좋아하거든요.|백화점 가격은 아시죠?|이 동네 시세는 훤해.|수첩에 다 적어 놨어요.|막걸리 값은 빼 줘야지.|단골 대접 좀 받아 볼까요?|예전엔 이런 게 드물었지.|오늘은 기분이 참 좋아요.|영수증은 두 장 부탁해요.|내 눈썰미 못 속여요.|연대부터 확인해야겠네.|이런 스타일 다시 온다니까요.|잠깐, 계산기 좀요.|빛에 비춰 보세요.|엔진 식기 전에 가야 돼.|운동 끝내고 달려왔어요.|경매장도 가 봤지.|출처는 확실해야 합니다.|큰 건으로 한 번 가죠.|저… 처음 와 봐요.|세공이 중요하죠.|오늘 운이 좋을 것 같아.|부산 물건 참 좋네요.|내 영화에 딱 맞는데.|선수끼리 길게 가지 맙시다.|우리 가게 손님도 여기 온대요.|결정은 빠른 편이에요.|음악 들으면서 기다릴게요.|잔돈은 됐네.|안목 있으시네요.|옛 제자가 소개했네.|손해 보는 장사는 싫어요.|조금만 더 얘기해요.|통 크게 갑시다!|물때가 다 돼 간다.|눈에 딱 들어오네요.'.split('|')
 const firm=t=>[1,3,1,3,3,2,1,3,1,3,3,2][t]===3?'강함':t===5?'보통':'유연'
 const replies=['막차가 와요.','그 정도론 다른 집에 가죠.','저도 조금은 양보할게요.','제 안목을 무시하시는군요.','어제 낙찰가가 얼만데요.','내 수집장 한 칸 값도 생각해 줘요.','좋아요, 웃으면서 합시다.','계산해 보니 여기까지입니다.','제가 이 얘길 했던가요?','그 금액을 어떻게 믿죠?','더는 흥정 안 합니다.','잔돈은 떼죠.']
+// Original inline illustrations in a 64-unit square
+const traitArt=[
+'<path d="M32 13C26 3 14 8 14 17Q4 20 8 31Q1 42 13 47Q14 57 25 56Q32 56 32 49V13C39 3 50 8 50 17Q61 20 56 31Q63 42 51 47Q50 57 39 56Q32 56 32 49M14 17Q14 24 22 24M8 31Q18 27 19 37M13 47Q24 47 24 40M50 17Q50 24 42 24M56 31Q46 27 45 37M51 47Q40 47 40 40M24 14L25 17M40 14L39 17"/>',
+'<path d="M23 19L17 8L27 10L32 5L38 10L47 8L41 19Q72 55 40 57H24Q-8 55 23 19ZM21 19H43M22 24H42M23 33L28 48L32 36L36 48L41 33M21 39H43"/>',
+'<path d="M11 7H53M11 57H53M16 8C16 26 28 26 28 32S16 38 16 56M48 8C48 26 36 26 36 32S48 38 48 56"/><path fill="currentColor" stroke="none" d="M22 17H42Q40 21 32 28Q24 22 22 17M21 52L32 43L43 52ZM31 32H33V39H31Z"/>',
+'<path stroke-dasharray="3 5" d="M11 6H53V58H11Z"/><path d="M17 12H47V52H17Z M32 20L35 28L43 29L37 35L39 43L32 39L25 43L27 35L21 29L29 28Z"/>'
+]
 function profile(){
- const c=g.c,k=g.sk[1]
- const rows=[['기질',temp[c.t]],['안목',eye[c.eye??([4,5,9].includes(c.t)?2:[0,2,6,8].includes(c.t)?0:1)]],['가격 고집', firm(c.t)],['현재 태도',c.left<=1?'떠날 채비':c.turn?'생각 중':'경청 중']]
- popup('손님 수첩','<div class="duo">'+guest(c.who)+'<div><h2>'+people[c.who]+'</h2>'+rows.map(([l,v],n)=>'<p>'+l+'　<b>'+(k>n?v:'?')+'</b></p>').join('')+'<small>통찰 '+k+'단계 · 교육할 때마다 한 항목씩 보입니다.</small></div></div>')
+ const c=g.c,k=g.sk[1], eyeLevel=c.eye??([4,5,9].includes(c.t)?2:[0,2,6,8].includes(c.t)?0:1)
+ c.patience??=c.left+c.turn
+ c.readings??=[31,67,17,93].map((x,n)=>(x*(g.day*43+g.visits*17+c.who*7+1)+n*19)%100)
+ const values=[[12,39,77][eyeLevel],{'강함':86,'보통':55,'유연':24}[firm(c.t)],clamp(116-17*(c.patience??c.left)+(c.t===3?15:0),8,98),c.sale&&c.t===5]
+ const labels=['안목','가격 고집','조급함','수집가']
+ const hints=['높을수록 판매할 때 모조품을 알아채기 쉽습니다.','높을수록 처음 부른 가격에서 적게 양보합니다.','높을수록 긴 흥정을 꺼립니다. 남은 횟수와는 다릅니다.','수집가는 원하는 물건에 더 높은 예산을 씁니다.']
+ const chances=[[9,27,48,73,92],[46,65,80,94,100],[7,23,45,70,90],[40,59,77,93,100]]
+ const tiles=labels.map((label,n)=>{
+  const known=c.readings[n]<chances[n][k],v=values[n],color=['#83ddd4','#ffc974','#ff9981','#cdb7ff'][n]
+  const score=!known?'???':n===3?v?'수집가':'일반':v+'%'
+  const symbol=known?'<g transform="translate(48 31)" stroke-width="3.8" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">'+traitArt[n]+(n===3&&!v?'<path stroke="#ff886c" stroke-width="7" d="M40 39L60 59M60 39L40 59"/>':'')+'</g>':'<text x="80" y="76" text-anchor="middle" fill="#c7d2cb" font-size="31" font-weight="900">???</text>'
+  const arc='<path d="M29 110 A63 63 0 1 1 131 110" fill="none" stroke-width="12" pathLength="100" '
+  return '<button class="reading" style="color:'+color+'" aria-label="'+label+' '+score+'"><svg viewBox="0 0 160 122" aria-hidden="true">'+(n===3?'':arc+'stroke="#ffffff21"/>'+(known?arc+'stroke="currentColor" stroke-dasharray="'+v+' 100"/>':'')+'<g fill="#e1ddd2" font-size="19" text-anchor="middle"><text x="43" y="115">−</text><text x="117" y="115">+</text></g>')+symbol+'</svg><span>'+label+'</span> <strong>'+(known?score:'')+'</strong></button>'
+ }).join('')
+ popup('손님 수첩','<section class="readBook">'+guest(c.who,true)+'<div><h2>'+people[c.who]+' <small>'+(c.sale?'구매자':c.loan?'전당 의뢰인':'판매자')+'</small></h2><div class="readGrid">'+tiles+'</div><p class="readFoot">통찰 '+k+' / 4　·　항목을 눌러 의미와 공개 확률 확인</p><div id="readNote">???는 아직 읽지 못한 특성입니다. 같은 상담에서는 다시 열어도 결과가 유지됩니다.</div></div></section>')
+ dlg.querySelectorAll('.reading').forEach((el,n)=>{el.onclick=()=>{get('readNote').textContent=labels[n]+' · 공개 확률 '+chances[n][k]+'%　'+hints[n]}})
 }
 function ask(){
  const c=g.c

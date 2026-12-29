@@ -104,6 +104,7 @@ function customer(){
  if(has(10)&&i.stolen)identify(i)
  if(!sale&&i.fake&&rnd(100)<g.sk[1]*15){identify(i);i.mark=true}
  g.c={memory:sale?null:memory,who,t,i,sale:!!sale,loan:!!loan,walk,price,turn:0,left:2+rnd(3)+has(3)+(t===8?2:0)+(g.mode===0?1:0),seen:false,said:'',rel,bid:price}
+ g.c.patience=g.c.left;g.c.readings=Array.from({length:4},()=>rnd(100))
  if(sale&&i.uid===g.featured)delete g.featured;prepareBuyer(g.c);if(first)g.c.said='아버지가 여기서 사신 카메라예요. 몸체에 새긴 번호가 남아 있을 텐데… 얼마에 사 주실래요?'
  g.screen='trade';fx('bell');render()
 }

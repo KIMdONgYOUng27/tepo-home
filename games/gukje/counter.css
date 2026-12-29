@@ -73,3 +73,13 @@ main .counter.desk button.mat,main.lv5 .counter.desk button.mat{overflow:hidden;
  .counter.desk.testimony{--ledge:120px}
  .counter.desk.testimony button.mat{height:82%;margin-bottom:0}
 }
+.readBook{display:grid;grid-template-columns:40% 1fr;align-items:center;background:radial-gradient(ellipse at 20% 52%,#425e51,transparent 45%),#132522;border-radius:14px;padding:16px;gap:10px}
+.readBook img.waiting{position:static;width:100%;height:min(54vh,475px);object-fit:contain;filter:drop-shadow(0 8px 6px #0005)}
+.readBook h2{margin:0 0 10px;text-align:center;font-size:24px}.readBook small{font-size:14px;color:#ecc483}
+.readGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.readGrid button.reading{display:block;background:#07171388;border:1px solid #accab52b;border-radius:16px;box-shadow:none;font-size:17px;padding:6px 0 12px;line-height:1.3}
+.readGrid button.reading:is(:hover,:focus){background:#ffffff10;border-color:currentColor}
+.reading svg{display:block;width:100%;height:min(17vh,143px);margin:auto}.reading span{color:#fff6df}
+.readFoot,#readNote{font-size:14px;line-height:1.5;margin:9px 0 0;color:#eed599}#readNote{color:#d0dbd5;min-height:3em}
+@media(max-width:650px){.readBook{grid-template-columns:28% 1fr;padding:6px;gap:4px}.readBook img.waiting{height:260px}.reading svg{height:auto}.readGrid{gap:4px}.readGrid button.reading{font-size:12px}.readFoot,#readNote{font-size:12px}.readBook h2{font-size:19px}}
+.readBook img.waiting{max-width:100%;object-position:center}.readBook>div{min-width:0}

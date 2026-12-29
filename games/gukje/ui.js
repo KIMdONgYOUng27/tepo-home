@@ -16,7 +16,7 @@ function manage(t){
 
  if(t==='shop'){
  const price=growth()[g.lv]
- body+='<p>점포 '+(g.lv+1)+'/6　·　재고 '+cap()+'칸　·　직원 '+(g.lv+1)+'명　·　주간 고정비 '+won(fee())+'</p>'+(price?b(shops[g.lv+1]+' 확장 '+won(price),'upgrade(4)','gold',price>g.cash):'최종 매장 달성')+'<h3>하루 한 과목 · 최대 4단계</h3>'+skills.map((v,k)=>'<p>'+v+' '+g.sk[k]+'　'+['추정 오차 축소','기질·인내심 파악 및 단계당 가품 간파 15%','거래 허용 범위 확대','주간 단골 보너스'][k]+'</p>'+b('교육 '+won(75*(1+g.sk[k])),'upgrade('+k+')','',g.lesson||g.sk[k]>=4||g.cash<75*(1+g.sk[k]))).join('')
+ body+='<p>점포 '+(g.lv+1)+'/6　·　재고 '+cap()+'칸　·　직원 '+(g.lv+1)+'명　·　주간 고정비 '+won(fee())+'</p>'+(price?b(shops[g.lv+1]+' 확장 '+won(price),'upgrade(4)','gold',price>g.cash):'최종 매장 달성')+'<h3>하루 한 과목 · 최대 4단계</h3>'+skills.map((v,k)=>'<p>'+v+' '+g.sk[k]+'　'+['추정 오차 축소','손님 특성 공개 확률 상승 및 단계당 가품 간파 15%','거래 허용 범위 확대','주간 단골 보너스'][k]+'</p>'+b('교육 '+won(75*(1+g.sk[k])),'upgrade('+k+')','',g.lesson||g.sk[k]>=4||g.cash<75*(1+g.sk[k]))).join('')
  }
 
  if(t==='bank')body+='<p>긴급 대출은 일주일 뒤 '+won(has(7)?350:395)+' 상환. 공동 구매는 나흘 뒤 6만~16만 원을 돌려받습니다. 전단지는 다음 날 손님 두 명을 더 부릅니다.</p>'+actions(g.debt?b('D'+g.payday+' 만기 · 상환 '+won(g.debt),'bank(3)','',g.cash<g.debt):b('35만 원 대출','bank(0)'),b('10만 원 공동 구매','bank(1)','',g.cash<100||g.investDay>g.day),b('전단지 38,000원','bank(2)','',g.nextAd||g.cash<38))
