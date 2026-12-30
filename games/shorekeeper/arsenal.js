@@ -122,7 +122,7 @@ function combat(dt,near){
  for(let e of E)if(e.hp>0&&distance(near,e)<152*rad){
  if(e!==near)R.push({i,x:near.x,y:near.y,u:e.x,v:e.y,time:.19,life:.19,shape:'bolt'})
  damage(i,e,power*(e===near?2.25:.7),0)
- if(!previewing&&!e.big&&e!==near){e.x+=(near.x-e.x)*.32;e.y+=(near.y-e.y)*.32}
+ if(!previewing&&!e.big&&!e.reef&&e!==near){e.x+=(near.x-e.x)*.32;e.y+=(near.y-e.y)*.32}
  }
  R.push({i,x:P.x,y:P.y,u:near.x,v:near.y,time:.19,life:.19,shape:'bolt',first:true})
  break}
@@ -140,7 +140,7 @@ function combat(dt,near){
  break}
  if(m===2){
  let heavy=near
- for(let e of E)if(e.hp>heavy.hp&&distance(P,e)<480)heavy=e
+ for(let e of E)if(!e.reef&&e.hp>heavy.hp&&distance(P,e)<480)heavy=e
  zone(heavy.x,heavy.y,116*rad,.56);break}
  let n=(m===4?4:1)+(ev?1:0)
  for(let j=0;j<n;j++){let e=m===4?E[previewing?j%E.length:floor(random()*E.length)]:near

@@ -154,6 +154,7 @@ function hud(){
  box(W/2-91,y-26,182,52,navy,20);label(fmt(t),W/2,y-8,23)
  label(boss?boss.name+(boss.phase?' · 격앙':''):route()[0]+' '+fmt(next)+' · '+min(stage+1,rounds)+'/'+rounds,W/2,y+13,13,gold)
  if(boss){box(W/2-116,y+32,232,13,navy);box(W/2-113,y+35,226*boss.hp/boss.max,7,'#ff5267')}
+ if(P.cage&&ttl<=0){box(W/2-119,y+53,238,30,"#122638ee",15);label("암초 "+Math.ceil(P.cage.until-t)+"초 · 주황 균열로 대시",W/2,y+68,15,gold)}
  if(ttl>0){let w=min(W-10,toast.length*17+48);box(W/2-w/2,y+53,w,32,'#092944dd',16);label(toast,W/2,y+69,16,gold)}
  for(let row=0;row<2;row++){
  let ids=row?owned(true):P.weapons
