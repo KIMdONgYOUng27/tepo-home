@@ -1,5 +1,10 @@
-let prior='home',focusSkill=0,page=0,previewing=false,limit=1200,rounds=10,period=120,showEvo=false
-function eligible(i){return tepo.weapons.includes(i)&&P.s[i]===8&&P.s[partner[i]]>=1&&P.cores>=1}
+let prior='home',focusSkill=0,page=0,previewing=false,limit=720,rounds=6,period=120,showEvo=false
+function paired(i){return tepo.weapons.includes(i)&&P.s[i]===8&&P.s[partner[i]]>=1}
+function eligible(i){return paired(i)&&P.cores>=1}
+function passiveTotal(i,v){
+ const units=['반경 +28','이속 +6%','체력 +18','공격 +10%','대기 −6%','범위 +8%','피해 −2','재생 +0.22','치명 +5%p','탄속 +12%','대시 −9%','코인 +20%','경험 +10%','해일 −1','밀기 +20%','재추첨 +1','회복 +8']
+ return units[i-50].replace(/[0-9.]+/,x=>String(Math.round(+x*v*100)/100))
+}
 function sigil(i){
  if(i<50)return `<i class="sigil illustration"><canvas class="emblem" data-id="${i}" width="92" height="92"></canvas></i>`
  const [a,k]=icon(i),n=cols[a],h=rows[a]
@@ -9,7 +14,7 @@ function book(){
  if(mode==='book')return closeBook()
  if(!['run','pause','home','pick'].includes(mode))return
  prior=mode;showEvo=false
- focusSkill=prior==='home'?0:P.weapons.find(eligible)??P.weapons[0]
+ focusSkill=prior==='home'?0:P.weapons.find(paired)??P.weapons[0]
  openPage(prior==='home'?-2:-1)
 }
 function openPage(k){
@@ -17,14 +22,14 @@ function openPage(k){
  let live=prior!=='home',list=k===-1?P.weapons:k===-2?tepo.weapons:Array.from({length:5},(_,j)=>5*k+j)
  if(!list.includes(focusSkill))focusSkill=list[0]
  let rows=list.map(i=>{
- let j=partner[i],v=live?P.s[i]:0,got=live&&P.s[j],done=v===9,ok=live&&eligible(i)
- return `<button class="recipe" data-i="${i}" style="--accent:${tones[i]}" onclick="inspectSkill(${i})">${sigil(i)}<div><b>${skills[i][0]} ${live&&v?done?'★':v+'/8':''}</b><span class="${got?'met':''}">${forms[family(i)].split(' ')[i%5]} · ${skills[j][0]}${got?' ✓':''}</span></div><strong>${done?'완료':ok?'진화':i===0?'시작':'›'}</strong></button>`
+ let j=partner[i],v=live?P.s[i]:0,got=live&&P.s[j],done=v===9,ok=live&&paired(i)
+ return `<button class="recipe" data-i="${i}" style="--accent:${tones[i]}" onclick="inspectSkill(${i})">${sigil(i)}<div><b>${skills[i][0]} ${live&&v?done?'★':v+'/8':''}</b><span class="${got?'met':''}">${forms[family(i)].split(' ')[i%5]} · ${skills[j][0]}${got?' ✓':''}</span></div><strong>${done?'완료':ok?'상자 대기':i===0?'시작':'›'}</strong></button>`
  }).join('')
- setMode('book',`<div class="veil"><section class="manual"><h2>${live?'진화 도감　✦ '+P.cores:k>=0?'전체 이펙트 도감':'테포 · 광안리 수호자'}</h2>
+ setMode('book',`<div class="veil"><section class="manual"><h2>${live?'진화 도감':k>=0?'전체 이펙트 도감':'테포 · 광안리 수호자'}</h2>
  <div class="cats">${live?'<button onclick="openPage(-1)">보유 장비</button>':''}<button onclick="openPage(-2)">테포 무기 12</button><button onclick="passiveList()">패시브 12</button>${live?'':'<button onclick="openPage(0)">전체 연출 보기</button>'}</div>
  ${k>=0?`<div class="cats">${families.map((n,j)=>`<button class="${j===k?'on':''}" onclick="openPage(${j})">${n}</button>`).join('')}</div>`:''}
  <div class="spread"><div class="recipes">${rows}</div><article id="detail"></article></div>
- <p>${k>=0?'전체 50종 미리보기 · 테포 전투에서는 전용 12종만 등장합니다.':live?'무기 Lv.8 + 짝 패시브 + 파도석 1개':'모래탄으로 출항 · 10레벨마다 받는 피해 1 감소 (최대 3)'}</p>
+ <p>${k>=0?'전체 50종 미리보기 · 테포 전투에서는 전용 12종만 등장합니다.':'무기 Lv.8 + 짝 패시브 Lv.1 이상 → 정예·대장 상자를 직접 주워 진화'}</p>
  <button onclick="closeBook()">돌아가기　Esc</button></section></div>`)
  inspectSkill(focusSkill)
 }
@@ -32,11 +37,11 @@ function inspectSkill(i){
  focusSkill=i
  document.querySelectorAll('.recipe').forEach(el=>el.classList.toggle('selected',+el.dataset.i===i))
  let live=prior!=='home',v=live?P.s[i]:0,j=partner[i]
- let msg=v===9?'진화 완료':v<8?'무기 Lv.8 필요':!P.s[j]?skills[j][0]+' 필요':!P.cores?'파도석 필요':'✦ 1개로 진화'
+ let msg=v===9?'진화 완료':v<8?'무기 Lv.8 필요':!P.s[j]?skills[j][0]+' 필요':'준비 완료 · 상자를 주우세요'
  $('detail').innerHTML=`<canvas id="demo" width="640" height="310"></canvas><b style="color:${tones[i]}">${showEvo?skills[i][3]:skills[i][0]}</b>
  <p>${skills[i][2]} · ${tepo.weapons.includes(i)?'짝 장비 '+skills[j][0]:'연출 전용'}</p>
  <button class="toggle" onclick="showEvo=!showEvo;inspectSkill(focusSkill)">${showEvo?'기본형':'진화형'} 보기</button>
- ${live?`<button class="go" ${eligible(i)?'':'disabled'} onclick="evolveWeapon(${i})">${msg}</button>`:''}`
+ ${live?`<p>${msg}</p>`:''}`
 }
 function previewSkill(){
  let demo=$('demo');if(!demo)return
@@ -58,19 +63,6 @@ function showAttack(ctx,i,ev,seconds,w,h){
  }finally{ctx.restore();[P,E,B,R,c,t,previewing]=old}
 }
 function closeBook(){if(prior==='home')home();else if(prior==='pause'){setMode('run');pauseGame()}else if(prior==='pick')showChoices();else setMode('run')}
-function evolveWeapon(i){
- if(mode!=='book'||prior==='home'||!eligible(i))return
- P.cores--;P.s[i]=9;P.inv=max(P.inv,1.1);P.awake=1.65;P.ultimate=i
- P.cd[i]=0
- FX.emit('win',P.x,P.y,tones[i]);FX.emit('boom',P.x,P.y,tones[i],0,140)
- shake=5;say(skills[i][3]+' 진화!',2)
- closeBook()
-}
-function forgeStatus(){
- let btn=$('forge'),ready=partner.some((_,i)=>eligible(i))
- let msg=ready?'✦ 진화 가능':'진화 도감　✦ '+P.cores
- if(btn.textContent!==msg||btn.classList.contains("available")!==ready){btn.textContent=msg;btn.classList.toggle('available',ready)}
-}
 function awakening(){
  if(!(P.awake>0))return
  let v=1-P.awake/1.65
@@ -84,18 +76,41 @@ function awakening(){
 }
 $('forge').onclick=book
 
-function chestReward(){
- P.cores++;P.bounty+=6;P.inv=max(P.inv,1.3)
+function chestReward(q){
+ P.bounty+=6;P.inv=max(P.inv,1.3);P.cores=1
  FX.emit('level',P.x,P.y,'#ffc020')
- let ready=partner.some((_,i)=>eligible(i))
- setMode('treasure',panel('파도 보물상자',`<div class="treasure"></div><h2>✦ 파도석 +1</h2><p>조개 코인 +6　 ·　 파도석 보유 ${P.cores}개</p><p>${ready?'지금 진화할 수 있는 무기가 있어요!':'파도석은 이번 항해가 끝날 때까지 보관됩니다.'}</p><div class="row"><button onclick="setMode('run')">보관하고 계속</button><button class="go" onclick="setMode('run');book()">${ready?'진화 선택':'조합 확인'}</button></div>`))
+ const ready=P.weapons.filter(eligible)
+ const title=q.captain?q.captain+'의 상자':'정예 보물상자'
+ const ups=P.weapons.filter(i=>P.s[i]<8).sort((a,b)=>P.s[b]-P.s[a])
+ let gift=''
+ if(!ready.length){
+  P.cores=0
+  if(ups.length){
+   let w=ups[0];P.s[w]++;gift=skills[w][0]+' Lv.'+P.s[w]+' / 8'
+   gift+='<br>'+skills[partner[w]][0]+(P.s[partner[w]]?' 보유 ✓':' 필요')+' · '+(P.s[w]===8?'다음 상자에서 진화 판정':'무기 강화 중')
+  }else{P.bounty+=5;gift='조개 코인 추가 +5'}
+ }
+ const options=ready.map(i=>`<button class="go" onclick="claimEvolution(${i})">${skills[i][0]} → ${skills[i][3]}</button>`).join('')
+ setMode('treasure',panel(title,`<div class="treasure"></div><h2>${ready.length?'진화할 무기 선택':'보물상자 · '+gift}</h2><p>조개 코인 +6　·　무기 Lv.8 + 짝 패시브 Lv.1 이상 + 상자</p><div class="row" style="flex-wrap:wrap">${options||'<button class="go" onclick="setMode(\'run\')">계속하기</button>'}</div>`))
 }
+function claimEvolution(i){
+ if(mode!=='treasure'||!eligible(i))return
+ P.cores=0;P.s[i]=9;P.inv=max(P.inv,1.1);P.awake=1.65;P.ultimate=i;P.cd[i]=0
+ FX.emit('win',P.x,P.y,tones[i]);FX.emit('boom',P.x,P.y,tones[i],0,140)
+ shake=5;say(skills[i][3]+' 진화!',2);setMode('run')
+}
+function forgeStatus(){
+ const btn=$('forge'),ready=P.weapons.some(paired)
+ const msg=ready?'✦ 상자 대기 · 도감':'진화 도감'
+ if(btn.textContent!==msg||btn.classList.contains('available')!==ready){btn.textContent=msg;btn.classList.toggle('available',ready)}
+}
+
 const perks=['튼튼한 뚝배기','파도 발걸음','행운의 진주'],bonuses=['시작 체력 +10','이동 속도 +4%','재추첨 +1회']
 const rank=i=>min(3,max(0,read('perk'+i)))
 function workshop(){
  setMode('shop',panel('항구 공방',`<p>조개 코인　${read('wallet')}개　·　다음 출항부터 적용</p><div class="cards">${perks.map((n,i)=>{
  let v=rank(i),price=10+10*v
- return `<button class="card" style="--tone:${tones[i]}" onclick="buy(${i})" ${v===3||read('wallet')<price?'disabled':''}>${sigil([52,51,50][i])}<small>Lv. ${v} / 3</small><strong>${n}</strong><span>${bonuses[i]}</span><em>${v===3?'강화 완료':price+' 코인'}</em></button>`}).join('')}</div><p>50마리 처치마다 1개 · 상자마다 6개 · 승리 시 12개</p><div class="row"><button onclick="refund()">전액 환불</button><button onclick="home()">항구로</button></div>`))
+ return `<button class="card" style="--tone:${tones[i]}" onclick="buy(${i})" ${v===3||read('wallet')<price?'disabled':''}>${sigil([52,51,50][i])}<small>Lv. ${v} / 3</small><strong>${n}</strong><span>${bonuses[i]}</span><em>${v===3?'강화 완료':price+' 코인'}</em></button>`}).join('')}</div><p>50처치 +1 · 상자 +6 · 대장 +8 · 승리 +12</p><div class="row"><button onclick="refund()">전액 환불</button><button onclick="home()">항구로</button></div>`))
 }
 function buy(i){
  let v=rank(i),cost=10+10*v
@@ -114,15 +129,16 @@ function dropLoot(e){
 function lootTick(dt){
  for(let q of P.loot){
  q.age+=dt
- if(q.age<.36)continue
- let d=distance(P,q),k=min(1,dt*640/(d||1))
- q.x+=(P.x-q.x)*k;q.y+=(P.y-q.y)*k
- if(d<30){P.loot.splice(P.loot.indexOf(q),1);chestReward();return true}
+ if(q.age<.45)continue
+ let d=distance(P,q)
+
+ if(d<44){P.loot.splice(P.loot.indexOf(q),1);chestReward(q);return true}
  }
  return false
 }
 function drawLoot(){
  for(let q of P.loot){
+ if(Math.abs(q.x-P.x)>W/2-28||Math.abs(q.y-P.y)>H/2-32){const a=aim(P,q),r=min((W/2-35)/absCos(a),(H/2-85)/absCos(a-PI/2));sprite(9,6,P.x+r*cos(a),P.y+r*sin(a),36);continue}
  ring(q.x,q.y,31+sin(t*10)*5,'#fff1a5',4);sprite(9,6,q.x,q.y,64)
  }
 }
@@ -133,10 +149,10 @@ function hud(){
  dot(38,45,22,'#ffce63');sprite(10,0,38,45,43)
  label('Lv. '+lv,66,32,15,gold,'left');label(kills+' 처치',169,32,13,'white','right')
  box(66,46,103,8,'#431d35');box(66,46,103*max(0,P.hp/P.max),8,'#ff6e71')
- label('♥ '+max(0,Math.ceil(P.hp)),66,66,12,'#ffaca6','left');label('해일 '+P.charge+'/'+(24-stat(13)),169,66,12,ice,'right')
+ label('♥ '+max(0,Math.ceil(P.hp)),66,66,12,'#ffaca6','left');label('해일 '+P.charge+'/'+(surgeCost()),169,66,12,ice,'right')
  let y=W<660||innerWidth<780?102:42
  box(W/2-91,y-26,182,52,navy,20);label(fmt(t),W/2,y-8,23)
- label(boss?['집게 대장','번개 해파리','가시왕'][boss.i-6]:fmt(next)+' 대장 '+(stage+1)+'/'+rounds,W/2,y+13,13,gold)
+ label(boss?boss.name+(boss.phase?' · 격앙':''):route()[0]+' '+fmt(next)+' · '+min(stage+1,rounds)+'/'+rounds,W/2,y+13,13,gold)
  if(boss){box(W/2-116,y+32,232,13,navy);box(W/2-113,y+35,226*boss.hp/boss.max,7,'#ff5267')}
  if(ttl>0){let w=min(W-10,toast.length*17+48);box(W/2-w/2,y+53,w,32,'#092944dd',16);label(toast,W/2,y+69,16,gold)}
  for(let row=0;row<2;row++){
@@ -157,6 +173,3 @@ function passiveList(){
  <div class="passlist">${passives.map(([n,d],j)=>!tepo.passives.includes(50+j)?'':`<div>${sigil(j+50)}<b>${n} ${prior!=='home'&&stat(j)?'Lv.'+stat(j):''}</b><span>${d}</span><small>${partner.map((p,i)=>p===j+50&&tepo.weapons.includes(i)?skills[i][0]:'').filter(Boolean).join(' · ')}</small></div>`).join('')}</div>
  <button onclick="openPage(page)">무기 보기</button>　<button onclick="closeBook()">돌아가기</button></section></div>`)
 }
-
-
-
