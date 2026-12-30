@@ -126,6 +126,76 @@ function drawReef(e){
   box(e.x-14,e.y-25,28*e.hp/e.max,4,weak?'#ff9228':'#ffe58e')
  }
 }
+// Three pressure windows, timed relative to the next captain so a late kill never skips recovery.
+const ripNames=['집게 떼 역류','상어 협공','검은 대범람']
+function ripTick(){
+ const rank=full?[null,0,null,1,null,2][stage]:[null,0,2][stage]
+ if(rank==null||boss)return
+ const left=next-t,rest=full?16:9,duration=full?24+rank*3:15+rank
+ if(left>rest+duration+4)return
+ if(left<=rest){
+  if(P.rip){
+   for(const e of E)if(e.rip)e.hp=0
+   P.rip=null;P.bounty+=4
+   P.event=t+5;P.reefAt=next
+   say('급류 돌파 · 조개 코인 +4',2)
+  }
+  return
+ }
+ const q=P.rip??={rank,start:next-rest-duration,end:next-rest,at:0,n:0,a:random()*TAU}
+ if(t<q.start||t<q.at)return
+ const n=q.n++,wall=rank>0&&n%3===2
+ q.at=t+[1.18,1.03,.88][rank]*(hard?.88:1)
+ const radius=min(375,max(280,min(W,H)*.52))
+ const strength=(full?[150,455,685]:[118,0,220])[rank]*(hard?1.25:1)
+ function send(i,x,y,heavy){
+  if(E.length>=175)return
+  enemy(i,0,0)
+  const e=E.at(-1)
+  Object.assign(e,{x:P.x+x,y:P.y+y,rip:ripNames[rank],speed:(heavy?142:168)+rank*13,hp:strength*(heavy?2:.65)})
+  e.max=e.hp
+  return e
+ }
+ if(wall){
+  const a=q.a+PI/2,dx=cos(a),dy=sin(a)
+  for(const side of [-1,1])for(let j=-8;j<=8;j++){
+   if(Math.abs(j)<2)continue
+   const e=send(4,dx*side*radius-dy*j*50,dy*side*radius+dx*j*50,true)
+   if(e){
+    e.runUntil=t+(radius+420)/295;e.vx=-side*dx*295;e.vy=-side*dy*295
+   }
+  }
+ }else{
+  q.gap=q.a;q.mark=t+.8
+  const count=36+rank*6
+  for(let j=0;j<count;j++){
+   const a=q.a+.53+j*(TAU-1.06)/(count-1)
+   send(j%5===0?1:rank===2?3:0,radius*cos(a),radius*sin(a),j%5===0)
+  }
+  q.a+=.55+rank*.08
+ }
+}
+function ripGuide(){
+ const q=P.rip
+ if(!q||!(t<q.mark))return
+ c.save()
+ c.translate(P.x,P.y);c.rotate(q.gap)
+ c.globalAlpha=min(1,(q.mark-t)*3)
+ c.lineCap='round'
+ for(const x of [68,79]){
+  c.beginPath();c.moveTo(x,-7);c.lineTo(x+6,0);c.lineTo(x,7)
+  c.lineWidth=7;c.strokeStyle='#103443';c.stroke()
+  c.lineWidth=3;c.strokeStyle='#79ffed';c.stroke()
+ }
+ c.restore()
+}
+function ripHud(y){
+ const q=P.rip,soon=t<q.start
+ const s=ripNames[q.rank]+'  '+Math.ceil((soon?q.start:q.end)-t)+'초'+(soon?' 뒤 · 민트 화살표로':'')
+ box(W/2-132,y+30,264,31,'#571727ed',12)
+ label(s,W/2,y+45,16,'#ffe29a')
+ box(W/2-116,y+60,232*(soon?(q.start-t)/4:(q.end-t)/(q.end-q.start)),3,'#ff7955')
+}
 function seaEvent(){
  if(t<P.event||boss||next-t<9)return
  const k=P.eventIndex++,id=k===0?0:(coastId()+k)%4
@@ -167,6 +237,7 @@ function rewardCaptain(e){
 function dangerZone(x,y,r,delay){D.push({x,y,r,time:delay,total:delay})}
 function spit(e,a,speed,life=4){D.push({x:e.x,y:e.y,vx:cos(a)*speed,vy:sin(a)*speed,time:life,r:8})}
 function steer(e,dt,a,d){
+ if(e.runUntil){if(t>=e.runUntil)e.hp=0;else{e.x+=dt*e.vx;e.y+=dt*e.vy}return true}
  if(e.sweep&&t<e.until){e.x+=e.sweep*dt*195;return true}
  if(e.root&&e.fire<=0){e.fire=2.8;spit(e,a,130)}
  if(!e.big)return false

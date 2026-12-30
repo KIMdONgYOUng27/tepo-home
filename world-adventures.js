@@ -59,7 +59,7 @@
     dialog.querySelector('.sacred-machine').onclick=picker;
   }
   const games=[
-    ['shorekeeper','테포 서바이벌','파도를 지켜라','액션 생존','from=arcade&v=53&audio=38'],
+    ['shorekeeper','테포 서바이벌','파도를 지켜라','액션 생존','from=arcade&v=54&audio=38'],
     ['gukje','국제전당포','1998년 부산 국제시장','협상 경영','v=12'],
     ['two-seats','두 자리','테포의 마지막 식당','아포칼립스','from=arcade']
   ];

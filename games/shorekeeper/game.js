@@ -26,7 +26,7 @@ function panel(title,html){return '<div class="veil"><div class="panel"><h2>'+ti
 function home(){if(unlocked().includes(read('starter')))tepo.starter=read('starter');setMode('home',`<div class="home"><small>광 안 리　대 소 동</small><h1>테포<b>서바이벌</b></h1><div class="kit"><button onclick="chooseStarter()">${sigil(tepo.starter)}${skills[tepo.starter][0]} · 무기 선택</button><button onclick="switchCourse()">${full?'12분 정규':alternate?'3분 외해':'3분 속전'}　⇄</button></div><div class="row"><button class="go" onclick="start(false)">출항하기　▶</button><button onclick="start(true)">거친 바다</button></div><p>방향키 · 드래그 이동　/　스페이스 대시<br>대장 첫 격파로 시작 무기 해금　${unlocked().length}/7</p><small>최다 처치 ${read('best')}　 |　 승리 ${read('wins')}회</small>${parent===window?'':'<button onclick="notifyHost(&quot;exit&quot;)">오락실로</button>'}</div>`)}
 function start(h){let starter=tepo.starter;keys={};hard=h;limit=full?720:180;rounds=full?6:3;period=limit/rounds;report={damage:Array(51).fill(0),cause:"",first:0,bosses:[]};FX.unlock();FX.clear();let health=100+10*rank(0);P={cores:0,loot:[],bounty:0,eliteAt:full?55:25,awake:0,boots:rank(1),x:0,y:0,hp:health,max:health,s:Array(67).fill(0),cd:Array(50).fill(0),weapons:[starter],zones:[],orbs:[],dx:1,dy:0,dash:0,ready:0,inv:0,charge:0,face:0,surge:full?44:29};P.s[starter]=1;E=[];B=[];G=[];D=[];R=[];t=kills=xp=stage=shake=stop=spawn=0;lv=1;need=3;rolls=3+rank(2);next=period;boss=null;setMode('run');initVoyage();for(let i=0;i<8;i++)enemy(0,i*.785,170+i*32)}
 function say(msg,time=1.7){toast=msg;ttl=time}
-function pauseGame(){if(mode==='run')setMode('pause',panel('잠시 정박 중',`<p>테포 · 뚝배기 갑옷　피해 −${armor()}</p><p>${fmt(t)}　·　${kills} 처치　·　Lv. ${lv}</p><p>${P.s.map((v,i)=>v?(v===9?skills[i][3]:skills[i][0]+' '+v):'').filter(Boolean).join('　')}</p><p>대시는 이동 방향으로 짧게 무적이 됩니다.<br>새우 +15 · 버거 +30 · 대시로 나무 상자 파괴<br>무기 Lv.8과 짝 패시브를 갖춘 뒤 금빛 상자를 주우세요.<br>${P.relics.map((n,i)=>relics[i][0]+" "+n).join("　")}</p><div class="row"><button onclick="home()">항구로 나가기</button><button class="go" onclick="setMode('run')">계속하기</button></div>`));else if(mode==='pause')setMode('run')}
+function pauseGame(){if(mode==='run')setMode('pause',panel('잠시 정박 중',`<p>테포 · 뚝배기 갑옷　피해 −${armor()}</p><p>${fmt(t)}　·　${kills} 처치　·　Lv. ${lv}</p><p>${P.s.map((v,i)=>v?(v===9?skills[i][3]:skills[i][0]+' '+v):'').filter(Boolean).join('　')}</p><p>급류가 몰려오면 민트 화살표 쪽이 비어 있어요.<br>대시는 이동 방향으로 짧게 무적이 됩니다.<br>새우 +15 · 버거 +30 · 대시로 나무 상자 파괴<br>무기 Lv.8과 짝 패시브를 갖춘 뒤 금빛 상자를 주우세요.<br>${P.relics.map((n,i)=>relics[i][0]+" "+n).join("　")}</p><div class="row"><button onclick="home()">항구로 나가기</button><button class="go" onclick="setMode('run')">계속하기</button></div>`));else if(mode==='pause')setMode('run')}
 $('pause').onclick=pauseGame
 function end(win){let gain=floor(kills/50*(1+.2*stat(11)))+P.bounty+(win?12:0);save('wallet',read('wallet')+gain);if(win)save('wins',read('wins')+1);save('best',max(read('best'),kills));FX.emit(win?'win':'lose',P.x,P.y,'#fff');setMode('end',panel(win?'광안리를 지켰어요!':'파도에 휩쓸렸어요',`<p>${win?(read("wins")===1?"새 항로 해금 · 항구에서 3분 외해 선택":"마지막 대장 격파"):"마지막 피해 · "+report.cause}<br>${hard?'거친 바다':'광안리'}　·　${fmt(t)}　·　Lv. ${lv}<br>${kills} 처치　/　대장 ${stage}마리 격파 · 간식 ${P.feasts}개<br>${P.seals.length?"다음 출항 무기 해금 · "+P.seals.join(" / "):"시작 무기 "+unlocked().length+"/7"}</p><p>조개 코인 +${gain}　·　무기별 피해량</p><div class="stats">${report.damage.map((v,i)=>v?`<div>${i===50?"만조 해일":skills[i][0]} <b>${Math.round(v).toLocaleString("ko-KR")}</b></div>`:"").join("")}</div><p>${P.s.map((v,i)=>v?(v===9?skills[i][3]:skills[i][0]+' '+v):'').filter(Boolean).join('　')}</p><div class="row"><button onclick="home()">항구로</button><button class="go" onclick="start(hard)">재도전</button></div>`))}
 function offer(reroll=false){
@@ -89,11 +89,11 @@ if(source<50&&!low&&!(e.lastMaterial>t)){
  if(R.length<64)R.push({shape:'impact',i:source,x:e.x,y:e.y,a:dir,time:.23,life:.23})
 }
 let amount=Math.round(val*(1+.10*stat(3))*(crit?1.85:1));if(e.big)amount=min(112,amount);report.damage[source]+=min(amount,e.hp);e.hp-=amount;e.flash=.095
-push*=1+.2*stat(14);if(!e.big){if(e.elite||e.root)push*=.25;e.x+=cos(dir)*push;e.y+=sin(dir)*push}
+push*=1+.2*stat(14);if(!e.big){if(e.rip)push*=.32;if(e.elite||e.root)push*=.25;e.x+=cos(dir)*push;e.y+=sin(dir)*push}
 FX.emit(crit?'crit':'hit',e.x,e.y,crit?'#ffcd44':'#fff9da',dir,(e.labelAt||0)>t?0:amount);if(!(e.labelAt>t))e.labelAt=t+.16
 if(crit&&t>(P.lastCrit||0)){P.lastCrit=t+.25;shake=max(shake,2.2);stop=.023}
-if(e.hp<=0){kills++;FX.emit('kill',e.x,e.y,'#fff1b3',dir);G.push({x:e.x,y:e.y,v:e.big?10:e.max>=60?2:1,pull:e.big})
-killDrop(e);if(e.elite)dropLoot(e);if(e.big)rewardCaptain(e)}
+if(e.hp<=0){kills++;FX.emit('kill',e.x,e.y,'#fff1b3',dir);if(!e.rip||random()<.22)G.push({x:e.x,y:e.y,v:e.big?10:e.max>=60?2:1,pull:e.big})
+if(!e.rip)killDrop(e);if(e.elite)dropLoot(e);if(e.big)rewardCaptain(e)}
 }
 function wave(radius,dmg){R.push({x:P.x,y:P.y,r:radius,time:.42});FX.emit('boom',P.x,P.y,'#5ff9ff',0,radius);for(let e of E)if(distance(e,P)<radius+e.r)hit(e,dmg,aim(P,e),18,false,50)}
 function hurt(v,cause='적과 충돌'){if(P.inv>0)return;report.cause=cause;P.hp-=max(4,v-2*stat(6)-armor());P.inv=t<35?.87:.67;shake=6;stop=.052;FX.emit('hurt',P.x,P.y,'#ff4734');if(P.hp<=0)end(false)}
@@ -109,7 +109,7 @@ if(len||P.dash>0){let step=(P.dash>0?800:178*(1+stat(1)*.06+.04*P.boots))*dt;P.x
 let k=min(1,t/limit)
 siege()
 if(stage<rounds&&!boss&&t>=next){enemy(route()[2],P.cage?aim(P,P.cage):random()*TAU,P.cage?P.cage.r*.75:295,true);next+=period}
-P.awake-=dt;gatherFood();seaEvent();reefHazards()
+P.awake-=dt;gatherFood();ripTick();if(!P.rip){seaEvent();reefHazards()}
 if(P.pulse&&P.dash<=0){P.pulse=false;wave(136,45*P.relics[0])}
 if(t>=P.surge&&!boss&&next-t>7){
  let gap=random()*TAU,count=(hard?19:13)+floor(10*k)
@@ -127,7 +127,7 @@ if(spawn<=0&&E.length<175){
 let near=null,best=555
 for(let e of E){e.flash-=dt;e.block-=dt;e.fire-=dt;let a=aim(e,P),d=distance(e,P)
 if(e.reef){if(e.hp>0&&d<100&&d-e.r<best){near=e;best=d-e.r}continue}
-if(d>max(W,H)*.85&&!e.big&&!(e.sweep&&t<e.until)){e.x=P.x+cos(a)*(W/2+60);e.y=P.y+sin(a)*(H/2+60);continue}
+if(!e.runUntil&&d>max(W,H)*.85&&!e.big&&!(e.sweep&&t<e.until)){e.x=P.x+cos(a)*(W/2+60);e.y=P.y+sin(a)*(H/2+60);continue}
 if(!steer(e,dt,a,d)&&d>e.r*.8){let v=dt*(e.slow>t?.48:1)*(e.big&&d>300?max(e.speed,min(380,d*.83)):e.speed)*(e.flash>0&&!e.big?.45:1);e.x+=v*cos(a);e.y+=v*sin(a)}
 if(d-e.r<best){best=d-e.r;near=e}
 if(!e.big&&(e.i===7||e.elite)&&e.fire<=0&&d<450){
@@ -137,7 +137,7 @@ if(!e.big&&(e.i===7||e.elite)&&e.fire<=0&&d<450){
 // Separate neighbours without pushing the player.
 for(let i=0;i<E.length;i++){let a=E[i];if(a.reef)continue;for(let j=0;j<i;j++){let b=E[j];if(b.reef)continue;let x=a.x-b.x,y=a.y-b.y,r=(a.r+b.r)*.81;if(x*x+y*y>=r*r)continue;let d=hypot(x,y)||1,q=(r-d)*.32/d;if(!a.big){a.x+=q*x;a.y+=q*y}if(!b.big){b.x-=q*x;b.y-=q*y}}}
 combat(dt,near)
-for(let e of E){if(!e.reef&&e.hp>0&&distance(e,P)<e.r+12){hurt(e.big?24:t<20?6:t<35?9:14,e.big?e.name:'적과 충돌');if(mode!=='run')return}}
+for(let e of E){if(!e.reef&&e.hp>0&&distance(e,P)<e.r+12){hurt(e.big?24:e.rip?22:t<20?6:t<35?9:14,e.big?e.name:e.rip||'적과 충돌');if(mode!=='run')return}}
 E=E.filter(e=>e.hp>0)
 if(stage===rounds){end(true);return}
 if(P.landfall){landfall();return}
@@ -208,7 +208,7 @@ if(e.root)ring(e.x,e.y,e.r+4,"#89e150",3);if(e.elite){ring(e.x,e.y,42,'#724200',
 sprite(e.i<5?6:7,e.i<5?e.i:e.i-5,e.x,e.y+a*2,w,w,a*.075,e.x<P.x)
 if(e.flash>0&&!low){c.globalAlpha=e.flash*6;dot(e.x,e.y,e.r,'#fffecc');c.globalAlpha=1}
 if(e.hp<e.max&&!e.big&&e.max>60){box(e.x-15,e.y-e.r-6,30,4,'#662f38');box(e.x-15,e.y-e.r-6,30*e.hp/e.max,4,'#ff6545')}}
-drawSkills();awakening();FX.draw(c);drawLoot();supplies();showBreaches()
+drawSkills();awakening();FX.draw(c);drawLoot();supplies();showBreaches();ripGuide()
 dot(P.x,P.y+21,25,'#54321966',9)
 if(P.inv>0){ring(P.x,P.y,34,'#fff',4);dot(P.x,P.y,32,'#75eaff77')}
 sprite(10,[6,7,0,1,2,3,4,5][P.face],P.x,P.y-(P.moving?Math.abs(sin(t*12))*4:0),63,63,P.moving?sin(t*12)*.08:0)
