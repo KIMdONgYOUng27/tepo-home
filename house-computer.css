@@ -31,3 +31,14 @@
 .view-computer .youtube-embed{flex:none;min-height:0;width:min(100cqw,calc(100cqh * 16 / 9));height:auto;aspect-ratio:16/9}
 .view-computer .youtube-stage.is-shorts .youtube-embed{min-width:0;max-width:100%;width:min(100cqw,calc(100cqh * 9 / 16));height:auto;aspect-ratio:9/16}
 @media(max-height:550px){.view-computer .monitor{padding:6px}.view-computer .monitor-shell{width:min(100%,calc((100dvh - 76px) * 16 / 9));padding:8px 8px 0}.view-computer .monitor-chin{height:38px;min-height:38px}.view-computer .os-bar{padding:5px 12px}.view-computer .os-footer{display:none}}
+
+.view-computer .tepo-insta{width:110px;display:grid;justify-items:center;align-content:center;gap:10px;padding:12px 5px;border:1px solid transparent;border-radius:3px;background:#04170b38;color:#8ee6a5;font-size:12px;text-decoration:none;text-shadow:0 1px 4px #000,0 0 5px #000;white-space:nowrap}
+.view-computer .tepo-insta:is(:hover,:focus-visible){outline:1px dashed #b4ffbd;outline-offset:2px;background:#143f2d99}
+@media(max-width:520px){.view-computer .computer-desktop>.desktop-folders{gap:4px}}
+@media(max-width:700px),(max-height:520px){
+ .view-computer .computer-desktop{padding:5px 10px}
+ .view-computer .computer-desktop>.desktop-folders{gap:6px}
+ .view-computer .computer-desktop>.desktop-folders>:is(button,.tepo-insta){padding:5px 2px;gap:6px;width:92px;line-height:14px}
+ .view-computer .tepo-insta svg{height:30px}
+ .view-computer .computer-desktop>.desktop-folders .folder-symbol{height:24px;width:39px;margin-top:6px}
+}
