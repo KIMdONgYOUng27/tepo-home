@@ -42,3 +42,7 @@
  .view-computer .tepo-insta svg{height:30px}
  .view-computer .computer-desktop>.desktop-folders .folder-symbol{height:24px;width:39px;margin-top:6px}
 }
+
+.view-computer .os-bar .os-instagram{display:inline-flex;align-items:center;gap:8px;white-space:pre;color:#102b1a;background:#acf4bd;padding:7px 10px;font-size:14px;line-height:1.15;text-decoration:none;border-radius:3px;position:relative;z-index:4}
+.view-computer .os-instagram:is(:hover,:focus-visible){background:#fff5bd;outline:2px solid #fff;outline-offset:2px}
+@media(max-width:570px),(max-height:500px){.view-computer .os-instagram span{display:none}.view-computer .os-bar .os-instagram{font-size:12px;padding:6px}.view-computer .os-bar h2{font-size:16px}}

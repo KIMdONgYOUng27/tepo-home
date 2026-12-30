@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const places={
-    home:{title:'테포의 등대',category:'바닷가의 작은 집',description:'파도 소리가 들리는 등대 안에는 테포가 살고 있어. 테포를 만나 이야기를 나누고, 방 안에 놓인 물건들도 살펴봐.',note:'테포를 만나러 가 볼까?',destination:'house.html',assets:['assets/lighthouse-room-empty-hooks-v18.png']},
+    home:{title:'테포의 등대',category:'바닷가의 작은 집',description:'파도 소리가 들리는 등대 안에는 테포가 살고 있어. 테포를 만나 이야기를 나누고, 방 안에 놓인 물건들도 살펴봐.',note:'테포를 만나러 가 볼까?',destination:'house.html?v=54',assets:['assets/lighthouse-room-empty-hooks-v18.png']},
     arcade:{title:'오락실',category:'파도 너머 한 판',description:'바닷가에 조용히 자리 잡은 작은 오락실. 문 너머에는 특별한 오락기 한 대가 기다리고 있어.',note:'레버를 움직여 세 게임 중 한 편을 골라 봐.',assets:['assets/arcade-entrance-paper-v27.png','assets/arcade-door-paper-alpha-v27.png','assets/arcade-padlock-alpha-v23.png']},
     popup:{title:'테포의 부산상점',category:'TEPO · 작은 굿즈 가게',description:'테포가 상점 주인으로 기다리고 있어. 아크릴 스탠드부터 옷과 생활 소품까지, 테포가 준비한 굿즈를 구경해 봐.',note:'오늘의 추천을 보고 마음에 드는 디자인을 찜해 봐.',assets:['assets/shop/shop-clean-v6.png']},
     photo:{title:'포토존',category:'바다를 담는 한 장',description:'카메라나 내 사진 위에 테포와 엘펭이를 놓고, 바닷가의 추억을 한 장 남겨 봐. 포즈와 표정을 고르고 스티커처럼 자유롭게 꾸밀 수 있어.',note:'카메라 없이도 부산 배경과 움직이는 테포로 꾸밀 수 있어.'},
