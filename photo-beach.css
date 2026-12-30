@@ -45,3 +45,10 @@
 @media(max-width:760px){.photo-beach-title h1{font-size:41px}.photo-beach-friend figcaption.photo-name-sticker{min-width:68px;min-height:34px;padding:4px 15px;font-size:22px}.photo-beach-friend img{height:calc(100% - 41px)}.photo-beach-note{font-size:17px;padding:8px 12px}.photo-zone .photo-beach-actions button{font-size:16px}.photo-tripod>span{font-size:16px}.photo-zone[data-mode=beach]>.photo-beach-scene{background-position:50% 55%}}
 @media(max-height:500px){.photo-beach-title h1{font-size:32px}.photo-beach-friend figcaption.photo-name-sticker{min-height:29px;min-width:60px;font-size:19px;padding:3px 12px}.photo-beach-friend img{height:calc(100% - 34px)}.photo-beach-note{font-size:15px}.photo-zone .photo-beach-actions button{font-size:15px}}
 .photo-zone .photo-tripod{width:auto;aspect-ratio:2/3;max-width:none}.photo-tripod img{object-fit:contain}
+
+.photo-zone .photo-beach-actions .photo-card-start{background:#245c56;color:#fff4cf}
+.photo-zone .photo-beach-actions{flex-wrap:wrap;gap:6px}
+@media(max-width:720px){
+ .photo-zone .photo-beach-actions button{font-size:14px;padding:8px 10px}
+ .photo-zone .photo-beach-actions{justify-content:center}
+}

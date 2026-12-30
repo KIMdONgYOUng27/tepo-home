@@ -30,3 +30,13 @@
 .is-returning .travel-veil{opacity:1}.is-returning .travel-caption{opacity:1;animation:exit-caption .35s ease-out both}
 @keyframes exit-caption{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.is-returning .travel-caption{animation:none}}
+
+.trip-stamps{margin:4px 0 14px;padding:10px 0;border-block:1px dashed #ad9364;font-size:14px;color:#684f37;line-height:1.45;word-break:keep-all}
+.trip-stamps div{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0}
+.trip-stamps span{padding:4px 7px;border:1px dashed #bba988;border-radius:6px;color:#796644}
+.trip-stamps .stamped{color:#20655b;border:2px double #488776;transform:rotate(-3deg);background:#ebf2d8}
+
+dialog.world-place-dialog>.world-bag-toggle,dialog.world-place-dialog>.radio-toggle{display:none!important}
+
+.arrival-paper{max-height:86dvh;overflow:auto;word-break:keep-all}
+.arrival-paper .bottle-note{display:block;width:100%;border:1px solid #a57e4d;background:#fff6db;color:#5b452f;font:inherit;padding:12px;border-radius:8px;margin:12px 0;cursor:pointer}

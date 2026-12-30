@@ -18,20 +18,6 @@
   const sheets=['assets/shop/core-varied-v7.png','assets/shop/extra-varied-v7.png'];
   const repairedSheets=['assets/shop/core-repaired-v8.png','assets/shop/extra-front-v9.png'];
   const repairedProducts=new Set(['hoodie','stickers','tote','case','mat']);
-  const dialog=document.createElement('dialog');
-  dialog.id='tepo-shop';dialog.setAttribute('aria-labelledby','shop-title');
-  document.body.append(dialog);
-  const entrance=document.createElement('dialog');
-  entrance.id='tepo-shop-entrance';entrance.setAttribute('aria-labelledby','shop-entrance-title');
-  entrance.innerHTML='<section class="shop-arrival"><img class="shop-scene" src="assets/shop/shop-clean-v6.png" alt="지도의 잉크선과 수채화 색감으로 그린 아늑한 상점. 왼쪽 매대에서 테포가 손을 흔들고 창밖으로 광안대교가 보입니다."><header class="shop-scene-header"><h2 id="shop-entrance-title">테포의 부산상점</h2><button class="shop-exit" aria-label="상점에서 나가기">×</button></header><button class="shop-tepo-hotspot" aria-label="테포에게 말 걸기"></button><div class="shop-conversation"><div class="shop-portrait"><img src="assets/shop/tepo.png" alt="크게 나타난 테포의 얼굴"></div><section class="shop-dialogue-box" aria-label="테포의 소개"><span class="shop-speaker">테포</span><p class="shop-dialogue-text"></p><div class="shop-dialogue-actions"><span class="shop-dialogue-step"></span><button class="shop-next">다음</button></div></section></div></section>';
-  document.body.append(entrance);
-  let opener,category='전체',selected=null,step=0,timer=null,typing=false,introduced=false;
-  const lines=['어서 와! 바다 보러 왔다가 내 상점도 들른 거야? 반가워!','여긴 내가 고른 물건들을 모아 둔 작은 가게야. 옷도 있고, 컵이랑 작은 소품도 있어.','마음에 드는 게 있는지 천천히 골라 봐. 궁금한 물건은 눌러 보면 돼!'];
-  const conversation=entrance.querySelector('.shop-conversation'),copy=entrance.querySelector('.shop-dialogue-text'),next=entrance.querySelector('.shop-next'),hotspot=entrance.querySelector('.shop-tepo-hotspot');
-  function stopTyping(){clearInterval(timer);timer=null;typing=false;}
-  function speak(){stopTyping();conversation.hidden=false;copy.textContent='';next.textContent=step===lines.length-1?'굿즈 보기':'다음';entrance.querySelector('.shop-dialogue-step').textContent=`${step+1} / ${lines.length}`;const line=Array.from(lines[step]);let count=0;typing=true;timer=setInterval(()=>{copy.textContent=line.slice(0,++count).join('');if(count>=line.length)stopTyping();},matchMedia('(prefers-reduced-motion: reduce)').matches?0:24);}
-  function showGoods(){stopTyping();conversation.hidden=true;introduced=true;hotspot.setAttribute('aria-label','테포를 눌러 굿즈 보기');category='전체';selected=null;render();dialog.showModal();dialog.querySelector('.shop-close').focus({preventScroll:true});dialog.scrollTop=0;}
-  next.onclick=()=>{if(typing){stopTyping();copy.textContent=lines[step];return;}if(step<lines.length-1){step++;speak();}else showGoods();};
   function image(product){
     const mugSources={mug:'assets/shop/mug-single-classic-v11.png','flat-mug':'assets/shop/mug-single-dot-v11.png'};
     if(mugSources[product.id])return `<span class="shop-product-art"><img src="${mugSources[product.id]}" alt="${product.name} 테포 한 명 디자인 목업" style="width:100%;height:100%;left:0;top:0;object-fit:contain" draggable="false"></span>`;
@@ -42,25 +28,104 @@
     const source=product.id==='flat-stickers'?'assets/shop/dot-2d-stickers-fixed-v11.png':(product.edition==='flat'?flatSheets:repairedProducts.has(product.id)?repairedSheets:sheets)[product.sheet];
     return `<span class="shop-product-art"><span class="shop-product-crop" style="width:${width}%;height:${height}%;left:${(100-width)/2}%;top:${(100-height)/2}%"><img src="${source}" alt="${product.name} 목업" style="width:${1536/w*100}%;left:${-x/w*100}%;top:${-y/h*100}%" draggable="false"></span></span>`;
   }
-  function render(focus){
-    const visible=products.filter(p=>category==='전체'||p.category===category);
-    dialog.innerHTML=`<div class="shop-shell"><header class="shop-header"><div><p>TEPO</p><h2 id="shop-title">테포의 부산상점</h2></div><button class="shop-close" aria-label="상점 닫기">×</button></header><div class="shop-layout"><aside class="shop-host"><div class="shop-speech" role="status">${selected?selected.line:'어서 와! 뭐 살래? 마음에 드는 걸 골라 봐.'}</div><img src="assets/shop/tepo.png" alt="반갑게 맞아 주는 상점 주인 테포"><div class="shop-counter">TEPO SHOP</div><p class="shop-note">테포가 준비한 굿즈를 구경해 봐.<br>지금은 목업 전시 중이야.</p></aside><section class="shop-catalog" aria-label="테포 굿즈">${selected?`<button class="shop-back">목록 보기</button><article class="shop-detail">${image(selected)}<p class="shop-category">${selected.category}</p><h3>${selected.name}</h3><p>${selected.line}</p><span class="shop-preview-label">목업 미리보기</span></article>`:`<nav class="shop-tabs" aria-label="굿즈 분류">${['전체','의류','소품','리빙'].map(c=>`<button data-category="${c}" aria-pressed="${category===c}">${c}</button>`).join('')}</nav><p class="shop-count" aria-live="polite">${category==='전체'?'전체':category} ${visible.length}종 · 눌러서 자세히 보기</p><div class="shop-grid">${visible.map(p=>`<button class="shop-card" data-product="${p.id}">${image(p)}<span>${p.name}</span><small>${p.category}</small></button>`).join('')}</div>`}</section></div></div>`;
-    dialog.querySelector('.shop-close').onclick=()=>dialog.close();
-    dialog.querySelectorAll('[data-category]').forEach(button=>button.onclick=()=>{category=button.dataset.category;render(`[data-category="${category}"]`);});
-    dialog.querySelectorAll('[data-product]').forEach(button=>button.onclick=()=>{selected=products.find(p=>p.id===button.dataset.product);render('.shop-back');});
-    const back=dialog.querySelector('.shop-back');if(back)back.onclick=()=>{const id=selected.id;selected=null;render(`[data-product="${id}"]`);};
-    if(focus)dialog.querySelector(focus)?.focus({preventScroll:true});
-    if(selected||!focus?.startsWith('[data-product'))dialog.scrollTop=0;
-    else dialog.querySelector(focus)?.scrollIntoView({block:'center'});
+  const dialog=document.createElement('dialog');
+  dialog.id='tepo-shop';
+  dialog.setAttribute('aria-labelledby','shop-title');
+  dialog.innerHTML=`<section class="shop-arrival">
+    <img class="shop-scene" src="assets/shop/shop-clean-v6.png" alt="광안대교가 보이는 창가에서 손을 흔드는 테포">
+    <button class="shop-tepo-hotspot" aria-label="테포의 추천 굿즈 보기"></button>
+    <section class="shop-page"></section>
+  </section>`;
+  document.body.append(dialog);
+  const page=dialog.querySelector('.shop-page'),key='tepo-shop-hearts-v1';
+  let opener,category='전체',selected=null,view='welcome',scroll=0,returnId='',saved=true;
+  const hearts=new Set();
+  try{for(const id of JSON.parse(localStorage.getItem(key)||'[]'))if(products.some(p=>p.id===id))hearts.add(id);}catch{}
+  const edition=p=>p.edition==='flat'?'꼬마 테포':'오리지널';
+  function remember(id){
+    if(hearts.has(id))hearts.delete(id);else hearts.add(id);
+    try{localStorage.setItem(key,JSON.stringify([...hearts]));saved=true;}catch{saved=false;}
   }
-  function open(button){if(entrance.open)return;opener=button||document.activeElement;step=0;introduced=false;hotspot.setAttribute('aria-label','테포에게 말 걸기');entrance.showModal();speak();next.focus({preventScroll:true});entrance.scrollTop=0;}
-
-  hotspot.onclick=()=>{if(introduced){showGoods();return;}step=0;speak();next.focus({preventScroll:true});};
-  entrance.querySelector('.shop-exit').onclick=()=>entrance.close();
-  entrance.addEventListener('close',()=>{stopTyping();opener?.focus({preventScroll:true});});
-  dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
-  dialog.addEventListener('cancel',event=>{if(selected){event.preventDefault();const id=selected.id;selected=null;render(`[data-product="${id}"]`);}});
-  dialog.addEventListener('close',()=>hotspot.focus({preventScroll:true}));
-  window.TEPO_SHOP={open};
+  function pick(){
+    const date=new Date();
+    return products[(Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000)+3)%products.length];
+  }
+  function list(c=category){
+    return products.filter(p=>c==='전체'||p.category===c||c==='찜'&&hearts.has(p.id));
+  }
+  function welcome(){
+    view='welcome';selected=null;
+    const today=pick();
+    return `<div class="shop-welcome">
+      <p class="shop-kicker">광안리　·　바닷가 팝업</p>
+      <h2 id="shop-title">테포의 부산상점</h2>
+      <p>창밖에 광안대교 보이지?<br>오늘은 이걸 진열해 뒀어. 한번 볼래?</p>
+      <button class="shop-today" data-product="${today.id}">
+        ${image(today)}<span>오늘의 추천</span><b>${today.name} · ${edition(today)}</b>
+      </button>
+      <div class="shop-actions"><button class="shop-browse" data-category="전체">굿즈 구경하기</button><button data-category="찜">♡ 찜 ${hearts.size}</button></div>
+      <small>디자인 전시 중 · 판매 전 상품이에요</small>
+    </div>`;
+  }
+  function catalog(){
+    const visible=list();
+    return `<nav class="shop-tabs" aria-label="굿즈 분류">${['전체','의류','소품','리빙','찜'].map(c=>`<button data-category="${c}" aria-pressed="${category===c}">${c==='찜'?'♡ '+hearts.size:c}</button>`).join('')}</nav>
+      <p class="shop-count">${category} ${visible.length}종 · ${category==='찜'?'이 브라우저에 담아 둔 굿즈':'두 가지 테포를 비교해 봐'}</p>
+      <div class="shop-grid">${visible.map(p=>`<button class="shop-card" data-product="${p.id}">${image(p)}<span>${p.name}</span><small>${edition(p)} ${hearts.has(p.id)?'♥':''}</small></button>`).join('')}</div>
+      ${visible.length?'':'<div class="shop-empty">마음에 드는 굿즈를 눌러<br>하트를 남겨 봐.<button data-category="전체">전체 구경하기</button></div>'}`;
+  }
+  function detail(){
+    const p=selected,liked=hearts.has(p.id);
+    return `<article class="shop-detail">
+      <div class="shop-variants">${products.filter(x=>x.name===p.name).map(x=>`<button data-variant="${x.id}" aria-pressed="${x===p}">${edition(x)}</button>`).join('')}</div>
+      ${image(p)}<small>${p.category} · 디자인 미리보기</small><h3>${p.name}</h3>
+      <p>${p.line}</p><button class="shop-heart" aria-pressed="${liked}">${liked?'♥ 찜 해제':'♡ 찜하기'}</button>
+      <small role="status">${!saved?'이번 방문 동안만 기억할 수 있어.':liked?'이 브라우저의 찜 목록에 담았어.':''}</small>
+    </article>`;
+  }
+  function render(focus){
+    const label=view==='welcome'?'지도로':view==='detail'?'목록으로':'상점 입구로';
+    page.innerHTML=`<header class="shop-header">
+      <button class="shop-back">← ${label}</button>
+      ${view==='welcome'?'':'<h2 id="shop-title">부산상점</h2>'}
+      <button class="shop-close" aria-label="${label} 돌아가기">×</button></header>
+      <div class="shop-body">${view==='welcome'?welcome():view==='detail'?detail():catalog()}</div>`;
+    const body=page.querySelector('.shop-body');
+    if(view==='list')body.scrollTop=scroll;
+    const target=focus&&page.querySelector(focus);
+    (target||page.querySelector('.shop-browse,.shop-back')).focus({preventScroll:true});
+    if(target&&view==='list'&&target.dataset.product&&(target.getBoundingClientRect().bottom>body.getBoundingClientRect().bottom||target.getBoundingClientRect().top<page.querySelector('.shop-tabs').getBoundingClientRect().bottom))target.scrollIntoView({block:'center'});
+  }
+  function back(){
+    if(view==='detail'){
+      view='list';selected=null;
+      render('[data-product="'+returnId+'"]');
+    }else if(view==='list'){
+      view='welcome';render('.shop-browse');
+    }else window.TEPO_NAVIGATION.returnToMap('popup',{close:()=>dialog.close(),surface:dialog.querySelector('.shop-arrival')});
+  }
+  dialog.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.matches('.shop-close,.shop-back'))return back();
+    if(b.dataset.category){
+      view='list';category=b.dataset.category;scroll=0;render('[aria-pressed="true"]');
+    }else if(b.dataset.product||b.matches('.shop-tepo-hotspot')){
+      if(view==='list')scroll=page.querySelector('.shop-body').scrollTop;
+      else {category='전체';scroll=0;}
+      selected=products.find(p=>p.id===b.dataset.product)||pick();returnId=selected.id;
+      if(!list().includes(selected))category='전체';
+      view='detail';render();
+    }else if(b.dataset.variant){
+      selected=products.find(p=>p.id===b.dataset.variant);render('[data-variant="'+selected.id+'"]');
+    }else if(b.matches('.shop-heart')){
+      const y=page.querySelector('.shop-body').scrollTop;remember(selected.id);render('.shop-heart');page.querySelector('.shop-body').scrollTop=y;
+    }
+  });
+  dialog.addEventListener('cancel',e=>{e.preventDefault();back();});
+  dialog.addEventListener('close',()=>opener?.focus({preventScroll:true}));
+  window.TEPO_SHOP={open(button){
+    if(dialog.open)return;
+    opener=button||document.activeElement;view='welcome';category='전체';scroll=0;
+    dialog.showModal();render('.shop-browse');
+  }};
 })();
-
